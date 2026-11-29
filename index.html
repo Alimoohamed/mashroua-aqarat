@@ -316,6 +316,9 @@ function home(C){
   <div class="pc"><h3>التقرير الشهري</h3><div class="wk" style="justify-content:space-between;align-items:flex-start"><label style="display:flex;align-items:center;gap:8px;margin:0;color:#666"><input type="checkbox" id="mt" ${mInc?'checked':''} style="width:auto"> عرض الدخل</label><div style="text-align:left"><b class="grn">${fmt(A.incT)}</b><b class="red">-${fmt(A.expT)}</b></div></div>
    ${lineChart(mv,ml,mInc?'#1a9a50':'#e53935',ms.map(k=>'month:'+(mInc?'inc':'exp')+':'+k))}</div>
   <div class="pc"><h3>حالة الشقق</h3>${(()=>{const c=statusCounts();return Object.keys(STC).map(k=>`<div class="pr"><b>${c[k]}</b><span>${STC[k][0]}<i class="face" style="background:${STC[k][1]}"></i></span></div>`).join('')})()}</div>
+  ${(()=>{const b={personal:0,partner:0,flatexp:0,other:0,none:0},pn={};S.tx.filter(t=>inPer(t.date)).forEach(t=>{if(t.type==='aexp'||t.type==='h_aexp'){b.flatexp+=t.amount;return}if(!/^(h_)?(withdraw)$|^personal$/.test(t.type))return;const c=t.cat||'none';b[c]+=t.amount;if(c==='partner'){const n=t.partner||'بدون اسم';pn[n]=(pn[n]||0)+t.amount}});
+    const L=[['personal','مسحوبات شخصية'],['partner','نصيب شركاء'],['flatexp','مصروفات الشقق'],['other','أخرى'],['none','بدون تصنيف']];
+    return `<div class="pc"><h3>المسحوبات والمصاريف حسب النوع</h3>${L.map(x=>`<div class="pr"><b>${fmt(b[x[0]])}</b><span>${x[1]}</span></div>${x[0]==='partner'?Object.keys(pn).map(n=>`<div class="pr" style="opacity:.8"><b>${fmt(pn[n])}</b><span>↳ ${esc(n)}</span></div>`).join(''):''}`).join('')}</div>`})()}
   <div class="pc"><h3>ملخص الشقق</h3>
    <div class="pr"><b class="grn">${fmt(perProfit(C))}</b><span>إجمالي الأرباح</span></div>
    <div class="pr"><b>${S.tx.filter(t=>(t.type==='h_sale'||t.type==='sale')&&inPer(t.date)).length}</b><span>عدد عمليات البيع</span></div>
@@ -339,7 +342,7 @@ function txList(list,short){
     let extra='';
     if(t.type==='sale'&&t._pro!=null)extra=` · رأس مال ${fmt(t._cap)} · ربح ${fmt(t._pro)}`;
     const d=[t.reason,t.source,t.note].filter((x,i,ar)=>x&&ar.indexOf(x)===i).join(' · ');
-    return `<div class="row" data-e="${t.id}" style="cursor:pointer"><div><div>${TYPES[t.type]||t.type}${t.kind==='installment'?'<span class="tag">قسط</span>':''}${t.kind==='cash'?'<span class="tag">كاش</span>':''}</div>
+    return `<div class="row" data-e="${t.id}" style="cursor:pointer"><div><div>${TYPES[t.type]||t.type}${catTag(t)}${t.kind==='installment'?'<span class="tag">قسط</span>':''}${t.kind==='cash'?'<span class="tag">كاش</span>':''}</div>
     <div class="n">${esc(t.date)}${flat?' · '+esc(flat.name):''}${apt?' · '+esc(apt.name):''}${d?' · '+esc(d.length>(short?70:300)?d.slice(0,short?70:300)+'…':d):''}${extra}</div></div>
     <div><div class="a ${sg<0?'neg':sg>0?'pos':''}">${sg<0?'-':sg>0?'+':''}${fmt(t.amount)}</div>${sellBtn(t)}</div></div>`}).join('');
 }
@@ -431,7 +434,7 @@ function ops(C){
       html+=`<div class="dh"><div class="dn1">${isNaN(d)?'':d.getDate()}</div><div class="dm"><b>${isNaN(d)?'':WD[d.getDay()]}</b><small>${isNaN(d)?esc(t.date):MN[d.getMonth()]+'، '+d.getFullYear()}</small></div><div class="dt"><span class="grn">${fmt(dt.inc)}</span><span class="red">-${fmt(dt.exp)}</span></div></div>`}
     const sg=SIGN[t.type]||0,flat=S.flats.find(x=>x.id===t.flatId),apt=S.apts.find(x=>x.id===t.aptId);
     const d2=[t.reason,t.source,t.note].filter((x,i,ar)=>x&&ar.indexOf(x)===i).join(' · ');
-    html+=`<div class="row" data-e="${t.id}" style="cursor:pointer"><div><div>${TYPES[t.type]||t.type}${t.kind==='installment'?'<span class="tag">قسط</span>':''}${t.kind==='cash'?'<span class="tag">كاش</span>':''}</div><div class="n">${flat?esc(flat.name)+' · ':''}${apt?esc(apt.name)+' · ':''}${esc(d2.length>160?d2.slice(0,160)+'…':d2)}${t.type==='sale'&&t._pro!=null?` · رأس مال ${fmt(t._cap)} · ربح ${fmt(t._pro)}`:''}</div></div>
+    html+=`<div class="row" data-e="${t.id}" style="cursor:pointer"><div><div>${TYPES[t.type]||t.type}${catTag(t)}${t.kind==='installment'?'<span class="tag">قسط</span>':''}${t.kind==='cash'?'<span class="tag">كاش</span>':''}</div><div class="n">${flat?esc(flat.name)+' · ':''}${apt?esc(apt.name)+' · ':''}${esc(d2.length>160?d2.slice(0,160)+'…':d2)}${t.type==='sale'&&t._pro!=null?` · رأس مال ${fmt(t._cap)} · ربح ${fmt(t._pro)}`:''}</div></div>
     <div><div class="a ${sg<0?'neg':sg>0?'pos':''}">${sg<0?'-':sg>0?'+':''}${fmt(t.amount)}</div>${sellBtn(t)}</div></div>`;
   });
   return `<div class="stat"><div class="stl"><div class="lb">${flPer==='all'?'الرصيد النهائي':'الصافي'}</div><div class="fin">${fmt(flPer==='all'?C.cash:inc-exp)}</div><div class="dn">${dn}</div></div>
@@ -611,8 +614,8 @@ function addSheet(type,flatId,aptId){
       <div class="fr"><label>نوع البيع</label><div class="chips" id="f_kind"><button data-k="cash" class="on">كاش</button><button data-k="installment">قسط</button></div></div>`;
     if(cur==='rent'||cur==='aexp')req=`<div class="fr"><label>الشقة</label><select id="f_apt">${S.apts.map(x=>`<option value="${x.id}" ${x.id===aptId?'selected':''}>${esc(x.name)}</option>`).join('')||'<option value="">اضف شقة الأول من المحافظ</option>'}</select></div>`;
     if(cur==='deposit')more=`<div class="fr"><label>المصدر</label><input id="f_src" placeholder="مثلا: حساب شخصي"></div>`;
-    if(cur==='withdraw')more=`<div class="fr"><label>السبب</label><input id="f_rsn" placeholder="مثلا: مصاريف البيت"></div>`;
-    if(cur==='personal')more=`<div class="fr"><label>السبب</label><input id="f_rsn"></div><div class="fr"><label>اتدفع من</label><select id="f_from"><option>مرتبي الشخصي</option><option>خدت من المشروع ورجّعت</option></select></div>`;
+    if(cur==='withdraw')more=`<div class="fr"><label>السبب</label><input id="f_rsn" placeholder="مثلا: مصاريف البيت"></div>`+xFields({});
+    if(cur==='personal')more=`<div class="fr"><label>السبب</label><input id="f_rsn"></div><div class="fr"><label>اتدفع من</label><select id="f_from"><option>مرتبي الشخصي</option><option>خدت من المشروع ورجّعت</option></select></div>`+xFields({});
     if(cur==='rent'||cur==='aexp')more=`<div class="fr"><label><input type="checkbox" id="f_cash" style="width:auto"> يؤثر على السيولة</label></div>`;
     s.innerHTML=`<div class="ph"><button class="bk" id="cb">→</button><b>إضافة معاملة</b></div>
     <div class="fr amt"><span class="cur">ج.م</span><input class="num" id="f_amt" inputmode="decimal" placeholder="المبلغ" value="${esc(keep.f_amt||'')}"></div>
@@ -649,6 +652,7 @@ function addSheet(type,flatId,aptId){
         fl.status=kind==='cash'?'cash':'installment'}
       else if(cur==='rent'||cur==='aexp'){const a=v('f_apt');if(!a){toast('اختار شقة');return}t.type=cur;t.aptId=a;t.cash=!!(s.querySelector('#f_cash')||{}).checked}
       else if(cur==='personal'){t.type='personal';t.reason=v('f_rsn');t.note=[t.note,v('f_from')].filter(Boolean).join(' · ')}
+      if(cur==='withdraw'||cur==='personal'){const xr=xRead(s);if(!xr)return;xApply(t,xr)}
       S.tx.push(t);save();s.remove();render();toast('اتسجلت');
     };
   };
@@ -720,6 +724,7 @@ function editSheet(id){
     <div class="fr pick"><span class="ci" style="background:#2fbf71">💵</span><div><b>الكاش (السيولة)</b>${hist?'<div class="n" style="color:var(--m)">عملية من السجل: بتتحسب في الإحصائيات بس، مش في رصيد الكاش</div>':''}</div></div>
     <div class="fr"><label>الملاحظات</label><input id="e_note" value="${esc(t.note||'')}"></div>
     ${t.reason!==undefined||t.source!==undefined||cur==='withdraw'||cur==='deposit'||cur==='personal'?`<div class="fr"><label>${cur==='deposit'?'المصدر':'السبب'}</label><input id="e_rs" value="${esc((cur==='deposit'?t.source:t.reason)||'')}"></div>`:''}
+    ${cur==='withdraw'||cur==='personal'?xFields(t):''}
     <div class="fr"><label>تاريخ ووقت المعاملة</label><div style="display:flex;gap:8px"><input type="date" id="e_date" value="${esc(t.date||'')}" style="flex:2"><input type="time" id="e_time" value="${esc(t.time||'')}" style="flex:1"></div></div>
     ${isExp?`<div class="fr"><label>الأولوية</label><div class="chips" id="e_pr">${faces.map(f=>`<button data-p="${f[0]}" class="${pr===f[0]?'on':''}">${f[1]} ${f[0]}</button>`).join('')}</div></div>`:''}
     ${sellKey(t)?`<div class="fr"><button class="p w" id="e_sell" style="margin-top:0">بيع (كاش / قسط)</button></div>`:''}
@@ -735,6 +740,7 @@ function editSheet(id){
       S.tx=S.tx.filter(x=>x.id!==id);save();closeRefresh();toast('اتحذفت');
     };
     s.querySelector('#e_ok').onclick=()=>{
+      let xr=null;if(cur==='withdraw'||cur==='personal'){xr=xRead(s);if(!xr)return}
       const a=parseFloat(String(s.querySelector('#e_amt').value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g,''));
       if(!(a>0)){toast('اكتب مبلغ أكبر من صفر');return}
       delete t._tmp;
@@ -742,6 +748,7 @@ function editSheet(id){
       const rs=s.querySelector('#e_rs');
       if(cur!==base)t.type=hist?'h_'+cur:cur;
       if(rs){if(cur==='deposit')t.source=rs.value.trim();else t.reason=rs.value.trim()}
+      if(xr)xApply(t,xr);else xApply(t,{})
       if(catSide(cur)==='exp'&&cur!=='personal'&&cur!=='deposit'){const def=cur==='purchase'?'عادي':'أساسي';if(pr&&pr!==def)t.prio=pr;else delete t.prio}else delete t.prio;
       if(linkedFlat&&t.type==='purchase'){const fl=S.flats.find(f=>f.id===t.flatId);if(fl){fl.cost=a;fl.date=t.date}}
       save();closeRefresh();toast('اتعدلت');
@@ -754,6 +761,19 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-del]')||e.target.closest('.pg'))return;
   const r=e.target.closest('[data-e]');if(r&&e.target.closest('button')&&r.contains(e.target.closest('button')))return;if(r&&unlocked)editSheet(r.dataset.e);
 });
+const CATL={personal:'شخصي',partner:'نصيب شريك',flatexp:'مصروف شقة',other:'أخرى'};
+const catTag=t=>t.cat&&CATL[t.cat]?`<span class="tag">${CATL[t.cat]}${t.cat==='partner'&&t.partner?': '+esc(t.partner):''}</span>`:'';
+function flatOpts(){const o=[];S.apts.forEach(a=>o.push(['a:'+a.id,a.name]));S.flats.filter(f=>!f.fromHist).forEach(f=>o.push(['f:'+f.id,f.name]));flatGroups().arr.forEach(g=>o.push([g.key,g.l]));return o}
+const xName=k=>{const o=flatOpts().find(x=>x[0]===k);return o?o[1]:''};
+function xFields(t,pre){
+  const op=flatOpts();
+  return `<div class="fr"><label>التصنيف</label><select id="x_cat"><option value="">بدون تصنيف</option>${Object.keys(CATL).map(k=>`<option value="${k}" ${t.cat===k?'selected':''}>${CATL[k]}</option>`).join('')}</select></div>
+  <div class="fr"><label>اسم الشريك (اختياري، لو نصيب شريك)</label><input id="x_pn" value="${esc(t.partner||'')}"></div>
+  <div class="fr"><label>الشقة (لو مصروف شقة)</label><select id="x_k"><option value="">-</option>${op.map(x=>`<option value="${esc(x[0])}" ${t.xKey===x[0]?'selected':''}>${esc(x[1])}</option>`).join('')}</select></div>`}
+function xRead(s){const g=id=>(s.querySelector(id)||{}).value||'';const cat=g('#x_cat'),k=g('#x_k');
+  if(cat==='flatexp'&&!k){toast('اختار الشقة للمصروف');return null}
+  return {cat,partner:cat==='partner'?g('#x_pn').trim():'',xKey:cat==='flatexp'?k:''}}
+function xApply(t,r){if(r.cat)t.cat=r.cat;else delete t.cat;if(r.partner)t.partner=r.partner;else delete t.partner;if(r.xKey)t.xKey=r.xKey;else delete t.xKey}
 function holdSheet(t){
   const s=sheet(`<h2 style="margin-top:0">تأمين (مسترد)</h2><div class="n" style="color:var(--m);font-size:13px;margin-bottom:8px">مبلغ مدفوع من المستأجر وبيترد له. مش بيدخل في الإيجار ولا الأرباح ولا الدخل.</div>
   <div class="fr"><label>المبلغ</label><input class="num" id="hd_a" inputmode="decimal" value="${t.amount}"></div>
@@ -765,7 +785,8 @@ function holdSheet(t){
   s.querySelector('#hd_ok').onclick=()=>{const a=+String(s.querySelector('#hd_a').value).replace(/[^\d.]/g,'');if(!(a>0)){toast('اكتب المبلغ');return}t.amount=a;t.date=s.querySelector('#hd_d').value||t.date;t.note=s.querySelector('#hd_n').value;save();cl();toast('اتحفظ')};
   s.querySelector('#hd_del').onclick=()=>{if(!confirm('تحذف التأمين؟'))return;S.tx=S.tx.filter(x=>x!==t);save();cl();toast('اتحذف')};
 }
-function propInfo(key){
+function propInfo(key){const o=propInfo0(key);if(o){const xr=S.tx.filter(t=>t.cat==='flatexp'&&t.xKey===key);o.xexp=xr.reduce((a,t)=>a+t.amount,0);o.rows=o.rows.concat(xr)}return o}
+function propInfo0(key){
   const C=calc();let o={key,rows:[],purchase:0,profit:0,seq:0,st:'owned',name:'',first:'',last:'',full:0,hasSale:false};
   const pr=(S.props||{})[key]||{};
   const rentOf=id=>{const r=S.tx.filter(t=>t.aptId===id);return{rent:r.filter(t=>t.type==='rent'||t.type==='h_rent').reduce((a,t)=>a+t.amount,0),exp:r.filter(t=>t.type==='aexp'||t.type==='h_aexp').reduce((a,t)=>a+t.amount,0),rows:r,hold:r.filter(t=>t.type==='h_hold').reduce((a,t)=>a+t.amount,0)}};
@@ -797,6 +818,7 @@ function propSheet(key){
     const rows=o.rows.slice().sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id));
     return `<div class="grid"><div class="kpi"><small>الشراء</small><b class="neg">${o.purchase?fmt(o.purchase):'غير مسجل'}</b></div><div class="kpi"><small>${hasR?'الربح من البيع':'الربح'}</small><b class="pos">${fmt(o.profit)}</b></div></div>
     ${hasR?`<div class="grid" style="margin-top:8px"><div class="kpi"><small>إيجار</small><b class="pos">+${fmt(o.rent)}</b></div><div class="kpi"><small>مصروفات الشقة</small><b class="neg">-${fmt(o.exp)}</b></div></div><div class="kpi big" style="margin-top:8px"><small>الربح شامل الإيجار</small><b class="pos">${fmt(tot)}</b></div>`:''}
+    ${o.xexp>0?`<div class="grid" style="margin-top:8px"><div class="kpi"><small>الربح قبل المصروفات</small><b class="pos">${fmt(tot)}</b></div><div class="kpi"><small>مصروفات مسحوبة للشقة</small><b class="neg">-${fmt(o.xexp)}</b></div></div><div class="kpi big" style="margin-top:8px"><small>الصافي بعد المصروفات</small><b class="${tot-o.xexp<0?'neg':'pos'}">${fmt(tot-o.xexp)}</b></div>`:''}
     ${o.hold>0?`<div class="kpi" style="margin-top:8px"><small>تأمين (مسترد) · خارج الأرباح</small><b>${fmt(o.hold)}</b></div>`:''}
     <div class="grid" style="margin-top:8px"><div class="kpi"><small>العائد %</small><b>${ret}</b></div><div class="kpi"><small>مدة الاحتفاظ</small><b>${hold}</b></div></div>
     <div class="n" style="color:var(--m);font-size:12px;margin:6px 0">${o.apt?'':`تاريخ الشراء: ${esc(o.first||'غير مسجل')} · آخر بيع: ${esc(o.last||'لسه')}`}${o.full>0?'':' · العائد ومدة الاحتفاظ بيظهروا لما تكتب السعر الكامل'}</div>
@@ -916,7 +938,7 @@ function exportXlsx(){
    ['الشقق',[['الشقة','الحالة','سعر الدخول / الشراء','إجمالي البيع','الربح','السعر الكامل','العائد %','آخر بيع','ملاحظة'],...flatRows],[34,16,18,16,14,16,12,14,50]],
    ['المبيعات والأقساط',[['التاريخ','الشقة','النوع','المبلغ','رأس مال','ربح','ملاحظة'],...byType(['sale','h_sale']).map(t=>[t.date,lab(t),t.type==='h_sale'?'بيع':t.kind==='cash'?'كاش':'قسط',t.amount,t._cap!=null?t._cap:'',t.type==='h_sale'?t.amount:t._pro,t.note||''])],[14,28,12,14,14,14,60]],
    ['المشتريات',[['التاريخ','الشقة','المبلغ','ملاحظة'],...byType(['purchase','h_purchase']).map(t=>[t.date,lab(t),t.amount,t.note||''])],[14,28,14,60]],
-   ['السحب والمصاريف الشخصية',[['التاريخ','النوع','المبلغ','السبب','ملاحظة'],...byType(['withdraw','h_withdraw','personal']).map(t=>[t.date,t.type==='personal'?'مصروف شخصي':'سحب',t.amount,t.reason||'',t.note||''])],[14,16,14,30,60]],
+   ['السحب والمصاريف الشخصية',[['التاريخ','النوع','المبلغ','التصنيف','الشريك','الشقة','السبب','ملاحظة'],...byType(['withdraw','h_withdraw','personal']).map(t=>[t.date,t.type==='personal'?'مصروف شخصي':'سحب',t.amount,CATL[t.cat]||'بدون تصنيف',t.partner||'',t.xKey?xName(t.xKey):'',t.reason||'',t.note||''])],[14,16,14,16,18,26,30,60]],
    ['الإيداعات',[['التاريخ','المبلغ','المصدر','ملاحظة'],...byType(['deposit','h_deposit']).map(t=>[t.date,t.amount,t.source||'','',].slice(0,3).concat([t.note||'']))],[14,14,24,60]],
    ['أملاكي',[['التاريخ','الشقة','النوع','المبلغ','يؤثر على السيولة','ملاحظة'],...byType(['rent','h_rent','aexp','h_aexp','h_hold']).map(t=>[t.date,aptOf(t.aptId),t.type==='h_hold'?'تأمين (مسترد) · خارج الأرباح':/rent$/.test(t.type)?'إيجار':'مصروف',t.amount,cashFx(t),t.note||''])],[14,26,30,14,16,60]],
    ['كل العمليات',[['التاريخ','النوع','الجانب','المبلغ','يؤثر على السيولة','البيان'],...S.tx.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(t=>[t.date,TYPES[t.type]||t.type,SIDE[t.type]==='inc'?'دخل':SIDE[t.type]==='exp'?'مصروف':'بدون',t.amount,cashFx(t),[t.reason,t.source,t.note].filter(Boolean).join(' · ')])],[14,20,12,14,16,70]]
