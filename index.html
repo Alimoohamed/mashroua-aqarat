@@ -331,7 +331,7 @@ function profitTab(C){
 }
 const recent=n=>S.tx.slice().sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id)).slice(0,n);
 function sellKey(t){if(t.type==='h_purchase'&&calc().unsoldHist.some(u=>u.id===t.id))return 'h:'+t.id;if(t.type==='purchase'&&t.flatId){const f=S.flats.find(x=>x.id===t.flatId);if(f&&f.status==='owned')return f.id}return ''}
-const sellBtn=t=>{const k=sellKey(t);return k?`<button class="s" style="padding:2px 8px;margin-top:4px;font-size:12px" data-sx="${k}">تم البيع</button>`:''};
+const sellBtn=t=>{const k=sellKey(t);return k?`<button class="s" style="padding:2px 8px;margin-top:4px;font-size:12px" data-sx="${k}">بيع</button>`:''};
 function txList(list,short){
   if(!list.length)return '<div class="empty">مفيش عمليات</div>';
   return list.map(t=>{
@@ -389,9 +389,9 @@ function flats(C){
   const {arr,none}=flatGroups(true);
     const totP=arr.reduce((a,x)=>a+x.p,0)+none.p,totS=arr.reduce((a,x)=>a+x.s,0)+none.s;
   const card=x=>{const eid=x.key==='__none'?'':(x.pid||x.any||'');return `<div class="card" ${eid?`data-e="${eid}"`:`data-d="flat:${esc(x.key)}"`} style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(x.l)}</b>${x.key==='__none'?'':stTag(x.s>0?'sold':'owned')}<span class="n" style="color:var(--m);font-size:13px">${x.n} عملية · آخر ${esc(x.last)}</span></div>
-    <div class="grid" style="margin-top:8px"><div class="kpi"><small>الشراء / المصروف</small><b class="neg">${x.p?fmt(x.p):'غير مسجل'}</b></div><div class="kpi"><small>البيع / الربح</small><b class="pos">${x.s?fmt(x.s):'0'}</b></div></div>${x.key!=='__none'?`<button class="s w" data-d="prop:${esc(x.key)}">تفاصيل الشقة (${x.n})</button>`:''}${x.pid&&!x.s&&unsoldList().some(u=>u.id===x.pid)?`<button class="p w" data-sell="h:${x.pid}">تم البيع (كاش / قسط)</button>`:''}</div>`};
+    <div class="grid" style="margin-top:8px"><div class="kpi"><small>الشراء / المصروف</small><b class="neg">${x.p?fmt(x.p):'غير مسجل'}</b></div><div class="kpi"><small>البيع / الربح</small><b class="pos">${x.s?fmt(x.s):'0'}</b></div></div>${x.key!=='__none'?`<button class="s w" data-d="prop:${esc(x.key)}">تفاصيل الشقة (${x.n})</button>`:''}${x.pid&&!x.s&&unsoldList().some(u=>u.id===x.pid)?`<button class="p w" data-sell="h:${x.pid}">بيع (كاش / قسط)</button>`:''}</div>`};
   const heldCards=S.apts.map(a=>{const t=aptTotals(a.id);return `<div class="card" data-go="wallets" style="cursor:pointer"><div style="display:flex;justify-content:space-between"><b>${esc(a.name)}</b>${stTag(a.rent?'rent':'held')}</div>
-    <div class="grid" style="margin-top:8px"><div class="kpi"><small>سعر الشراء</small><b class="neg">${a.price?fmt(a.price):'غير مسجل'}</b></div><div class="kpi"><small>الإيجارات / المصروفات</small><b><span class="pos">${fmt(t.rent)}</span> / <span class="neg">${fmt(t.exp)}</span></b></div></div><button class="s w" data-d="prop:a:${a.id}">تفاصيل</button><button class="s w" data-sellapt="${a.id}">تم البيع</button></div>`}).join('');
+    <div class="grid" style="margin-top:8px"><div class="kpi"><small>سعر الشراء</small><b class="neg">${a.price?fmt(a.price):'غير مسجل'}</b></div><div class="kpi"><small>الإيجارات / المصروفات</small><b><span class="pos">${fmt(t.rent)}</span> / <span class="neg">${fmt(t.exp)}</span></b></div></div><button class="s w" data-d="prop:a:${a.id}">تفاصيل</button><button class="s w" data-sellapt="${a.id}">بيع</button></div>`}).join('');
   const appFlats=S.flats.filter(f=>inPer(f.date)).map(f=>{const i=C.flatInfo[f.id];const st={owned:'متملكة',cash:'اتباعت كاش',installment:'بيع بالتقسيط'}[f.status];
     const plan=f.plan||[];const unp=plan.filter(p=>!planPaid(f,p));const rem=unp.reduce((a,p)=>a+p.amount,0);
     const prow=plan.map(p=>{const pd=planPaid(f,p),late=!pd&&p.due<today();return `<div class="ir2"><b>${p.n}</b><span class="n">${esc(p.due)}</span><span class="n ${pd?'pos':late?'neg':''}">${fmt(p.amount)}</span>${pd?'<span class="tag" style="background:#d9f3e3;color:#0f5132">مدفوع</span>':`<button class="s" style="padding:4px 10px" data-pay="${f.id}:${p.n}">${late?'متأخر · ':''}تم الدفع</button>`}</div>`}).join('');
@@ -400,12 +400,12 @@ function flats(C){
     <div class="grid" style="margin-top:8px"><div class="kpi"><small>الشراء</small><b class="neg">${fmt(f.cost)}</b></div><div class="kpi"><small>رأس مال راجع / الربح</small><b>${fmt(i.recovered)} / <span class="${i.profit<0?'neg':'pos'}">${fmt(i.profit)}</span></b></div></div>
     ${plan.length?`<div class="n" style="margin:8px 0 4px">الأقساط: مدفوع ${plan.length-unp.length} من ${plan.length} · المتبقي <b class="neg">${fmt(rem)}</b></div>${prow}`:''}
     <button class="s w" data-d="prop:f:${f.id}">تفاصيل الشقة</button>
-    ${f.status==='owned'?`<button class="p w" data-sell="${f.id}">تم البيع (كاش / قسط)</button>`:''}
+    ${f.status==='owned'?`<button class="p w" data-sell="${f.id}">بيع (كاش / قسط)</button>`:''}
     ${f.status==='installment'&&!plan.length?`<button class="p w" data-sell="${f.id}:installment">جدولة الأقساط</button><button class="s w" data-sold="${f.id}">تسجيل قسط واحد</button>`:''}</div>`}).join('');
   return `<div class="card"><div class="grid"><div class="kpi"><small>عدد الشقق</small><b>${arr.length+S.flats.length+S.apts.length}</b></div><div class="kpi"><small>إجمالي الأرباح</small><b class="pos">${fmt(perProfit(C))}</b></div></div>
    ${perBtn()}
    <div class="n" style="font-size:12px;color:var(--m);margin-top:8px">الشقق متجمعة من رقم الشقة المكتوب في ملاحظة كل عملية. اضغط على أي شقة تشوف عملياتها.</div></div>
-  ${unsoldList().filter(t=>inPer(t.date)).length?`<h2>شقق لسه ما اتباعتش</h2>${unsoldList().filter(t=>inPer(t.date)).map(t=>`<div class="card" data-e="${t.id}" style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center"><b>${t.seq?`<span class="tag">#${t.seq}</span> `:''}${esc(histLabel(t))}</b> ${stTag('owned')}<b class="neg">${fmt(t.amount)}</b></div><div class="n" style="color:var(--m);font-size:13px">اشتريت ${esc(t.date)}</div><button class="s w" data-d="prop:${esc((flatKeyOf(t.note)||{}).key||'h:'+t.id)}">تفاصيل الشقة</button><button class="p w" data-sell="h:${t.id}">تم البيع (كاش / قسط)</button></div>`).join('')}`:''}
+  ${unsoldList().filter(t=>inPer(t.date)).length?`<h2>شقق لسه ما اتباعتش</h2>${unsoldList().filter(t=>inPer(t.date)).map(t=>`<div class="card" data-e="${t.id}" style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center"><b>${t.seq?`<span class="tag">#${t.seq}</span> `:''}${esc(histLabel(t))}</b> ${stTag('owned')}<b class="neg">${fmt(t.amount)}</b></div><div class="n" style="color:var(--m);font-size:13px">اشتريت ${esc(t.date)}</div><button class="s w" data-d="prop:${esc((flatKeyOf(t.note)||{}).key||'h:'+t.id)}">تفاصيل الشقة</button><button class="p w" data-sell="h:${t.id}">بيع (كاش / قسط)</button></div>`).join('')}`:''}
   ${heldCards?`<h2>أملاكي</h2>${heldCards}`:''}
   ${appFlats?`<h2>شقق مسجلة بالتطبيق</h2>${appFlats}`:''}
   <h2>الشقق المشتراة والمباعة</h2>${arr.map(card).join('')}${none.n?card(none):''}`;
@@ -665,7 +665,7 @@ function flatSaleSheet(fid,forceKind){
   const gen=()=>{const T=parseFloat(String(total).replace(/,/g,''))||0;const each=Math.floor(T/n*100)/100;rows=[];for(let i=0;i<n;i++)rows.push({amount:i===n-1?Math.round((T-each*(n-1))*100)/100:each,due:addM(first,i)})};
   const draw=()=>{
     const box=s.firstChild;
-    box.innerHTML=`<h2 style="margin-top:0">تم البيع: ${esc(f.name)}</h2><div class="chips" id="sk"><button data-k="cash" class="${kind==='cash'?'on':''}">كاش</button><button data-k="installment" class="${kind==='installment'?'on':''}">قسط</button></div>
+    box.innerHTML=`<h2 style="margin-top:0">بيع: ${esc(f.name)}</h2><div class="chips" id="sk"><button data-k="cash" class="${kind==='cash'?'on':''}">كاش</button><button data-k="installment" class="${kind==='installment'?'on':''}">قسط</button></div>
     ${kind==='cash'?`<label>المبلغ المستلم</label><input class="num" id="s_amt" inputmode="decimal"><label>التاريخ</label><input type="date" id="s_date" value="${today()}">`
     :`<label>إجمالي سعر البيع</label><input class="num" id="s_tot" inputmode="decimal" value="${esc(total)}"><label>عدد الأقساط (لحد 8)</label><select id="s_n">${[1,2,3,4,5,6,7,8].map(i=>`<option ${i===n?'selected':''}>${i}</option>`).join('')}</select><label>تاريخ أول قسط</label><input type="date" id="s_first" value="${first}">
       <div class="n" style="color:var(--m);font-size:13px;margin:8px 0">الأقساط بتتقسم بالتساوي وتقدر تعدل كل قسط. القسط بيتحسب دخل لما تسجله مدفوع.</div>
@@ -722,7 +722,7 @@ function editSheet(id){
     ${t.reason!==undefined||t.source!==undefined||cur==='withdraw'||cur==='deposit'||cur==='personal'?`<div class="fr"><label>${cur==='deposit'?'المصدر':'السبب'}</label><input id="e_rs" value="${esc((cur==='deposit'?t.source:t.reason)||'')}"></div>`:''}
     <div class="fr"><label>تاريخ ووقت المعاملة</label><div style="display:flex;gap:8px"><input type="date" id="e_date" value="${esc(t.date||'')}" style="flex:2"><input type="time" id="e_time" value="${esc(t.time||'')}" style="flex:1"></div></div>
     ${isExp?`<div class="fr"><label>الأولوية</label><div class="chips" id="e_pr">${faces.map(f=>`<button data-p="${f[0]}" class="${pr===f[0]?'on':''}">${f[1]} ${f[0]}</button>`).join('')}</div></div>`:''}
-    ${sellKey(t)?`<div class="fr"><button class="p w" id="e_sell" style="margin-top:0">تم البيع (كاش / قسط)</button></div>`:''}
+    ${sellKey(t)?`<div class="fr"><button class="p w" id="e_sell" style="margin-top:0">بيع (كاش / قسط)</button></div>`:''}
     <div class="sv"><button class="p w" id="e_ok">تعديل</button></div>`;
     s.querySelector('#cb').onclick=()=>s.remove();
     if(allowed.length>1)s.querySelector('#pc').onclick=()=>{t._tmp=1;catsScreen(cur,k=>{cur=k;draw()},allowed)};
