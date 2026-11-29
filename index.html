@@ -216,7 +216,7 @@ function apts(){
 function more(){
   return `<div class="card"><b>نسخة احتياطية</b><div class="n" style="color:var(--m);font-size:13px">آخر نسخة: ${S.lastBackup?new Date(S.lastBackup).toLocaleString('ar-EG'):'ما اتعملتش'}</div>
   <button class="p w" id="xlsx">تنزيل Excel</button><button class="s w" id="jsonb">تنزيل نسخة JSON (للاسترجاع)</button>
-  <button class="s w" id="restore">استرجاع / استيراد ملف JSON</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+  <button class="s w" id="restore">استرجاع / استيراد ملف (json أو txt)</button><input type="file" id="file" accept="*/*" hidden></div>
   <div class="card"><b>الرصيد الافتتاحي</b>
   <label>الكاش الافتتاحي</label><input class="num" id="oc" inputmode="decimal" value="${S.settings.openingCash}">
   <label>رأس مال في شقق قديمة لسه ما اتباعتش</label><input class="num" id="ocap" inputmode="decimal" value="${S.settings.openingCapital}">
