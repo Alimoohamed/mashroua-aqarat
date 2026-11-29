@@ -128,7 +128,8 @@ let S=load();mig();seqMig();
 let tab='home', unlocked=false, hiddenAt=0, filter='all';
 
 function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.v===1)return s}catch(e){}return emptyState()}
-function mig(){try{const a1=S.apts.find(a=>a.id==='a1'),a3=S.apts.find(a=>a.id==='a3');if(a1&&a3&&/57/.test(a1.name)&&a3.name==='الروف'){a3.name='روف 57 على 10';a3.price=a3.price||a1.price;a3.rent=a1.rent||a3.rent;if(a1.note&&!a3.note)a3.note=a1.note;S.tx.forEach(t=>{if(t.aptId==='a1')t.aptId='a3'});S.apts=S.apts.filter(a=>a.id!=='a1')}const r=S.apts.find(a=>a.id==='a3'&&a.name==='روف 57 على 10');if(r)S.tx.forEach(t=>{if(!t.aptId&&['rent','h_rent','aexp','h_aexp'].includes(t.type))t.aptId='a3'})}catch(e){}}
+function mig(){try{const a1=S.apts.find(a=>a.id==='a1'),a3=S.apts.find(a=>a.id==='a3');if(a1&&a3&&/57/.test(a1.name)&&a3.name==='الروف'){a3.name='روف 57 على 10';a3.price=a3.price||a1.price;a3.rent=a1.rent||a3.rent;if(a1.note&&!a3.note)a3.note=a1.note;S.tx.forEach(t=>{if(t.aptId==='a1')t.aptId='a3'});S.apts=S.apts.filter(a=>a.id!=='a1')}const h25=S.tx.find(t=>t.id==='h25'&&t.type==='h_rent'&&t.amount===9900&&!t.orig);if(h25&&!S.tx.some(t=>t.id==='h25d')){h25.orig={amount:9900,type:'h_rent',note:h25.note};h25.amount=4500;h25.note='ايجار';const i=S.tx.indexOf(h25);S.tx.splice(i+1,0,{id:'h25d',type:'h_hold',date:h25.date,amount:5400,note:'تأمين الروف، بيترد للمستأجر آخر السنة',hist:true,orig:{from:'h25'}})}
+const r=S.apts.find(a=>a.id==='a3'&&a.name==='روف 57 على 10');if(r)S.tx.forEach(t=>{if(!t.aptId&&['rent','h_rent','aexp','h_aexp','h_hold'].includes(t.type))t.aptId='a3'})}catch(e){}}
 function seqMig(){try{const items=[];S.tx.forEach(t=>{if(t.type==='h_purchase')items.push(t)});S.flats.forEach(f=>{if(!f.fromHist)items.push(f)});
   let mx=items.reduce((a,x)=>Math.max(a,x.seq||0),0);
   items.filter(x=>!x.seq).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>{x.seq=++mx});
@@ -198,7 +199,7 @@ const aptTotals=id=>{let rent=0,exp=0;S.tx.forEach(t=>{if(t.aptId!==id&&!(id==='
 
 /* ---------- rendering ---------- */
 const ICON={"home": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/></svg>", "ops": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6\"/></svg>", "flats": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 21V5l8-3 8 3v16zM9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4\"/></svg>", "apts": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"12\" r=\"4\"/><path d=\"M12 12h9M18 12v4M21 12v3\"/></svg>", "more": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg>"};
-const TYPES={deposit:'إيداع',withdraw:'سحب',purchase:'شراء شقة',sale:'بيع / قسط',personal:'مصروف شخصي',rent:'إيجار',aexp:'مصروف شقة',h_sale:'بيع (أرباح)',h_purchase:'شراء',h_withdraw:'سحب',h_deposit:'إيداع',h_rent:'إيجار',h_aexp:'مصروف شقة'};
+const TYPES={deposit:'إيداع',withdraw:'سحب',purchase:'شراء شقة',sale:'بيع / قسط',personal:'مصروف شخصي',rent:'إيجار',aexp:'مصروف شقة',h_sale:'بيع (أرباح)',h_purchase:'شراء',h_withdraw:'سحب',h_deposit:'إيداع',h_rent:'إيجار',h_aexp:'مصروف شقة',h_hold:'تأمين (مسترد)'};
 const SIGN={deposit:1,withdraw:-1,purchase:-1,sale:1,personal:0,rent:1,aexp:-1,h_sale:1,h_purchase:-1,h_withdraw:-1,h_deposit:1,h_rent:1,h_aexp:-1};
 const NI={
  home:'<svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg>',
@@ -699,6 +700,7 @@ function paySheet(fid,n){
 const prioOf=t=>{if(!SIDE[t.type]||SIDE[t.type]!=='exp')return '';if(t.prio)return t.prio;const b=baseType(t.type);return b==='purchase'?'عادي':'أساسي'};
 function editSheet(id){
   const t=S.tx.find(x=>x.id===id);if(!t)return;
+  if(t.type==='h_hold')return holdSheet(t);
   const hist=!!t.hist||/^h_/.test(t.type);
   let base=baseType(t.type);
   const linkedFlat=!hist&&(t.type==='purchase'||t.type==='sale')&&t.flatId;
@@ -751,14 +753,25 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-del]')||e.target.closest('.pg'))return;
   const r=e.target.closest('[data-e]');if(r&&e.target.closest('button')&&r.contains(e.target.closest('button')))return;if(r&&unlocked)editSheet(r.dataset.e);
 });
+function holdSheet(t){
+  const s=sheet(`<h2 style="margin-top:0">تأمين (مسترد)</h2><div class="n" style="color:var(--m);font-size:13px;margin-bottom:8px">مبلغ مدفوع من المستأجر وبيترد له. مش بيدخل في الإيجار ولا الأرباح ولا الدخل.</div>
+  <div class="fr"><label>المبلغ</label><input class="num" id="hd_a" inputmode="decimal" value="${t.amount}"></div>
+  <div class="fr"><label>التاريخ</label><input type="date" id="hd_d" value="${esc(t.date||'')}"></div>
+  <div class="fr"><label>ملاحظة</label><input id="hd_n" value="${esc(t.note||'')}"></div>
+  <button class="p w" id="hd_ok">حفظ</button><button class="s w" id="hd_x">إلغاء</button><button class="s w" id="hd_del" style="color:var(--r,#e55)">حذف</button>`);
+  const cl=()=>{const open=document.querySelector('.sheet[data-dk]');const dk=open&&open.dataset.dk;if(open)open.remove();s.remove();render();if(dk)detailSheet(dk)};
+  s.querySelector('#hd_x').onclick=()=>s.remove();
+  s.querySelector('#hd_ok').onclick=()=>{const a=+String(s.querySelector('#hd_a').value).replace(/[^\d.]/g,'');if(!(a>0)){toast('اكتب المبلغ');return}t.amount=a;t.date=s.querySelector('#hd_d').value||t.date;t.note=s.querySelector('#hd_n').value;save();cl();toast('اتحفظ')};
+  s.querySelector('#hd_del').onclick=()=>{if(!confirm('تحذف التأمين؟'))return;S.tx=S.tx.filter(x=>x!==t);save();cl();toast('اتحذف')};
+}
 function propInfo(key){
   const C=calc();let o={key,rows:[],purchase:0,profit:0,seq:0,st:'owned',name:'',first:'',last:'',full:0,hasSale:false};
   const pr=(S.props||{})[key]||{};
-  const rentOf=id=>{const r=S.tx.filter(t=>t.aptId===id);return{rent:r.filter(t=>t.type==='rent'||t.type==='h_rent').reduce((a,t)=>a+t.amount,0),exp:r.filter(t=>t.type==='aexp'||t.type==='h_aexp').reduce((a,t)=>a+t.amount,0),rows:r}};
+  const rentOf=id=>{const r=S.tx.filter(t=>t.aptId===id);return{rent:r.filter(t=>t.type==='rent'||t.type==='h_rent').reduce((a,t)=>a+t.amount,0),exp:r.filter(t=>t.type==='aexp'||t.type==='h_aexp').reduce((a,t)=>a+t.amount,0),rows:r,hold:r.filter(t=>t.type==='h_hold').reduce((a,t)=>a+t.amount,0)}};
   if(key.startsWith('a:')){const a=S.apts.find(x=>x.id===key.slice(2));if(!a)return null;const r=rentOf(a.id);
-    o.name=a.name;o.rows=r.rows;o.purchase=a.price||0;o.full=a.price||0;o.rent=r.rent;o.exp=r.exp;o.st=a.rent?'rent':'held';o.apt=true;o.profit=0;o.hasSale=false;o.first='';return o}
+    o.name=a.name;o.rows=r.rows;o.purchase=a.price||0;o.full=a.price||0;o.rent=r.rent;o.exp=r.exp;o.hold=r.hold;o.st=a.rent?'rent':'held';o.apt=true;o.profit=0;o.hasSale=false;o.first='';return o}
   if(key.startsWith('f:')){const f=S.flats.find(x=>x.id===key.slice(2));if(!f)return null;const fi=C.flatInfo[f.id];
-    if(f.fromApt){const r=rentOf(f.fromApt);o.rent=r.rent;o.exp=r.exp;o.rows=r.rows}
+    if(f.fromApt){const r=rentOf(f.fromApt);o.rent=r.rent;o.exp=r.exp;o.hold=r.hold;o.rows=r.rows}
     o.name=f.name;o.seq=f.seq||0;o.rows=o.rows.concat(S.tx.filter(t=>t.flatId===f.id));o.purchase=f.cost;o.full=f.cost;o.profit=fi.profit;o.first=f.date||'';
     o.st=f.status==='owned'?'owned':f.status==='installment'?'inst':'sold';const sd=o.rows.filter(t=>t.type==='sale').map(t=>t.date).sort();o.hasSale=sd.length>0;o.last=sd.length?sd[sd.length-1]:''}
   else if(key.startsWith('h:')){const t=S.tx.find(x=>x.id===key.slice(2));if(!t)return null;o.name=histLabel(t);o.seq=t.seq||0;o.rows=[t];o.purchase=t.amount;o.first=t.date||'';o.full=+pr.full||0}
@@ -783,6 +796,7 @@ function propSheet(key){
     const rows=o.rows.slice().sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id));
     return `<div class="grid"><div class="kpi"><small>الشراء</small><b class="neg">${o.purchase?fmt(o.purchase):'غير مسجل'}</b></div><div class="kpi"><small>${hasR?'الربح من البيع':'الربح'}</small><b class="pos">${fmt(o.profit)}</b></div></div>
     ${hasR?`<div class="grid" style="margin-top:8px"><div class="kpi"><small>إيجار</small><b class="pos">+${fmt(o.rent)}</b></div><div class="kpi"><small>مصروفات الشقة</small><b class="neg">-${fmt(o.exp)}</b></div></div><div class="kpi big" style="margin-top:8px"><small>الربح شامل الإيجار</small><b class="pos">${fmt(tot)}</b></div>`:''}
+    ${o.hold>0?`<div class="kpi" style="margin-top:8px"><small>تأمين (مسترد) · خارج الأرباح</small><b>${fmt(o.hold)}</b></div>`:''}
     <div class="grid" style="margin-top:8px"><div class="kpi"><small>العائد %</small><b>${ret}</b></div><div class="kpi"><small>مدة الاحتفاظ</small><b>${hold}</b></div></div>
     <div class="n" style="color:var(--m);font-size:12px;margin:6px 0">${o.apt?'':`تاريخ الشراء: ${esc(o.first||'غير مسجل')} · آخر بيع: ${esc(o.last||'لسه')}`}${o.full>0?'':' · العائد ومدة الاحتفاظ بيظهروا لما تكتب السعر الكامل'}</div>
     <div class="chips" style="margin:8px 0"><button data-pt="rows" class="${tab==='rows'?'on':''}">العمليات (${rows.length})</button><button data-pt="notes" class="${tab==='notes'?'on':''}">ملاحظات</button><button data-pt="info" class="${tab==='info'?'on':''}">بيانات الشقة</button></div>
