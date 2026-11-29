@@ -124,11 +124,12 @@ const fmt=n=>{n=Math.round((+n||0)*100)/100;return n.toLocaleString('en-US',{max
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const uid=()=>'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const emptyState=()=>({v:1,settings:{openingCash:0,openingDate:today(),openingCapital:0},flats:[],tx:[],apts:[],lastBackup:null});
-let S=load();
+let S=load();mig();
 let tab='home', unlocked=false, hiddenAt=0, filter='all';
 
 function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.v===1)return s}catch(e){}return emptyState()}
-function save(){localStorage.setItem(LS,JSON.stringify(S))}
+function mig(){try{const a1=S.apts.find(a=>a.id==='a1'),a3=S.apts.find(a=>a.id==='a3');if(a1&&a3&&/57/.test(a1.name)&&a3.name==='الروف'){a3.name='روف 57 على 10';a3.price=a3.price||a1.price;a3.rent=a1.rent||a3.rent;if(a1.note&&!a3.note)a3.note=a1.note;S.tx.forEach(t=>{if(t.aptId==='a1')t.aptId='a3'});S.apts=S.apts.filter(a=>a.id!=='a1')}}catch(e){}}
+function save(){mig();localStorage.setItem(LS,JSON.stringify(S))}
 function toast(m){const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2400)}
 
 /* ---------- crypto / lock ---------- */
