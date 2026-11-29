@@ -884,32 +884,50 @@ function zip(files){
   return new Blob([...parts,...cen,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 const col=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
-function sheetXml(rows){
+function sheetXml(rows,widths){
   const x=rows.map((r,ri)=>`<row r="${ri+1}">${r.map((v,ci)=>{const ref=col(ci)+(ri+1);
-    if(typeof v==='number')return `<c r="${ref}"><v>${v}</v></c>`;
-    return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${esc(v==null?'':v)}</t></is></c>`}).join('')}</row>`).join('');
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><cols><col min="1" max="1" width="14" customWidth="1"/><col min="2" max="6" width="18" customWidth="1"/><col min="7" max="7" width="60" customWidth="1"/></cols><sheetData>${x}</sheetData></worksheet>`;
+    if(v==null||v==='')return '';
+    const hd=ri===0;
+    if(typeof v==='number')return `<c r="${ref}" s="${hd?1:2}"><v>${v}</v></c>`;
+    const s=hd?1:(/ناقص|غير متاح/.test(String(v))&&String(v).length<12)?3:0;
+    return `<c r="${ref}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${esc(v)}</t></is></c>`}).join('')}</row>`).join('');
+  const cols=(widths||[14,18,18,16,16,16,60]).map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('');
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols}</cols><sheetData>${x}</sheetData></worksheet>`;
 }
+const XSTYLES=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFB42318"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F5132"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>`;
 function exportXlsx(){
-  const C=calc();
-  const byType=(types)=>S.tx.filter(t=>types.includes(t.type)).sort((a,b)=>b.date.localeCompare(a.date));
+  const C=calc(),sv=flPer;flPer='all';const A=allStats();flPer=sv;
+  const byType=(types)=>S.tx.filter(t=>types.includes(t.type)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   const flatOf=id=>(S.flats.find(f=>f.id===id)||{}).name||'';
   const aptOf=id=>(S.apts.find(a=>a.id===id)||{}).name||'';
+  const lab=t=>t.flatId?flatOf(t.flatId):(t.type==='h_sale'||t.type==='h_purchase')?histLabel(t):'';
+  const sc=statusCounts(),NA='غير متاح',NQ='ناقص';
+  const opening=C.cash-A.incT+A.expT;
+  const flatRows=[];
+  flatGroups().arr.forEach(g=>{const pr=(S.props||{})[g.key]||{},full=+pr.full||0,sold=g.s>0;
+    flatRows.push([g.l,sold?'مباعة':'متملكة',g.p>0?g.p:(sold?NQ:''),g.s||'',sold?g.s:'',full||'',sold&&full?+(g.s/full*100).toFixed(1):NA,g.last||'',pr.note||'']);});
+  S.flats.filter(f=>!f.fromHist).forEach(f=>{const fi=C.flatInfo[f.id]||{paid:0,profit:0},full=+((S.props||{})['f:'+f.id]||{}).full||0;
+    flatRows.push(['#'+(f.seq||'')+' '+f.name,f.status==='owned'?'متملكة':f.status==='installment'?'بيع بالتقسيط':'مباعة',f.cost||'',fi.paid||'',fi.profit||'',full||'',NA,f.date||'','']);});
+  S.apts.forEach(a=>{const rows=S.tx.filter(t=>t.aptId===a.id),r=rows.filter(t=>/rent$/.test(t.type)).reduce((s,t)=>s+t.amount,0),e=rows.filter(t=>/aexp$/.test(t.type)).reduce((s,t)=>s+t.amount,0),h=rows.filter(t=>t.type==='h_hold').reduce((s,t)=>s+t.amount,0);
+    flatRows.push([a.name,a.rent?'مؤجرة':'أملاكي',a.price||NQ,'',r-e,a.price||'',a.price?+((r-e)/a.price*100).toFixed(1):NA,'','إيجار '+r+' · مصروفات '+e+(h?' · تأمين (مسترد) '+h+' خارج الأرباح':'')]);});
+  const cashFx=t=>t.hist?'لا':['deposit','withdraw','purchase','sale'].includes(t.type)||((t.type==='rent'||t.type==='aexp')&&t.cash)?'نعم':'لا';
   const sheets=[
-   ['ملخص',[['البند','القيمة'],['السيولة الحالية',C.cash],['رأس المال في شقق لسه ما اتباعتش',C.capital],['إجمالي الأرباح',C.profit],['شقق مشتراة (التطبيق)',C.bought],['شقق مباعة (التطبيق)',C.sold],['الكاش الافتتاحي',+S.settings.openingCash],['تاريخ الافتتاح',S.settings.openingDate]]],
-   ['مبيعات وأقساط',[['التاريخ','الشقة','النوع','المبلغ','رأس مال','ربح','ملاحظة'],...byType(['sale','h_sale']).map(t=>[t.date,flatOf(t.flatId),t.type==='h_sale'?'بيع':t.kind==='cash'?'كاش':'قسط',t.amount,t._cap!=null?t._cap:'',t.type==='h_sale'?t.amount:t._pro,t.note||''])]],
-   ['شراء',[['التاريخ','الشقة','المبلغ','','','','ملاحظة'],...byType(['purchase','h_purchase']).map(t=>[t.date,flatOf(t.flatId)||'',t.amount,'','','',t.note||''])]],
-   ['سحب',[['التاريخ','المبلغ','السبب','','','','ملاحظة'],...byType(['withdraw','h_withdraw']).map(t=>[t.date,t.amount,t.reason||'','','','',t.note||''])]],
-   ['إيداعات',[['التاريخ','المبلغ','المصدر','','','','ملاحظة'],...byType(['deposit','h_deposit']).map(t=>[t.date,t.amount,t.source||'','','','',t.note||''])]],
-   ['أملاكي',[['التاريخ','الشقة','النوع','المبلغ','يؤثر على السيولة','','ملاحظة'],...byType(['rent','h_rent','aexp','h_aexp']).map(t=>[t.date,aptOf(t.aptId),(t.type.endsWith('rent'))?'إيجار':'مصروف',t.amount,t.cash?'نعم':'لا','',t.note||''])]],
-   ['شخصي',[['التاريخ','المبلغ','السبب','','','','ملاحظة'],...byType(['personal']).map(t=>[t.date,t.amount,t.reason||'','','','',t.note||''])]]
+   ['ملخص',[['البند','القيمة'],['الرصيد النهائي',C.cash],['الرصيد الابتدائي',opening],['إجمالي الدخل',A.incT],['المصاريف',A.expT],['إجمالي الأرباح',C.profit],['رأس المال في شقق لسه ما اتباعتش',C.capital],['شقق متملكة',sc.owned],['شقق بيع بالتقسيط',sc.inst],['شقق مباعة',sc.sold],['شقق مؤجرة',sc.rent],['أملاكي',sc.held],['تأمين مسترد (خارج الأرباح)',byType(['h_hold']).reduce((s,t)=>s+t.amount,0)],['تاريخ التصدير',today()]],[40,20]],
+   ['الشقق',[['الشقة','الحالة','سعر الدخول / الشراء','إجمالي البيع','الربح','السعر الكامل','العائد %','آخر بيع','ملاحظة'],...flatRows],[34,16,18,16,14,16,12,14,50]],
+   ['المبيعات والأقساط',[['التاريخ','الشقة','النوع','المبلغ','رأس مال','ربح','ملاحظة'],...byType(['sale','h_sale']).map(t=>[t.date,lab(t),t.type==='h_sale'?'بيع':t.kind==='cash'?'كاش':'قسط',t.amount,t._cap!=null?t._cap:'',t.type==='h_sale'?t.amount:t._pro,t.note||''])],[14,28,12,14,14,14,60]],
+   ['المشتريات',[['التاريخ','الشقة','المبلغ','ملاحظة'],...byType(['purchase','h_purchase']).map(t=>[t.date,lab(t),t.amount,t.note||''])],[14,28,14,60]],
+   ['السحب والمصاريف الشخصية',[['التاريخ','النوع','المبلغ','السبب','ملاحظة'],...byType(['withdraw','h_withdraw','personal']).map(t=>[t.date,t.type==='personal'?'مصروف شخصي':'سحب',t.amount,t.reason||'',t.note||''])],[14,16,14,30,60]],
+   ['الإيداعات',[['التاريخ','المبلغ','المصدر','ملاحظة'],...byType(['deposit','h_deposit']).map(t=>[t.date,t.amount,t.source||'','',].slice(0,3).concat([t.note||'']))],[14,14,24,60]],
+   ['أملاكي',[['التاريخ','الشقة','النوع','المبلغ','يؤثر على السيولة','ملاحظة'],...byType(['rent','h_rent','aexp','h_aexp','h_hold']).map(t=>[t.date,aptOf(t.aptId),t.type==='h_hold'?'تأمين (مسترد) · خارج الأرباح':/rent$/.test(t.type)?'إيجار':'مصروف',t.amount,cashFx(t),t.note||''])],[14,26,30,14,16,60]],
+   ['كل العمليات',[['التاريخ','النوع','الجانب','المبلغ','يؤثر على السيولة','البيان'],...S.tx.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(t=>[t.date,TYPES[t.type]||t.type,SIDE[t.type]==='inc'?'دخل':SIDE[t.type]==='exp'?'مصروف':'بدون',t.amount,cashFx(t),[t.reason,t.source,t.note].filter(Boolean).join(' · ')])],[14,20,12,14,16,70]]
   ];
   const f=[];
-  f.push(['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`]);
+  f.push(['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`]);
   f.push(['_rels/.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`]);
   f.push(['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${esc(s[0])}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`]);
-  f.push(['xl/_rels/workbook.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}</Relationships>`]);
-  sheets.forEach((s,i)=>f.push([`xl/worksheets/sheet${i+1}.xml`,sheetXml(s[1])]));
+  f.push(['xl/_rels/workbook.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`]);
+  f.push(['xl/styles.xml',XSTYLES]);
+  sheets.forEach((s,i)=>f.push([`xl/worksheets/sheet${i+1}.xml`,sheetXml(s[1],s[2])]));
   download('mashroua-'+today()+'.xlsx',zip(f));S.lastBackup=Date.now();save();toast('اتنزل Excel');
 }
 
