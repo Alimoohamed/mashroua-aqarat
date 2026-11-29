@@ -336,7 +336,7 @@ function txList(list,short){
     const d=[t.reason,t.source,t.note].filter((x,i,ar)=>x&&ar.indexOf(x)===i).join(' · ');
     return `<div class="row" data-e="${t.id}" style="cursor:pointer"><div><div>${TYPES[t.type]||t.type}${t.kind==='installment'?'<span class="tag">قسط</span>':''}${t.kind==='cash'?'<span class="tag">كاش</span>':''}</div>
     <div class="n">${esc(t.date)}${flat?' · '+esc(flat.name):''}${apt?' · '+esc(apt.name):''}${d?' · '+esc(d.length>(short?70:300)?d.slice(0,short?70:300)+'…':d):''}${extra}</div></div>
-    <div><div class="a ${sg<0?'neg':sg>0?'pos':''}">${sg<0?'-':sg>0?'+':''}${fmt(t.amount)}</div>${short?'':`<button class="d" style="padding:2px 8px;margin-top:4px;font-size:12px" data-del="${t.id}">حذف</button>`}</div></div>`}).join('');
+    <div><div class="a ${sg<0?'neg':sg>0?'pos':''}">${sg<0?'-':sg>0?'+':''}${fmt(t.amount)}</div></div></div>`}).join('');
 }
 function flatKeyOf(note){
   let s=String(note||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/ة/g,'ه').replace(/رووف/g,'روف').replace(/نصيبه|نصيه/g,'نصيه').replace(/ناصيه/g,'ناصيه');
@@ -378,7 +378,7 @@ function flats(C){
   const {arr,none}=flatGroups(true);
     const totP=arr.reduce((a,x)=>a+x.p,0)+none.p,totS=arr.reduce((a,x)=>a+x.s,0)+none.s;
   const card=x=>{const eid=x.key==='__none'?'':(x.pid||x.any||'');return `<div class="card" ${eid?`data-e="${eid}"`:`data-d="flat:${esc(x.key)}"`} style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(x.l)}</b><span class="n" style="color:var(--m);font-size:13px">${x.n} عملية · آخر ${esc(x.last)}</span></div>
-    <div class="grid" style="margin-top:8px"><div class="kpi"><small>الشراء / المصروف</small><b class="neg">${x.p?fmt(x.p):'غير مسجل'}</b></div><div class="kpi"><small>البيع / الربح</small><b class="pos">${x.s?fmt(x.s):'0'}</b></div></div>${eid&&x.n>1?`<button class="s w" data-d="flat:${esc(x.key)}">كل العمليات (${x.n})</button>`:''}</div>`};
+    <div class="grid" style="margin-top:8px"><div class="kpi"><small>الشراء / المصروف</small><b class="neg">${x.p?fmt(x.p):'غير مسجل'}</b></div><div class="kpi"><small>البيع / الربح</small><b class="pos">${x.s?fmt(x.s):'0'}</b></div></div>${eid&&x.n>1?`<button class="s w" data-d="flat:${esc(x.key)}">كل العمليات (${x.n})</button>`:''}${x.pid&&!x.s&&unsoldList().some(u=>u.id===x.pid)?`<button class="p w" data-sell="h:${x.pid}">تم البيع (كاش / قسط)</button>`:''}</div>`};
   const heldCards=S.apts.map(a=>{const t=aptTotals(a.id);return `<div class="card" data-go="wallets" style="cursor:pointer"><div style="display:flex;justify-content:space-between"><b>${esc(a.name)}</b><span class="tag">أملاكي</span></div>
     <div class="grid" style="margin-top:8px"><div class="kpi"><small>سعر الشراء</small><b class="neg">${a.price?fmt(a.price):'غير مسجل'}</b></div><div class="kpi"><small>الإيجارات / المصروفات</small><b><span class="pos">${fmt(t.rent)}</span> / <span class="neg">${fmt(t.exp)}</span></b></div></div><button class="s w" data-sellapt="${a.id}">تم البيع</button></div>`}).join('');
   const appFlats=S.flats.filter(f=>inPer(f.date)).map(f=>{const i=C.flatInfo[f.id];const st={owned:'متملكة',cash:'اتباعت كاش',installment:'بيع بالتقسيط'}[f.status];
@@ -420,7 +420,7 @@ function ops(C){
     const sg=SIGN[t.type]||0,flat=S.flats.find(x=>x.id===t.flatId),apt=S.apts.find(x=>x.id===t.aptId);
     const d2=[t.reason,t.source,t.note].filter((x,i,ar)=>x&&ar.indexOf(x)===i).join(' · ');
     html+=`<div class="row" data-e="${t.id}" style="cursor:pointer"><div><div>${TYPES[t.type]||t.type}${t.kind==='installment'?'<span class="tag">قسط</span>':''}${t.kind==='cash'?'<span class="tag">كاش</span>':''}</div><div class="n">${flat?esc(flat.name)+' · ':''}${apt?esc(apt.name)+' · ':''}${esc(d2.length>160?d2.slice(0,160)+'…':d2)}${t.type==='sale'&&t._pro!=null?` · رأس مال ${fmt(t._cap)} · ربح ${fmt(t._pro)}`:''}</div></div>
-    <div><div class="a ${sg<0?'neg':sg>0?'pos':''}">${sg<0?'-':sg>0?'+':''}${fmt(t.amount)}</div><button class="d" style="padding:2px 8px;margin-top:4px;font-size:12px" data-del="${t.id}">حذف</button></div></div>`;
+    <div><div class="a ${sg<0?'neg':sg>0?'pos':''}">${sg<0?'-':sg>0?'+':''}${fmt(t.amount)}</div></div></div>`;
   });
   return `<div class="stat"><div class="stl"><div class="lb">${flPer==='all'?'الرصيد النهائي':'الصافي'}</div><div class="fin">${fmt(flPer==='all'?C.cash:inc-exp)}</div><div class="dn">${dn}</div></div>
    <div class="str"><div class="lb">المصاريف</div><div class="v red">${fmt(exp)}</div><div class="lb">إجمالي الدخل</div><div class="v grn">${fmt(inc)}</div><div class="lb">عدد العمليات</div><div class="v">${list.length}</div></div></div>
