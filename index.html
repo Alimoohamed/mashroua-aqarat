@@ -292,10 +292,10 @@ function home(C){
     <div class="leg">${catList.map(c=>`<span data-d="cat:${c[0]}" style="cursor:pointer"><i style="background:${c[2]}"></i>${c[1]} <bdi>${tot>0?Math.round(src[c[0]]/tot*100):0}%</bdi></span>`).join('')}</div>
     <div class="seg"><button data-sm="inc" class="${isExp?'':'on'}">الدخل</button><button data-sm="exp" class="${isExp?'on':''}">المصاريف</button></div></div>
    <div class="str"><div class="lb">الرصيد الابتدائي <b data-q="1" style="cursor:pointer">❓</b></div><div class="v">${fmt(opening)}</div>
-    <div class="lb">المصاريف</div><div class="v red" data-d="side:exp" style="cursor:pointer">${fmt(A.expT)}</div>
-    <div class="lb">إجمالي الدخل</div><div class="v grn" data-d="side:inc" style="cursor:pointer">${fmt(A.incT)}</div>
-    <div class="lb">رأس مال في شقق لسه ما اتباعتش</div><div class="v red" data-d="unsold" style="cursor:pointer">${fmt(C.capital)}</div>
-    <div class="lb">إجمالي الأرباح</div><div class="v grn" data-d="cat:sale" style="cursor:pointer">${fmt(C.profit)}</div></div>
+    <div class="lb" data-d="side:exp" style="cursor:pointer">المصاريف</div><div class="v red" data-d="side:exp" style="cursor:pointer">${fmt(A.expT)}</div>
+    <div class="lb" data-d="side:inc" style="cursor:pointer">إجمالي الدخل</div><div class="v grn" data-d="side:inc" style="cursor:pointer">${fmt(A.incT)}</div>
+    <div class="lb" data-d="unsold" style="cursor:pointer">رأس مال في شقق لسه ما اتباعتش</div><div class="v red" data-d="unsold" style="cursor:pointer">${fmt(C.capital)}</div>
+    <div class="lb" data-d="profit" style="cursor:pointer">إجمالي الأرباح</div><div class="v grn" data-d="profit" style="cursor:pointer">${fmt(C.profit)}</div></div>
   </div>
   <div class="lnk" data-go="ops">جميع المعاملات</div>
   <div class="pc"><h3>الأولويات</h3><p>تمييز أهمية المصاريف حسب نوعها.</p>
@@ -723,10 +723,11 @@ document.addEventListener('click',e=>{
 });
 function detailSheet(key){
   const [kind,a,b]=key.split(':');
-  let title='',list=[];
+  let title='',list=[],profitMode=false;
   const side=t=>SIDE[t.type];
   const NAMES={purchase:'شراء شقق',withdraw:'سحب ومصاريف شخصية',aexp:'مصروف أملاكي',sale:'المبيعات',rent:'ايجار الشقه'};
   if(kind==='flat'){const n=flatGroups();const x=a==='__none'?n.none:n.arr.find(z=>z.key===a+(b!==undefined?':'+b:'')||z.key===key.slice(5));title=x?x.l:'شقة';list=S.tx.filter(t=>{if(t.type!=='h_sale'&&t.type!=='h_purchase')return false;const k=flatKeyOf(t.note);return key.slice(5)==='__none'?!k:(k&&k.key===key.slice(5))})}
+  else if(kind==='profit'){title='إجمالي الأرباح';list=S.tx.filter(t=>t.type==='sale'||t.type==='h_sale');profitMode=true}
   else if(kind==='unsold'){title='شقق لسه ما اتباعتش';list=calc().unsoldHist}
   else if(kind==='cat'){title=NAMES[a]||a;list=S.tx.filter(t=>SIDE[t.type]&&baseType(t.type)===a)}
   else if(kind==='prio'){title='الأولويات: '+a;list=S.tx.filter(t=>SIDE[t.type]==='exp'&&prioOf(t)===a)}
@@ -734,7 +735,7 @@ function detailSheet(key){
   else if(kind==='day'){title=(a==='exp'?'مصاريف ':'دخل ')+b;list=S.tx.filter(t=>side(t)===a&&t.date===b)}
   else if(kind==='month'){title=(a==='exp'?'مصاريف ':'دخل ')+b.slice(5)+'/'+b.slice(0,4);list=S.tx.filter(t=>side(t)===a&&(t.date||'').slice(0,7)===b)}
   const base=list;let dq='',dsort='new';
-  const body=()=>{const L=applyOpts(base,dq,dsort),tot=L.reduce((s,t)=>s+t.amount,0);return `<div class="n" style="color:var(--m);margin-bottom:6px">${L.length} عملية · الإجمالي ${fmt(tot)}</div>${txList(L.slice(0,200),true)}${L.length>200?`<div class="empty">ظاهر 200 من ${L.length}.</div>`:''}`};
+  const body=()=>{const L=applyOpts(base,dq,dsort),tot=L.reduce((s,t)=>s+(profitMode&&t.type==='sale'?(t._pro||0):t.amount),0);return `<div class="n" style="color:var(--m);margin-bottom:6px">${L.length} عملية · الإجمالي ${fmt(tot)}</div>${txList(L.slice(0,200),true)}${L.length>200?`<div class="empty">ظاهر 200 من ${L.length}.</div>`:''}`};
   const s=sheet(`<h2 style="margin-top:0">${esc(title)}</h2>${toolbar('d')}<div id="dl">${body()}</div><button class="s w" id="dclose">إغلاق</button>`);
   const dqi=s.querySelector('#dq');dqi.oninput=()=>{dq=dqi.value;s.querySelector('#dl').innerHTML=body()};
   s.querySelector('#ds').onclick=()=>sortSheet(dsort,v=>{dsort=v;s.querySelector('#dl').innerHTML=body()});
