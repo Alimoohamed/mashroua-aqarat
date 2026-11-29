@@ -458,7 +458,7 @@ function apts(){
     <div class="grid" style="margin-top:8px"><div class="kpi"><small>الإيجارات</small><b class="pos">${fmt(t.rent)}</b></div><div class="kpi"><small>المصروفات</small><b class="neg">${fmt(t.exp)}</b></div><div class="kpi big"><small>الصافي</small><b>${fmt(t.net)}</b></div></div>
     <button class="s w" data-ae="${a.id}">+ إيجار أو مصروف</button></div>`}).join('')
    +((none.rent||none.exp)?`<div class="card"><b>غير محدد لشقة</b><div class="n" style="font-size:13px;color:var(--m)">إيجارات ${fmt(none.rent)} · مصروفات ${fmt(none.exp)} </div></div>`:'')
-   +`<button class="p w" id="newapt">+ شقة جديدة</button><div class="card" style="margin-top:12px;font-size:13px;color:var(--m)">الشقق دي منفصلة عن بيع الشقق للربح. الإيجارات والمصروفات مش بتأثر على السيولة إلا لو علّمت "يؤثر على السيولة" وقت الإدخال.</div>`;
+   +`<button class="p w" id="newapt">+ شقة جديدة</button><div class="card" style="margin-top:12px;font-size:13px;color:var(--m)">الشقق دي منفصلة عن بيع الشقق للربح. الإيجارات والمصروفات الجديدة بتأثر على السيولة تلقائيا (الإيجار بيتضاف والمصروف بيتخصم). لو مش عايزها تأثر شيل علامة "يؤثر على السيولة" وقت الإدخال. التأمين المسترد برا الإيجار والأرباح.</div>`;
 }
 function wallets(){
   const C=calc();
@@ -613,11 +613,12 @@ function addSheet(type,flatId,aptId){
       ${(keep.pl||'علي')==='بين'?`<div class="fr"><label>رقم الشارع التاني</label><input id="f_st2" inputmode="numeric" value="${esc(keep.st2||'')}"></div>`:''}`;
     if(cur==='sale')req=`<div class="fr"><label>الشقة</label><select id="f_flat">${flatsOpen.map(x=>`<option value="${x.id}" ${x.id===flatId?'selected':''}>${esc(x.name)}</option>`).join('')||'<option value="">مفيش شقق للبيع</option>'}</select>${flatsOpen.length?'':'<div class="n" style="color:var(--m);font-size:13px;margin-top:6px">مفيش شقق للبيع. سجل شراء شقة أو أضف ملك في أملاكي الأول.</div>'}</div>
       <div class="fr"><label>نوع البيع</label><div class="chips" id="f_kind"><button data-k="cash" class="on">كاش</button><button data-k="installment">قسط</button></div></div>`;
-    if(cur==='rent'||cur==='aexp')req=`<div class="fr"><label>الشقة</label><select id="f_apt">${S.apts.map(x=>`<option value="${x.id}" ${x.id===aptId?'selected':''}>${esc(x.name)}</option>`).join('')||'<option value="">اضف شقة الأول من المحافظ</option>'}</select></div>`;
+    if(cur==='rent'||cur==='aexp')req=`<div class="fr"><label>الشقة</label><select id="f_apt">${S.apts.map(x=>`<option value="${x.id}" ${x.id===aptId?'selected':''}>${esc(x.name)}</option>`).join('')||'<option value="">اضف شقة الأول من المحافظ</option>'}</select></div>
+      <div class="fr"><label><input type="checkbox" id="f_cash" style="width:auto" ${keep.f_cash===false?'':'checked'}> يؤثر على السيولة (${cur==='rent'?'الإيجار بيتضاف للكاش':'المصروف بيتخصم من الكاش'})</label></div>`;
     if(cur==='deposit')more=`<div class="fr"><label>المصدر</label><input id="f_src" placeholder="مثلا: حساب شخصي"></div>`;
     if(cur==='withdraw')more=`<div class="fr"><label>السبب</label><input id="f_rsn" placeholder="مثلا: مصاريف البيت"></div>`+xFields({});
     if(cur==='personal')more=`<div class="fr"><label>السبب</label><input id="f_rsn"></div><div class="fr"><label>اتدفع من</label><select id="f_from"><option>مرتبي الشخصي</option><option>خدت من المشروع ورجّعت</option></select></div>`+xFields({});
-    if(cur==='rent'||cur==='aexp')more=`<div class="fr"><label><input type="checkbox" id="f_cash" style="width:auto"> يؤثر على السيولة</label></div>`;
+
     s.innerHTML=`<div class="ph"><button class="bk" id="cb">→</button><b>إضافة معاملة</b></div>
     <div class="fr amt"><span class="cur">ج.م</span><input class="num" id="f_amt" inputmode="decimal" placeholder="المبلغ" value="${esc(keep.f_amt||'')}"></div>
     <div class="fr pick" id="pc"><span class="ci" style="background:${ccol}"></span><b>${cname}</b><span class="dd">▾</span></div>
@@ -727,6 +728,7 @@ function editSheet(id){
     <div class="fr"><label>الملاحظات</label><input id="e_note" value="${esc(t.note||'')}"></div>
     ${t.reason!==undefined||t.source!==undefined||cur==='withdraw'||cur==='deposit'||cur==='personal'?`<div class="fr"><label>${cur==='deposit'?'المصدر':'السبب'}</label><input id="e_rs" value="${esc((cur==='deposit'?t.source:t.reason)||'')}"></div>`:''}
     ${cur==='withdraw'||cur==='personal'?xFields(t):''}
+    ${!hist&&(cur==='rent'||cur==='aexp')?`<div class="fr"><label><input type="checkbox" id="e_cash" style="width:auto" ${t.cash?'checked':''}> يؤثر على السيولة (${cur==='rent'?'الإيجار بيتضاف للكاش':'المصروف بيتخصم من الكاش'})</label></div>`:''}
     <div class="fr"><label>تاريخ ووقت المعاملة</label><div style="display:flex;gap:8px"><input type="date" id="e_date" value="${esc(t.date||'')}" style="flex:2"><input type="time" id="e_time" value="${esc(t.time||'')}" style="flex:1"></div></div>
     ${isExp?`<div class="fr"><label>الأولوية</label><div class="chips" id="e_pr">${faces.map(f=>`<button data-p="${f[0]}" class="${pr===f[0]?'on':''}">${f[1]} ${PL[f[0]]}</button>`).join('')}</div></div>`:''}
     ${sellKey(t)?`<div class="fr"><button class="p w" id="e_sell" style="margin-top:0">بيع (كاش / قسط)</button></div>`:''}
@@ -751,6 +753,7 @@ function editSheet(id){
       if(cur!==base)t.type=hist?'h_'+cur:cur;
       if(rs){if(cur==='deposit')t.source=rs.value.trim();else t.reason=rs.value.trim()}
       if(xr)xApply(t,xr);else xApply(t,{})
+      const ec=s.querySelector('#e_cash');if(ec)t.cash=ec.checked
       if(catSide(cur)==='exp'&&cur!=='personal'&&cur!=='deposit'){const def=cur==='purchase'?'عادي':'أساسي';if(pr&&pr!==def)t.prio=pr;else delete t.prio}else delete t.prio;
       if(linkedFlat&&t.type==='purchase'){const fl=S.flats.find(f=>f.id===t.flatId);if(fl){fl.cost=a;fl.date=t.date}}
       save();closeRefresh();toast('اتعدلت');
