@@ -510,6 +510,7 @@ function sheet(html,onMount){
   s.addEventListener('click',e=>{if(e.target===s)s.remove()});
   onMount&&onMount(s);return s;
 }
+const nowT=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const CATS2={inc:[['deposit','إضافة رصيد','#35c4d8'],['sale','المبيعات (بيع كاش / قسط)','#f4b400'],['rent','ايجار الشقه','#7b3fa0']],exp:[['purchase','شراء شقق','#35c4d8'],['withdraw','سحب رصيد','#6aa386'],['personal','مصروف شخصي','#e0584a'],['aexp','مصروف أملاكي','#f0a030']]};
 const catName=k=>{for(const s of ['inc','exp'])for(const c of CATS2[s])if(c[0]===k)return c;return CATS2.exp[0]};
 const catSide=k=>CATS2.inc.some(c=>c[0]===k)?'inc':'exp';
@@ -539,7 +540,11 @@ function addSheet(type,flatId,aptId){
     const [,cname,ccol]=catName(cur);
     const flatsOpen=S.flats.filter(f=>f.status!=='cash');
     let req='',more='';
-    if(cur==='purchase')req=`<div class="fr"><label>اسم / رقم الشقة</label><input id="f_name" placeholder="مثلا: شقة 55 بين 2 و 4" value="${esc(keep.f_name||'')}"></div>`;
+    if(cur==='purchase')req=`<div class="fr"><label>النوع</label><div class="chips" id="f_pt">${['شقة','شاليه','روف'].map(x=>`<button data-v="${x}" class="${(keep.pt||'شقة')===x?'on':''}">${x}</button>`).join('')}</div></div>
+      <div class="fr"><label>الموقع</label><div class="chips" id="f_pl">${[['علي','على شارع'],['بين','بين شارعين'],['ناصيه','ناصية'],['بلوك','بلوك البحر']].map(x=>`<button data-v="${x[0]}" class="${(keep.pl||'علي')===x[0]?'on':''}">${x[1]}</button>`).join('')}</div></div>
+      <div class="fr"><label>رقم الشقة</label><input id="f_num" inputmode="numeric" value="${esc(keep.num||'')}"></div>
+      ${(keep.pl||'علي')==='بلوك'?'':`<div class="fr"><label>${(keep.pl||'علي')==='بين'?'رقم الشارع الأول':'رقم الشارع'}</label><input id="f_st" inputmode="numeric" value="${esc(keep.st||'')}"></div>`}
+      ${(keep.pl||'علي')==='بين'?`<div class="fr"><label>رقم الشارع التاني</label><input id="f_st2" inputmode="numeric" value="${esc(keep.st2||'')}"></div>`:''}`;
     if(cur==='sale')req=`<div class="fr"><label>الشقة</label><select id="f_flat">${flatsOpen.map(x=>`<option value="${x.id}" ${x.id===flatId?'selected':''}>${esc(x.name)}</option>`).join('')||'<option value="">مفيش شقق متاحة للبيع</option>'}</select></div>
       <div class="fr"><label>نوع البيع</label><div class="chips" id="f_kind"><button data-k="cash" class="on">كاش</button><button data-k="installment">قسط</button></div></div>`;
     if(cur==='rent'||cur==='aexp')req=`<div class="fr"><label>الشقة</label><select id="f_apt">${S.apts.map(x=>`<option value="${x.id}" ${x.id===aptId?'selected':''}>${esc(x.name)}</option>`).join('')||'<option value="">اضف شقة الأول من المحافظ</option>'}</select></div>`;
@@ -553,21 +558,28 @@ function addSheet(type,flatId,aptId){
     ${req}
     <div class="fr pick"><span class="ci" style="background:#2fbf71">💵</span><div><b>الكاش (السيولة)</b><div class="n" style="color:var(--m)">${fmt(calc().cash)} ج.م</div></div></div>
     <div class="fr"><label>الملاحظات</label><input id="f_note" value="${esc(keep.f_note||'')}"></div>
-    <div class="fr"><label>تاريخ المعاملة</label><input type="date" id="f_date" value="${keep.f_date||today()}"></div>
+    <div class="fr"><label>تاريخ ووقت المعاملة</label><div style="display:flex;gap:8px"><input type="date" id="f_date" value="${keep.f_date||today()}" style="flex:2"><input type="time" id="f_time" value="${keep.f_time||nowT()}" style="flex:1"></div></div>
     ${more?`<div class="fr pick" id="mo"><b>المزيد من التفاصيل</b><span class="dd">▾</span></div><div id="mb" hidden>${more}</div>`:''}
     <div class="sv"><button class="p w" id="f_save">إضافة معاملة</button></div>`;
     s.querySelector('#cb').onclick=()=>s.remove();
-    s.querySelector('#pc').onclick=()=>{keep={f_amt:s.querySelector('#f_amt').value,f_note:s.querySelector('#f_note').value,f_date:s.querySelector('#f_date').value,f_name:(s.querySelector('#f_name')||{}).value};catsScreen(cur,k=>{cur=k;draw()})};
+    s.querySelector('#pc').onclick=()=>{snap();catsScreen(cur,k=>{cur=k;draw()})};
     const mo=s.querySelector('#mo');if(mo)mo.onclick=()=>{s.querySelector('#mb').hidden=!s.querySelector('#mb').hidden};
+    const snap=()=>{keep={f_amt:s.querySelector('#f_amt').value,f_note:s.querySelector('#f_note').value,f_date:s.querySelector('#f_date').value,f_time:s.querySelector('#f_time').value,pt:keep.pt,pl:keep.pl,num:(s.querySelector('#f_num')||{}).value,st:(s.querySelector('#f_st')||{}).value,st2:(s.querySelector('#f_st2')||{}).value}};
+    const pt=s.querySelector('#f_pt');if(pt)pt.querySelectorAll('button').forEach(b=>b.onclick=()=>{snap();keep.pt=b.dataset.v;draw()});
+    const pl=s.querySelector('#f_pl');if(pl)pl.querySelectorAll('button').forEach(b=>b.onclick=()=>{snap();keep.pl=b.dataset.v;draw()});
     const k1=s.querySelector('#f_kind');if(k1)k1.querySelectorAll('button').forEach(b=>b.onclick=()=>{k1.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on')});
     s.querySelector('#f_save').onclick=()=>{
       const v=id=>{const e=s.querySelector('#'+id);return e?e.value.trim():''};
       const amount=parseFloat(String(v('f_amt')).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g,''));
       if(!(amount>0)){toast('اكتب مبلغ أكبر من صفر');return}
-      const t={id:uid(),date:v('f_date')||today(),amount,note:v('f_note')};
+      const t={id:uid(),date:v('f_date')||today(),amount,note:v('f_note')};if(v('f_time'))t.time=v('f_time');
       if(cur==='deposit'){t.type='deposit';t.source=v('f_src')}
       else if(cur==='withdraw'){t.type='withdraw';t.reason=v('f_rsn')}
-      else if(cur==='purchase'){const name=v('f_name');if(!name){toast('اكتب اسم الشقة');return}
+      else if(cur==='purchase'){const ptv=(s.querySelector('#f_pt .on')||{dataset:{v:'شقة'}}).dataset.v,plv=(s.querySelector('#f_pl .on')||{dataset:{v:'علي'}}).dataset.v,num=v('f_num'),st=v('f_st'),st2=v('f_st2');
+        if(!num){toast('اكتب رقم الشقة');return}
+        if(plv!=='بلوك'&&!st){toast('اكتب رقم الشارع');return}
+        if(plv==='بين'&&!st2){toast('اكتب رقم الشارع التاني');return}
+        const name=ptv+' '+num+(plv==='بلوك'?' بلوك البحر':plv==='بين'?' بين '+st+' و '+st2:' '+plv+' '+st);t.place={type:ptv,loc:plv,num,st,st2};
         const fl={id:uid(),name,cost:amount,date:t.date,status:'owned'};S.flats.push(fl);t.type='purchase';t.flatId=fl.id}
       else if(cur==='sale'){const fid=v('f_flat');if(!fid){toast('اختار شقة');return}
         const kind=s.querySelector('#f_kind .on').dataset.k;t.type='sale';t.flatId=fid;t.kind=kind;
@@ -642,7 +654,7 @@ function editSheet(id){
     <div class="fr pick"><span class="ci" style="background:#2fbf71">💵</span><div><b>الكاش (السيولة)</b>${hist?'<div class="n" style="color:var(--m)">عملية من السجل: بتتحسب في الإحصائيات بس، مش في رصيد الكاش</div>':''}</div></div>
     <div class="fr"><label>الملاحظات</label><input id="e_note" value="${esc(t.note||'')}"></div>
     ${t.reason!==undefined||t.source!==undefined||cur==='withdraw'||cur==='deposit'||cur==='personal'?`<div class="fr"><label>${cur==='deposit'?'المصدر':'السبب'}</label><input id="e_rs" value="${esc((cur==='deposit'?t.source:t.reason)||'')}"></div>`:''}
-    <div class="fr"><label>تاريخ المعاملة</label><input type="date" id="e_date" value="${esc(t.date||'')}"></div>
+    <div class="fr"><label>تاريخ ووقت المعاملة</label><div style="display:flex;gap:8px"><input type="date" id="e_date" value="${esc(t.date||'')}" style="flex:2"><input type="time" id="e_time" value="${esc(t.time||'')}" style="flex:1"></div></div>
     ${isExp?`<div class="fr"><label>الأولوية</label><div class="chips" id="e_pr">${faces.map(f=>`<button data-p="${f[0]}" class="${pr===f[0]?'on':''}">${f[1]} ${f[0]}</button>`).join('')}</div></div>`:''}
     <div class="sv"><button class="p w" id="e_ok">تعديل</button></div>`;
     s.querySelector('#cb').onclick=()=>s.remove();
@@ -658,7 +670,7 @@ function editSheet(id){
       const a=parseFloat(String(s.querySelector('#e_amt').value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g,''));
       if(!(a>0)){toast('اكتب مبلغ أكبر من صفر');return}
       delete t._tmp;
-      t.amount=a;t.note=s.querySelector('#e_note').value.trim();t.date=s.querySelector('#e_date').value||t.date;
+      t.amount=a;t.note=s.querySelector('#e_note').value.trim();t.date=s.querySelector('#e_date').value||t.date;const tm=s.querySelector('#e_time').value;if(tm)t.time=tm;else delete t.time;
       const rs=s.querySelector('#e_rs');
       if(cur!==base)t.type=hist?'h_'+cur:cur;
       if(rs){if(cur==='deposit')t.source=rs.value.trim();else t.reason=rs.value.trim()}
