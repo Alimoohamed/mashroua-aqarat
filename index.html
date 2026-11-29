@@ -813,6 +813,17 @@ function exportXlsx(){
 }
 
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- back button: close layers first, double back to exit ---------- */
+let lastBack=0;
+try{history.replaceState({aw:'base'},'');history.pushState({aw:'guard'},'')}catch(e){}
+window.addEventListener('popstate',()=>{
+  const layers=document.querySelectorAll('.sheet,.pg');
+  if(layers.length){layers[layers.length-1].remove();history.pushState({aw:'guard'},'');return}
+  if(unlocked&&tab!=='home'){tab='home';render();window.scrollTo(0,0);history.pushState({aw:'guard'},'');return}
+  if(Date.now()-lastBack<2000){history.back();return}
+  lastBack=Date.now();toast('دوس رجوع تاني للخروج');history.pushState({aw:'guard'},'');
+});
 applyNight();render();
 if(hasPw()&&bioOn())setTimeout(async()=>{if(!unlocked&&await bioUnlock()){unlocked=true;render()}},400);
 </script>
