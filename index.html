@@ -360,7 +360,7 @@ function flats(C){
   const card=x=>`<div class="card" data-d="flat:${esc(x.key)}" style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(x.l)}</b><span class="n" style="color:var(--m);font-size:13px">${x.n} عملية · آخر ${esc(x.last)}</span></div>
     <div class="grid" style="margin-top:8px"><div class="kpi"><small>الشراء / المصروف</small><b class="neg">${x.p?fmt(x.p):'غير مسجل'}</b></div><div class="kpi"><small>البيع / الربح</small><b class="pos">${x.s?fmt(x.s):'0'}</b></div></div></div>`;
   const heldCards=S.apts.map(a=>{const t=aptTotals(a.id);return `<div class="card" data-go="wallets" style="cursor:pointer"><div style="display:flex;justify-content:space-between"><b>${esc(a.name)}</b><span class="tag">أملاكي</span></div>
-    <div class="grid" style="margin-top:8px"><div class="kpi"><small>سعر الشراء</small><b class="neg">${a.price?fmt(a.price):'غير مسجل'}</b></div><div class="kpi"><small>الإيجارات / المصروفات</small><b><span class="pos">${fmt(t.rent)}</span> / <span class="neg">${fmt(t.exp)}</span></b></div></div></div>`}).join('');
+    <div class="grid" style="margin-top:8px"><div class="kpi"><small>سعر الشراء</small><b class="neg">${a.price?fmt(a.price):'غير مسجل'}</b></div><div class="kpi"><small>الإيجارات / المصروفات</small><b><span class="pos">${fmt(t.rent)}</span> / <span class="neg">${fmt(t.exp)}</span></b></div></div><button class="s w" data-sellapt="${a.id}">تم البيع</button></div>`}).join('');
   const appFlats=S.flats.map(f=>{const i=C.flatInfo[f.id];const st={owned:'متملكة',cash:'اتباعت كاش',installment:'بيع بالتقسيط'}[f.status];
     const plan=f.plan||[];const unp=plan.filter(p=>!planPaid(f,p));const rem=unp.reduce((a,p)=>a+p.amount,0);
     const prow=plan.map(p=>{const pd=planPaid(f,p),late=!pd&&p.due<today();return `<div class="ir2"><b>${p.n}</b><span class="n">${esc(p.due)}</span><span class="n ${pd?'pos':late?'neg':''}">${fmt(p.amount)}</span>${pd?'<span class="tag" style="background:#d9f3e3;color:#0f5132">مدفوع</span>':`<button class="s" style="padding:4px 10px" data-pay="${f.id}:${p.n}">${late?'متأخر · ':''}تم الدفع</button>`}</div>`}).join('');
@@ -453,6 +453,7 @@ function bindMain(){
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;render()});
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('تحذف العملية دي؟')){S.tx=S.tx.filter(t=>t.id!==b.dataset.del);save();render()}});
   document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{const [i,k]=b.dataset.sell.split(':');flatSaleSheet(i,k)});
+  document.querySelectorAll('[data-sellapt]').forEach(b=>b.onclick=e=>{e.stopPropagation();addSheet('sale','apt:'+b.dataset.sellapt)});
   document.querySelectorAll('[data-sold]').forEach(b=>b.onclick=()=>addSheet('sale',b.dataset.sold));
   document.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{const [i,n]=b.dataset.pay.split(':');paySheet(i,+n)});
   document.querySelectorAll('[data-ae]').forEach(b=>b.onclick=()=>addSheet('rent',null,b.dataset.ae));
@@ -538,14 +539,14 @@ function addSheet(type,flatId,aptId){
   let keep={};
   const draw=()=>{
     const [,cname,ccol]=catName(cur);
-    const flatsOpen=S.flats.filter(f=>f.status!=='cash');
+    const flatsOpen=S.flats.filter(f=>f.status!=='cash').map(f=>({id:f.id,name:f.name})).concat(S.apts.map(a=>({id:'apt:'+a.id,name:a.name+' (أملاكي)'})));
     let req='',more='';
     if(cur==='purchase')req=`<div class="fr"><label>النوع</label><div class="chips" id="f_pt">${['شقة','شاليه','روف'].map(x=>`<button data-v="${x}" class="${(keep.pt||'شقة')===x?'on':''}">${x}</button>`).join('')}</div></div>
       <div class="fr"><label>الموقع</label><div class="chips" id="f_pl">${[['علي','على شارع'],['بين','بين شارعين'],['ناصيه','ناصية'],['بلوك','بلوك البحر']].map(x=>`<button data-v="${x[0]}" class="${(keep.pl||'علي')===x[0]?'on':''}">${x[1]}</button>`).join('')}</div></div>
       <div class="fr"><label>رقم الشقة</label><input id="f_num" inputmode="numeric" value="${esc(keep.num||'')}"></div>
       ${(keep.pl||'علي')==='بلوك'?'':`<div class="fr"><label>${(keep.pl||'علي')==='بين'?'رقم الشارع الأول':'رقم الشارع'}</label><input id="f_st" inputmode="numeric" value="${esc(keep.st||'')}"></div>`}
       ${(keep.pl||'علي')==='بين'?`<div class="fr"><label>رقم الشارع التاني</label><input id="f_st2" inputmode="numeric" value="${esc(keep.st2||'')}"></div>`:''}`;
-    if(cur==='sale')req=`<div class="fr"><label>الشقة</label><select id="f_flat">${flatsOpen.map(x=>`<option value="${x.id}" ${x.id===flatId?'selected':''}>${esc(x.name)}</option>`).join('')||'<option value="">مفيش شقق متاحة للبيع</option>'}</select></div>
+    if(cur==='sale')req=`<div class="fr"><label>الشقة</label><select id="f_flat">${flatsOpen.map(x=>`<option value="${x.id}" ${x.id===flatId?'selected':''}>${esc(x.name)}</option>`).join('')||'<option value="">مفيش شقق للبيع</option>'}</select>${flatsOpen.length?'':'<div class="n" style="color:var(--m);font-size:13px;margin-top:6px">مفيش شقق للبيع. سجل شراء شقة أو أضف ملك في أملاكي الأول.</div>'}</div>
       <div class="fr"><label>نوع البيع</label><div class="chips" id="f_kind"><button data-k="cash" class="on">كاش</button><button data-k="installment">قسط</button></div></div>`;
     if(cur==='rent'||cur==='aexp')req=`<div class="fr"><label>الشقة</label><select id="f_apt">${S.apts.map(x=>`<option value="${x.id}" ${x.id===aptId?'selected':''}>${esc(x.name)}</option>`).join('')||'<option value="">اضف شقة الأول من المحافظ</option>'}</select></div>`;
     if(cur==='deposit')more=`<div class="fr"><label>المصدر</label><input id="f_src" placeholder="مثلا: حساب شخصي"></div>`;
@@ -582,8 +583,12 @@ function addSheet(type,flatId,aptId){
         const name=ptv+' '+num+(plv==='بلوك'?' بلوك البحر':plv==='بين'?' بين '+st+' و '+st2:' '+plv+' '+st);t.place={type:ptv,loc:plv,num,st,st2};
         const fl={id:uid(),name,cost:amount,date:t.date,status:'owned'};S.flats.push(fl);t.type='purchase';t.flatId=fl.id}
       else if(cur==='sale'){const fid=v('f_flat');if(!fid){toast('اختار شقة');return}
-        const kind=s.querySelector('#f_kind .on').dataset.k;t.type='sale';t.flatId=fid;t.kind=kind;
-        const fl=S.flats.find(x=>x.id===fid);fl.status=kind==='cash'?'cash':'installment'}
+        const kind=s.querySelector('#f_kind .on').dataset.k;t.type='sale';t.kind=kind;
+        let fl;
+        if(fid.startsWith('apt:')){const ap=S.apts.find(x=>x.id===fid.slice(4));if(!ap){toast('اختار شقة');return}
+          fl={id:uid(),name:ap.name,cost:ap.price||0,date:t.date,status:'owned',fromApt:ap.id};S.flats.push(fl);S.apts=S.apts.filter(x=>x.id!==ap.id);t.flatId=fl.id}
+        else{fl=S.flats.find(x=>x.id===fid);t.flatId=fid}
+        fl.status=kind==='cash'?'cash':'installment'}
       else if(cur==='rent'||cur==='aexp'){const a=v('f_apt');if(!a){toast('اختار شقة');return}t.type=cur;t.aptId=a;t.cash=!!(s.querySelector('#f_cash')||{}).checked}
       else if(cur==='personal'){t.type='personal';t.reason=v('f_rsn');t.note=[t.note,v('f_from')].filter(Boolean).join(' · ')}
       S.tx.push(t);save();s.remove();render();toast('اتسجلت');
