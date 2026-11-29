@@ -233,19 +233,19 @@ function allStats(){
   r.expT=r.exp.purchase+r.exp.withdraw+r.exp.aexp;r.incT=r.inc.sale+r.inc.rent;
   return r;
 }
-function barChart(vals,labels,color){
+function barChart(vals,labels,color,keys){
   const W=340,H=210,L=44,B=34,T=14,max=Math.max(1,...vals),step=Math.pow(10,Math.floor(Math.log10(max))),nice=Math.ceil(max/step)*step;
   const bw=(W-L-6)/vals.length;let g='';
   for(let i=0;i<=4;i++){const y=T+(H-T-B)*(1-i/4);g+=`<line x1="${L}" x2="${W-6}" y1="${y}" y2="${y}" stroke="#ddd"/><text x="${L-4}" y="${y+4}" font-size="10" text-anchor="end" fill="#555">${fmt(nice*i/4)}</text>`}
-  vals.forEach((v,i)=>{const h=(H-T-B)*v/nice,x=L+i*bw+bw*.2;g+=`<rect x="${x}" y="${H-B-h}" width="${bw*.6}" height="${h}" fill="${color}"/><text x="${x+bw*.3}" y="${H-B-h-3}" font-size="10" text-anchor="middle" fill="#333">${v?fmt(v):'0.0'}</text><text x="${x+bw*.3}" y="${H-B+14}" font-size="10" text-anchor="middle" fill="#555">${labels[i]}</text>`});
+  vals.forEach((v,i)=>{const h=(H-T-B)*v/nice,x=L+i*bw+bw*.2;g+=`<rect x="${x}" y="${H-B-h}" width="${bw*.6}" height="${h}" fill="${color}"/><text x="${x+bw*.3}" y="${H-B-h-3}" font-size="10" text-anchor="middle" fill="#333">${v?fmt(v):'0.0'}</text><text x="${x+bw*.3}" y="${H-B+14}" font-size="10" text-anchor="middle" fill="#555">${labels[i]}</text><rect x="${L+i*bw}" y="${T}" width="${bw}" height="${H-T}" fill="transparent" style="cursor:pointer" data-d="${keys?keys[i]:''}"/>`});
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="direction:ltr">${g}</svg>`;
 }
-function lineChart(vals,labels,color){
+function lineChart(vals,labels,color,keys){
   const W=340,H=240,L=48,B=56,T=14,max=Math.max(1,...vals),step=Math.pow(10,Math.floor(Math.log10(max))),nice=Math.ceil(max/step)*step,n=vals.length;
   const X=i=>L+(n<2?0:i*(W-L-8)/(n-1)),Y=v=>T+(H-T-B)*(1-v/nice);let g='';
   for(let i=0;i<=4;i++){const y=T+(H-T-B)*(1-i/4);g+=`<line x1="${L}" x2="${W-8}" y1="${y}" y2="${y}" stroke="#ddd"/><text x="${L-4}" y="${y+4}" font-size="10" text-anchor="end" fill="#555">${fmt(nice*i/4)}</text>`}
   g+=`<polyline fill="none" stroke="${color}" stroke-width="2.5" points="${vals.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`;
-  vals.forEach((v,i)=>{g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="${color}"/>`});
+  vals.forEach((v,i)=>{g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="${color}"/><circle cx="${X(i)}" cy="${Y(v)}" r="10" fill="transparent" style="cursor:pointer" data-d="${keys?keys[i]:''}"/>`});
   const every=Math.ceil(n/12);labels.forEach((l,i)=>{if(i%every===0)g+=`<text transform="translate(${X(i)},${H-B+10}) rotate(-50)" font-size="9" text-anchor="end" fill="#555">${l}</text>`});
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="direction:ltr">${g}</svg>`;
 }
@@ -258,37 +258,37 @@ function home(C){
   const td=today(),days=A.first?Math.floor((new Date(td)-new Date(A.first))/864e5)+1:1,months=Math.max(1,Math.floor(days/30.44));
   // week (Sunday..Saturday)
   const now=new Date(td),sun=new Date(now);sun.setDate(now.getDate()-now.getDay());
-  const wk=[];for(let i=0;i<7;i++){const d=new Date(sun);d.setDate(sun.getDate()+i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const v=A.byDay[k]||{exp:0,inc:0};wk.push(v)}
+  const wk=[],wkKeys=[];for(let i=0;i<7;i++){const d=new Date(sun);d.setDate(sun.getDate()+i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const v=A.byDay[k]||{exp:0,inc:0};wk.push(v);wkKeys.push(k)}
   const wkE=wk.reduce((a,v)=>a+v.exp,0),wkI=wk.reduce((a,v)=>a+v.inc,0);
   // months
   const ms=[];if(A.first){let y=+A.first.slice(0,4),m=+A.first.slice(5,7);const ey=now.getFullYear(),em=now.getMonth()+1;while(y<ey||(y===ey&&m<=em)){ms.push(y+'-'+String(m).padStart(2,'0'));m++;if(m>12){m=1;y++}}}
   const mv=ms.map(k=>(A.byMonth[k]||{exp:0,inc:0})[mInc?'inc':'exp']),ml=ms.map(k=>k.slice(5)+'/'+k.slice(0,4));
   const prio=[['أساسي',A.exp.withdraw+A.exp.aexp,'#1fa35a','🙂'],['عادي',A.exp.purchase,'#f2c230','😐'],['ترفيهي',0,'#e5484d','🙁']];
   const faceC={'#1fa35a':'<svg viewBox="0 0 40 40" width="46" height="46"><circle cx="20" cy="20" r="18" fill="#1fa35a" stroke="#222" stroke-width="2"/><circle cx="14" cy="16" r="2" fill="#222"/><circle cx="26" cy="16" r="2" fill="#222"/><path d="M12 24q8 8 16 0" fill="none" stroke="#222" stroke-width="2"/></svg>','#f2c230':'<svg viewBox="0 0 40 40" width="46" height="46"><circle cx="20" cy="20" r="18" fill="#f2c230" stroke="#222" stroke-width="2"/><circle cx="14" cy="16" r="2" fill="#222"/><circle cx="26" cy="16" r="2" fill="#222"/><path d="M13 27h14" fill="none" stroke="#222" stroke-width="2"/></svg>','#e5484d':'<svg viewBox="0 0 40 40" width="46" height="46"><circle cx="20" cy="20" r="18" fill="#e5484d" stroke="#222" stroke-width="2"/><circle cx="14" cy="16" r="2" fill="#222"/><circle cx="26" cy="16" r="2" fill="#222"/><path d="M12 29q8 -8 16 0" fill="none" stroke="#222" stroke-width="2"/></svg>'};
-  const list=(cs,s)=>cs.map(c=>`<div class="pr"><b class="${s==='exp'?'red':'grn'}">${fmt((s==='exp'?A.exp:A.inc)[c[0]])}</b><span>${c[1]}<i class="face" style="background:${c[2]}"></i></span></div>`).join('');
+  const list=(cs,s)=>cs.map(c=>`<div class="pr" data-d="cat:${c[0]}" style="cursor:pointer"><b class="${s==='exp'?'red':'grn'}">${fmt((s==='exp'?A.exp:A.inc)[c[0]])}</b><span>${c[1]}<i class="face" style="background:${c[2]}"></i></span></div>`).join('');
   return `${stale?'<div class="warn">آخر نسخة احتياطية مش من أسبوع. روح المزيد واعمل نسخة Excel/JSON.</div>':''}
   <div class="stat">
    <div class="stl"><div class="lb">الرصيد النهائي</div><div class="fin">${fmt(C.cash)}</div>
-    <div class="dn">${donut(catList.map(c=>({v:src[c[0]],c:c[2]})))}</div>
-    <div class="leg">${catList.map(c=>`<span><i style="background:${c[2]}"></i>${c[1]} <bdi>${tot>0?Math.round(src[c[0]]/tot*100):0}%</bdi></span>`).join('')}</div>
+    <div class="dn" data-d="side:${isExp?'exp':'inc'}" style="cursor:pointer">${donut(catList.map(c=>({v:src[c[0]],c:c[2]})))}</div>
+    <div class="leg">${catList.map(c=>`<span data-d="cat:${c[0]}" style="cursor:pointer"><i style="background:${c[2]}"></i>${c[1]} <bdi>${tot>0?Math.round(src[c[0]]/tot*100):0}%</bdi></span>`).join('')}</div>
     <div class="seg"><button data-sm="inc" class="${isExp?'':'on'}">الدخل</button><button data-sm="exp" class="${isExp?'on':''}">المصاريف</button></div></div>
    <div class="str"><div class="lb">الرصيد الابتدائي <b data-q="1" style="cursor:pointer">❓</b></div><div class="v">${fmt(opening)}</div>
-    <div class="lb">المصاريف</div><div class="v red">${fmt(A.expT)}</div>
-    <div class="lb">إجمالي الدخل</div><div class="v grn">${fmt(A.incT)}</div>
+    <div class="lb">المصاريف</div><div class="v red" data-d="side:exp" style="cursor:pointer">${fmt(A.expT)}</div>
+    <div class="lb">إجمالي الدخل</div><div class="v grn" data-d="side:inc" style="cursor:pointer">${fmt(A.incT)}</div>
     <div class="lb">رأس مال في شقق لسه ما اتباعتش</div><div class="v red">${fmt(C.capital)}</div>
-    <div class="lb">إجمالي الأرباح</div><div class="v grn">${fmt(C.profit)}</div></div>
+    <div class="lb">إجمالي الأرباح</div><div class="v grn" data-d="cat:sale" style="cursor:pointer">${fmt(C.profit)}</div></div>
   </div>
   <div class="lnk" data-go="ops">جميع المعاملات</div>
   <div class="pc"><h3>الأولويات</h3><p>تمييز أهمية المصاريف حسب نوعها.</p>
-   ${prio.map(p=>`<div class="pr"><b class="red">${fmt(p[1])}</b><span>${p[0]}${faceC[p[2]]}</span></div>`).join('')}</div>
+   ${prio.map(p=>`<div class="pr" data-d="prio:${p[0]}" style="cursor:pointer"><b class="red">${fmt(p[1])}</b><span>${p[0]}${faceC[p[2]]}</span></div>`).join('')}</div>
   <div class="pc"><h3>الأسبوع الحالي</h3><div class="wk" style="justify-content:space-between;align-items:flex-start"><div style="text-align:right"><label style="display:flex;align-items:center;gap:8px;margin:0;color:#666"><input type="checkbox" id="wkt" ${wkInc?'checked':''} style="width:auto"> عرض الدخل</label></div><div style="text-align:left"><b class="grn">${fmt(wkI)}</b><b class="red">${fmt(wkE)}</b></div></div>
-   ${barChart(wk.map(v=>wkInc?v.inc:v.exp),['الاحد','الاثنين','الثلاثاء','الاربعاء','الخميس','الجمعة','السبت'],wkInc?'#1a9a50':'#e53935')}</div>
+   ${barChart(wk.map(v=>wkInc?v.inc:v.exp),['الاحد','الاثنين','الثلاثاء','الاربعاء','الخميس','الجمعة','السبت'],wkInc?'#1a9a50':'#e53935',wkKeys.map(k=>'day:'+(wkInc?'inc':'exp')+':'+k))}</div>
   <div class="pc"><h3>بنود الصرف</h3><p>أعلى الأقسام إنفاقاً</p>${list(CATS.exp,'exp')}<div class="lnk" style="margin:0 -16px -16px" data-go="ops">المزيد من التفاصيل</div></div>
   <div class="pc"><h3>مصادر الدخل</h3><p>أعلى الأقسام دخلاً</p>${list(CATS.inc,'inc')}</div>
   <div class="pc"><div class="wk" style="justify-content:space-between;align-items:center"><div style="text-align:left"><b class="grn">${fmt(A.incT/days)}</b><b class="red">-${fmt(A.expT/days)}</b></div><h3 style="margin:0">المعدل اليومي</h3></div></div>
   <div class="pc"><div class="wk" style="justify-content:space-between;align-items:center"><div style="text-align:left"><b class="grn">${fmt(A.incT/months)}</b><b class="red">-${fmt(A.expT/months)}</b></div><h3 style="margin:0">المعدل الشهري</h3></div></div>
   <div class="pc"><h3>التقرير الشهري</h3><div class="wk" style="justify-content:space-between;align-items:flex-start"><label style="display:flex;align-items:center;gap:8px;margin:0;color:#666"><input type="checkbox" id="mt" ${mInc?'checked':''} style="width:auto"> عرض الدخل</label><div style="text-align:left"><b class="grn">${fmt(A.incT)}</b><b class="red">-${fmt(A.expT)}</b></div></div>
-   ${lineChart(mv,ml,mInc?'#1a9a50':'#e53935')}</div>
+   ${lineChart(mv,ml,mInc?'#1a9a50':'#e53935',ms.map(k=>'month:'+(mInc?'inc':'exp')+':'+k))}</div>
   <div class="pc"><h3>ملخص الشقق</h3>
    <div class="pr"><b class="grn">${fmt(C.histProfit)}</b><span>أرباح السجل القديم (${C.histSales} عملية)</span></div>
    <div class="pr"><b class="grn">${fmt(C.newProfit)}</b><span>أرباح عمليات التطبيق</span></div>
@@ -366,6 +366,7 @@ function bindMain(){
   if(g0('wkt'))g0('wkt').onchange=e=>{wkInc=e.target.checked;render()};
   if(g0('mt'))g0('mt').onchange=e=>{mInc=e.target.checked;render()};
   document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>alert('الرصيد الابتدائي هنا محسوب: الرصيد النهائي ناقص الدخل زائد المصاريف (زي التطبيق القديم). الرصيد الفعلي بتاع السيولة هو الرصيد النهائي.'));
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(b.dataset.d)detailSheet(b.dataset.d)});
   document.querySelectorAll('[data-sm]').forEach(b=>b.onclick=()=>{statMode=b.dataset.sm;render()});
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;render()});
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('تحذف العملية دي؟')){S.tx=S.tx.filter(t=>t.id!==b.dataset.del);save();render()}});
@@ -467,6 +468,21 @@ function addSheet(type,flatId,aptId){
     };
   };
   draw();
+}
+function detailSheet(key){
+  const [kind,a,b]=key.split(':');
+  let title='',list=[];
+  const side=t=>SIDE[t.type];
+  const NAMES={purchase:'شراء شقق',withdraw:'سحب ومصاريف شخصية',aexp:'مصروف شقق محتفظ بيها',sale:'المبيعات',rent:'ايجار الشقه'};
+  if(kind==='cat'){title=NAMES[a]||a;list=S.tx.filter(t=>SIDE[t.type]&&baseType(t.type)===a)}
+  else if(kind==='prio'){title='الأولويات: '+a;list=S.tx.filter(t=>a==='أساسي'?['withdraw','aexp'].includes(baseType(t.type))&&SIDE[t.type]:a==='عادي'?baseType(t.type)==='purchase'&&SIDE[t.type]:false)}
+  else if(kind==='side'){title=a==='exp'?'كل المصاريف':'كل الدخل';list=S.tx.filter(t=>side(t)===a)}
+  else if(kind==='day'){title=(a==='exp'?'مصاريف ':'دخل ')+b;list=S.tx.filter(t=>side(t)===a&&t.date===b)}
+  else if(kind==='month'){title=(a==='exp'?'مصاريف ':'دخل ')+b.slice(5)+'/'+b.slice(0,4);list=S.tx.filter(t=>side(t)===a&&(t.date||'').slice(0,7)===b)}
+  list=list.slice().sort((x,y)=>(y.date+y.id).localeCompare(x.date+x.id));
+  const tot=list.reduce((s,t)=>s+t.amount,0);
+  const s=sheet(`<h2 style="margin-top:0">${esc(title)}</h2><div class="n" style="color:var(--m);margin-bottom:6px">${list.length} عملية · الإجمالي ${fmt(tot)}</div>${txList(list.slice(0,200),true)}${list.length>200?`<div class="empty">ظاهر 200 من ${list.length}.</div>`:''}<button class="s w" id="dclose">إغلاق</button>`);
+  s.querySelector('#dclose').onclick=()=>s.remove();
 }
 function openSheet(){
   const s=sheet(`<h2 style="margin-top:0">الرصيد الافتتاحي</h2><label>الكاش الافتتاحي</label><input class="num" id="oc" inputmode="decimal" value="${S.settings.openingCash}"><label>رأس مال في شقق قديمة لسه ما اتباعتش</label><input class="num" id="ocap" inputmode="decimal" value="${S.settings.openingCapital}"><label>التاريخ</label><input type="date" id="od" value="${esc(S.settings.openingDate)}"><button class="p w" id="so">حفظ</button><button class="s w" id="sc">إلغاء</button>`);
