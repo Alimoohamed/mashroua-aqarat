@@ -368,7 +368,7 @@ function flats(C){
   const appFlats=S.flats.map(f=>{const i=C.flatInfo[f.id];const st={owned:'متملكة',cash:'اتباعت كاش',installment:'بيع بالتقسيط'}[f.status];
     const plan=f.plan||[];const unp=plan.filter(p=>!planPaid(f,p));const rem=unp.reduce((a,p)=>a+p.amount,0);
     const prow=plan.map(p=>{const pd=planPaid(f,p),late=!pd&&p.due<today();return `<div class="ir2"><b>${p.n}</b><span class="n">${esc(p.due)}</span><span class="n ${pd?'pos':late?'neg':''}">${fmt(p.amount)}</span>${pd?'<span class="tag" style="background:#d9f3e3;color:#0f5132">مدفوع</span>':`<button class="s" style="padding:4px 10px" data-pay="${f.id}:${p.n}">${late?'متأخر · ':''}تم الدفع</button>`}</div>`}).join('');
-    return `<div class="card"><b>${esc(f.name)}</b><span class="tag">${st}</span>
+    const ptx=S.tx.find(t=>t.flatId===f.id&&t.type==='purchase');return `<div class="card"${ptx?` data-e="${ptx.id}" style="cursor:pointer"`:''}><b>${esc(f.name)}</b><span class="tag">${st}</span>
     <div class="n" style="color:var(--m);font-size:13px">اشتريت ${esc(f.date)} بسعر ${fmt(f.cost)}</div>
     <div class="grid" style="margin-top:8px"><div class="kpi"><small>الشراء</small><b class="neg">${fmt(f.cost)}</b></div><div class="kpi"><small>رأس مال راجع / الربح</small><b>${fmt(i.recovered)} / <span class="${i.profit<0?'neg':'pos'}">${fmt(i.profit)}</span></b></div></div>
     ${plan.length?`<div class="n" style="margin:8px 0 4px">الأقساط: مدفوع ${plan.length-unp.length} من ${plan.length} · المتبقي <b class="neg">${fmt(rem)}</b></div>${prow}`:''}
@@ -376,7 +376,7 @@ function flats(C){
     ${f.status==='installment'&&!plan.length?`<button class="p w" data-sell="${f.id}:installment">جدولة الأقساط</button><button class="s w" data-sold="${f.id}">تسجيل قسط واحد</button>`:''}</div>`}).join('');
   return `<div class="card"><div class="grid"><div class="kpi"><small>عدد الشقق</small><b>${arr.length+S.flats.length+S.apts.length}</b></div><div class="kpi"><small>إجمالي الأرباح</small><b class="pos">${fmt(C.profit)}</b></div></div>
    <div class="n" style="font-size:12px;color:var(--m);margin-top:8px">الشقق متجمعة من رقم الشقة المكتوب في ملاحظة كل عملية. اضغط على أي شقة تشوف عملياتها.</div></div>
-  ${unsoldList().length?`<h2>شقق لسه ما اتباعتش</h2>${unsoldList().map(t=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(histLabel(t))}</b><b class="neg">${fmt(t.amount)}</b></div><div class="n" style="color:var(--m);font-size:13px">اشتريت ${esc(t.date)}</div><button class="p w" data-sell="h:${t.id}">تم البيع (كاش / قسط)</button></div>`).join('')}`:''}
+  ${unsoldList().length?`<h2>شقق لسه ما اتباعتش</h2>${unsoldList().map(t=>`<div class="card" data-e="${t.id}" style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(histLabel(t))}</b><b class="neg">${fmt(t.amount)}</b></div><div class="n" style="color:var(--m);font-size:13px">اشتريت ${esc(t.date)}</div><button class="p w" data-sell="h:${t.id}">تم البيع (كاش / قسط)</button></div>`).join('')}`:''}
   ${heldCards?`<h2>أملاكي</h2>${heldCards}`:''}
   ${appFlats?`<h2>شقق مسجلة بالتطبيق</h2>${appFlats}`:''}
   <h2>الشقق المشتراة والمباعة</h2>${arr.map(card).join('')}${none.n?card(none):''}`;
@@ -719,7 +719,7 @@ function editSheet(id){
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-del]')||e.target.closest('.pg'))return;
-  const r=e.target.closest('[data-e]');if(r&&unlocked)editSheet(r.dataset.e);
+  const r=e.target.closest('[data-e]');if(r&&e.target.closest('button')&&r.contains(e.target.closest('button')))return;if(r&&unlocked)editSheet(r.dataset.e);
 });
 function detailSheet(key){
   const [kind,a,b]=key.split(':');
