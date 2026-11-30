@@ -345,7 +345,7 @@ function txList(list,short){
     const d=[t.reason,t.source,t.note].filter((x,i,ar)=>x&&ar.indexOf(x)===i).join(' · ');
     return `<div class="row" data-e="${t.id}" style="cursor:pointer"><div><div>${TYPES[t.type]||t.type}${catTag(t)}${t.kind==='installment'?'<span class="tag">قسط</span>':''}${t.kind==='cash'?'<span class="tag">كاش</span>':''}</div>
     <div class="n">${esc(t.date)}${flat?' · '+esc(flat.name):''}${apt?' · '+esc(apt.name):''}${d?' · '+esc(d.length>(short?70:300)?d.slice(0,short?70:300)+'…':d):''}${extra}</div></div>
-    <div><div class="a ${sg<0?'neg':sg>0?'pos':''}">${sg<0?'-':sg>0?'+':''}${fmt(t.amount)}</div>${sellBtn(t)}</div></div>`}).join('');
+    <div><div class="a ${sg<0?'neg':sg>0?'pos':''}">${fmt(t.amount)}</div>${sellBtn(t)}</div></div>`}).join('');
 }
 function flatKeyOf(note){
   let s=String(note||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/ة/g,'ه').replace(/رووف/g,'روف').replace(/نصيبه|نصيه/g,'نصيه').replace(/ناصيه/g,'ناصيه');
