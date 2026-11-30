@@ -39,7 +39,8 @@ label{display:block;font-size:14px;color:var(--m);margin:10px 0 4px}
 input,select,textarea{width:100%;font:inherit;padding:11px;border:1px solid #cdd5cf;border-radius:10px;background:#fff;color:var(--t)}
 input.num{direction:ltr;text-align:right}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end}
-.sheet>div{background:#fff;width:100%;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px;max-width:720px;margin:0 auto}
+.sheet>div{background:#fff;width:100%;max-height:92vh;overflow:auto;overscroll-behavior:contain;border-radius:18px 18px 0 0;padding:16px;max-width:720px;margin:0 auto}
+html.sl,body.sl{overflow:hidden;overscroll-behavior:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{border:1px solid var(--b);background:#fff;border-radius:20px;padding:8px 14px;font:inherit}
 .chips button.on{background:var(--g2);color:#fff;border-color:var(--g2)}
@@ -101,7 +102,7 @@ body.dark .pr,body.dark .mr{border-color:#2c332e}body.dark .wtot div{color:#e8ec
 .my{border:1px solid #ddd;border-radius:12px;text-align:center;font-weight:700;padding:12px;margin:14px 0 10px}
 .mg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mg button{border:1px solid #ddd;background:#fff;border-radius:12px;padding:12px;font:inherit}.mg button:disabled{color:#ccc}.mg button.on{background:#ff4b6e;color:#fff;border-color:#ff4b6e}
 body.dark .dh{background:#222823}body.dark .warn{background:#3a2f12;color:#ffe9a8;border-color:#7a6320}
-.pg{position:fixed;inset:0;background:#f7f7f7;z-index:30;overflow:auto;max-width:720px;margin:0 auto}
+.pg{position:fixed;inset:0;background:#f7f7f7;z-index:30;overflow:auto;overscroll-behavior:contain;max-width:720px;margin:0 auto}
 .ph{background:#d6d6d6;display:flex;align-items:center;gap:14px;padding:16px;font-size:18px;flex-direction:row-reverse;justify-content:flex-start}.ph b{flex:1;text-align:right}.bk{border:0;background:none;font-size:24px;transform:scaleX(-1)}
 .fr{background:#fff;border-bottom:1px solid #e5e5e5;padding:14px 16px}.fr label{display:block;color:#777;font-size:13px;margin-bottom:4px}.fr input,.fr select{width:100%}
 .fr.amt{display:flex;align-items:center;gap:10px}.fr.amt input{font-size:22px;border:0;border-bottom:2px solid #2fbf71;border-radius:0}.cur{border:2px solid #2fbf71;border-radius:8px;padding:12px 14px}
@@ -552,6 +553,9 @@ function sheet(html,onMount){
   s.addEventListener('click',e=>{if(e.target===s)s.remove()});
   onMount&&onMount(s);return s;
 }
+/* scroll lock: body does not scroll while any sheet/page overlay is open */
+const syncSL=()=>{const on=!!document.querySelector('.sheet,.pg');document.documentElement.classList.toggle('sl',on);document.body.classList.toggle('sl',on)};
+new MutationObserver(syncSL).observe(document.body,{childList:true});
 
 let opsQ='',opsSort='new';
 const SORTS=[['new','الأحدث أولاً'],['old','الأقدم أولاً'],['hi','الأعلى سعراً أولاً'],['lo','الأقل سعراً أولاً']];
