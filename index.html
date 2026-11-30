@@ -40,7 +40,7 @@ input,select,textarea{width:100%;font:inherit;padding:11px;border:1px solid #cdd
 input.num{direction:ltr;text-align:right}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end}
 .sheet>div{background:#fff;width:100%;max-height:92vh;overflow:auto;overscroll-behavior:contain;border-radius:18px 18px 0 0;padding:16px;max-width:720px;margin:0 auto}
-html.sl,body.sl{overflow:hidden;overscroll-behavior:none}
+body.sl{position:fixed;left:0;right:0;top:0;overflow:hidden;overscroll-behavior:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{border:1px solid var(--b);background:#fff;border-radius:20px;padding:8px 14px;font:inherit}
 .chips button.on{background:var(--g2);color:#fff;border-color:var(--g2)}
@@ -554,7 +554,10 @@ function sheet(html,onMount){
   onMount&&onMount(s);return s;
 }
 /* scroll lock: body does not scroll while any sheet/page overlay is open */
-const syncSL=()=>{const on=!!document.querySelector('.sheet,.pg');document.documentElement.classList.toggle('sl',on);document.body.classList.toggle('sl',on)};
+let slY=0;
+const syncSL=()=>{const on=!!document.querySelector('.sheet,.pg'),b=document.body;
+  if(on&&!b.classList.contains('sl')){slY=window.scrollY;b.classList.add('sl');b.style.top=(-slY)+'px'}
+  else if(!on&&b.classList.contains('sl')){b.classList.remove('sl');b.style.top='';window.scrollTo(0,slY)}};
 new MutationObserver(syncSL).observe(document.body,{childList:true});
 
 let opsQ='',opsSort='new';
