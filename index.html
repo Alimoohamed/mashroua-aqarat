@@ -389,14 +389,20 @@ function flatGroups(per){
   const arr=Object.values(g).sort((a,b)=>b.last.localeCompare(a.last));
   return {arr,none};
 }
+let flSt='all',flQ='';
+const FSCHIPS=[['all','الكل'],['av','متاحة'],['sold','مباعة'],['inst','بالتقسيط'],['held','أملاكي']];
+const fmatch=(hay,st)=>{const q=flQ.trim().replace(/ة/g,'ه').replace(/,/g,'');return (flSt==='all'||st===flSt)&&(!q||String(hay).replace(/ة/g,'ه').includes(q))};
+function flBar(){return `<div class="srch" style="border-radius:10px;margin:10px 0"><input id="flq" placeholder="بحث بالاسم أو الرقم أو المبلغ" value="${esc(flQ)}"></div><div class="chips" style="margin-bottom:10px">${FSCHIPS.map(c=>`<button data-fs="${c[0]}" class="${flSt===c[0]?'on':''}">${c[1]}</button>`).join('')}</div>`}
 function flats(C){
   const {arr,none}=flatGroups(true);
     const totP=arr.reduce((a,x)=>a+x.p,0)+none.p,totS=arr.reduce((a,x)=>a+x.s,0)+none.s;
   const card=x=>{const eid=x.key==='__none'?'':(x.pid||x.any||'');return `<div class="card" ${eid?`data-e="${eid}"`:`data-d="flat:${esc(x.key)}"`} style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(x.l)}</b>${x.key==='__none'?'':stTag(x.s>0?'sold':'owned')}<span class="n" style="color:var(--m);font-size:13px">${x.n} عملية · آخر ${esc(x.last)}</span></div>
     <div class="grid" style="margin-top:8px"><div class="kpi"><small>الشراء / المصروف</small><b class="neg">${x.p?fmt(x.p):'غير مسجل'}</b></div><div class="kpi"><small>البيع / الربح</small><b class="pos">${x.s?fmt(x.s):'0'}</b></div></div>${x.key!=='__none'?`<button class="s w" data-d="prop:${esc(x.key)}">تفاصيل الشقة (${x.n})</button>`:''}${x.pid&&!x.s&&unsoldList().some(u=>u.id===x.pid)?`<button class="p w" data-sell="h:${x.pid}">بيع (كاش / قسط)</button>`:''}</div>`};
-  const heldCards=S.apts.map(a=>{const t=aptTotals(a.id);return `<div class="card" data-go="wallets" style="cursor:pointer"><div style="display:flex;justify-content:space-between"><b>${esc(a.name)}</b>${stTag(a.rent?'rent':'held')}</div>
+  const aptsF=S.apts.filter(a=>fmatch(a.name+' '+(a.note||'')+' '+(a.price||''),'held'));
+  const heldCards=aptsF.map(a=>{const t=aptTotals(a.id);return `<div class="card" data-go="wallets" style="cursor:pointer"><div style="display:flex;justify-content:space-between"><b>${esc(a.name)}</b>${stTag(a.rent?'rent':'held')}</div>
     <div class="grid" style="margin-top:8px"><div class="kpi"><small>سعر الشراء</small><b class="neg">${a.price?fmt(a.price):'غير مسجل'}</b></div><div class="kpi"><small>الإيجارات / المصروفات</small><b><span class="pos">${fmt(t.rent)}</span> / <span class="neg">${fmt(t.exp)}</span></b></div></div><button class="s w" data-d="prop:a:${a.id}">تفاصيل</button><button class="s w" data-sellapt="${a.id}">بيع</button></div>`}).join('');
-  const appFlats=S.flats.filter(f=>inPer(f.date)).map(f=>{const i=C.flatInfo[f.id];const st={owned:'متملكة',cash:'اتباعت كاش',installment:'بيع بالتقسيط'}[f.status];
+  const appF=S.flats.filter(f=>inPer(f.date)&&fmatch(f.name+' '+(f.seq||'')+' '+f.cost,f.status==='owned'?'av':f.status==='installment'?'inst':'sold'));
+  const appFlats=appF.map(f=>{const i=C.flatInfo[f.id];const st={owned:'متملكة',cash:'اتباعت كاش',installment:'بيع بالتقسيط'}[f.status];
     const plan=f.plan||[];const unp=plan.filter(p=>!planPaid(f,p));const rem=unp.reduce((a,p)=>a+p.amount,0);
     const prow=plan.map(p=>{const pd=planPaid(f,p),late=!pd&&p.due<today();return `<div class="ir2"><b>${p.n}</b><span class="n">${esc(p.due)}</span><span class="n ${pd?'pos':late?'neg':''}">${fmt(p.amount)}</span>${pd?'<span class="tag" style="background:#d9f3e3;color:#0f5132">مدفوع</span>':`<button class="s" style="padding:4px 10px" data-pay="${f.id}:${p.n}">${late?'متأخر · ':''}تم الدفع</button>`}</div>`}).join('');
     const ptx=S.tx.find(t=>t.flatId===f.id&&t.type==='purchase');return `<div class="card"${ptx?` data-e="${ptx.id}" style="cursor:pointer"`:''}><b>${f.seq?`<span class="tag">#${f.seq}</span> `:''}${esc(f.name)}</b>${stTag(f.status==='owned'?'owned':f.status==='installment'?'inst':'sold')}
@@ -406,13 +412,18 @@ function flats(C){
     <button class="s w" data-d="prop:f:${f.id}">تفاصيل الشقة</button>
     ${f.status==='owned'?`<button class="p w" data-sell="${f.id}">بيع (كاش / قسط)</button>`:''}
     ${f.status==='installment'&&!plan.length?`<button class="p w" data-sell="${f.id}:installment">جدولة الأقساط</button><button class="s w" data-sold="${f.id}">تسجيل قسط واحد</button>`:''}</div>`}).join('');
+  const uns=unsoldList().filter(t=>inPer(t.date)&&fmatch(histLabel(t)+' '+(t.note||'')+' '+t.amount,'av'));
+  const arrF=arr.filter(x=>fmatch(x.l+' '+x.p+' '+x.s,x.s>0?'sold':'av'));
+  const showNone=none.n&&flSt==='all'&&fmatch(none.l+' '+none.p+' '+none.s,'all');
+  const nShown=uns.length+aptsF.length+appF.length+arrF.length+(showNone?1:0);
   return `<div class="card"><div class="grid"><div class="kpi"><small>عدد الشقق</small><b>${arr.length+S.flats.length+S.apts.length}</b></div><div class="kpi"><small>إجمالي الأرباح</small><b class="pos">${fmt(perProfit(C))}</b></div></div>
    ${perBtn()}
    <div class="n" style="font-size:12px;color:var(--m);margin-top:8px">الشقق متجمعة من رقم الشقة المكتوب في ملاحظة كل عملية. اضغط على أي شقة تشوف عملياتها.</div></div>
-  ${unsoldList().filter(t=>inPer(t.date)).length?`<h2>شقق لسه ما اتباعتش</h2>${unsoldList().filter(t=>inPer(t.date)).map(t=>`<div class="card" data-e="${t.id}" style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center"><b>${t.seq?`<span class="tag">#${t.seq}</span> `:''}${esc(histLabel(t))}</b> ${stTag('owned')}<b class="neg">${fmt(t.amount)}</b></div><div class="n" style="color:var(--m);font-size:13px">اشتريت ${esc(t.date)}</div><button class="s w" data-d="prop:${esc((flatKeyOf(t.note)||{}).key||'h:'+t.id)}">تفاصيل الشقة</button><button class="p w" data-sell="h:${t.id}">بيع (كاش / قسط)</button></div>`).join('')}`:''}
+  ${flBar()}
+  ${uns.length?`<h2>شقق لسه ما اتباعتش</h2>${uns.map(t=>`<div class="card" data-e="${t.id}" style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center"><b>${t.seq?`<span class="tag">#${t.seq}</span> `:''}${esc(histLabel(t))}</b> ${stTag('owned')}<b class="neg">${fmt(t.amount)}</b></div><div class="n" style="color:var(--m);font-size:13px">اشتريت ${esc(t.date)}</div><button class="s w" data-d="prop:${esc((flatKeyOf(t.note)||{}).key||'h:'+t.id)}">تفاصيل الشقة</button><button class="p w" data-sell="h:${t.id}">بيع (كاش / قسط)</button></div>`).join('')}`:''}
   ${heldCards?`<h2>أملاكي</h2>${heldCards}`:''}
   ${appFlats?`<h2>شقق مسجلة بالتطبيق</h2>${appFlats}`:''}
-  <h2>الشقق المشتراة والمباعة</h2>${arr.map(card).join('')}${none.n?card(none):''}`;
+  ${arrF.length||showNone?`<h2>الشقق المشتراة والمباعة</h2>${arrF.map(card).join('')}${showNone?card(none):''}`:''}${nShown?'':'<div class="empty">مفيش نتايج مطابقة للبحث أو الفلتر</div>'}`;
 }
 const MN=['يناير','فبراير','مارس','ابريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
@@ -490,6 +501,8 @@ function bindMain(){
   if(g0('mpick'))g0('mpick').onclick=flPicker;
   if(g0('flpick'))g0('flpick').onclick=flPicker;
   if(g0('oq')){const q=g0('oq');q.oninput=()=>{opsQ=q.value;const p=q.selectionStart;render();const n=g0('oq');n.focus();n.setSelectionRange(p,p)};g0('os').onclick=()=>sortSheet(opsSort,v=>{opsSort=v;render()})}
+  if(g0('flq')){const q=g0('flq');q.oninput=()=>{flQ=q.value;const p=q.selectionStart;render();const n=g0('flq');n.focus();n.setSelectionRange(p,p)}}
+  document.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{flSt=b.dataset.fs;render()});
   document.querySelectorAll('[data-sm]').forEach(b=>b.onclick=()=>{statMode=b.dataset.sm;render()});
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;render()});
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('تحذف العملية دي؟')){S.tx=S.tx.filter(t=>t.id!==b.dataset.del);save();render()}});
