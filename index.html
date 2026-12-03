@@ -378,6 +378,14 @@ const uid=()=>'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const emptyState=()=>({v:1,settings:{openingCash:0,openingDate:today(),openingCapital:0,cur:'EGP',rates:{EGP:50,QAR:3.64,SAR:3.75,USD:1,AED:3.67,KWD:0.31,EUR:0.92}},flats:[],tx:[],apts:[],props:{},wallets:[],lastBackup:null});
 const normS=s=>{s.tx=s.tx||[];s.flats=s.flats||[];s.apts=s.apts||[];s.props=s.props||{};s.wallets=s.wallets||[];s.settings=Object.assign(emptyState().settings,s.settings||{});return s};
 let S=load();mig();seqMig();
+let PH={},dbp=null;
+const idb=()=>dbp||(dbp=new Promise((res,rej)=>{const q=indexedDB.open('aw_photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('ph');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}));
+const phLoad=async()=>{try{const d=await idb();await new Promise(res=>{const t=d.transaction('ph','readonly'),st=t.objectStore('ph'),out={};const c=st.openCursor();c.onsuccess=()=>{if(c.result){out[c.result.key]=c.result.value;c.result.continue()}else{PH=out;res()}};c.onerror=()=>res()})}catch(e){}};
+const phPut=(id,data)=>{PH[id]=data;idb().then(d=>d.transaction('ph','readwrite').objectStore('ph').put(data,id)).catch(()=>{})};
+const phDel=id=>{delete PH[id];idb().then(d=>d.transaction('ph','readwrite').objectStore('ph').delete(id)).catch(()=>{})};
+const phSrc=u=>typeof u==='string'&&u.startsWith('data:')?u:(PH[u]||'');
+async function phMig(){let ch=false;for(const k of Object.keys(S.props||{})){const pr=S.props[k];if(!pr||!Array.isArray(pr.photos))continue;for(let i=0;i<pr.photos.length;i++){const u=pr.photos[i];if(typeof u==='string'&&u.startsWith('data:')){const id='p'+uid();PH[id]=u;await idb().then(d=>d.transaction('ph','readwrite').objectStore('ph').put(u,id)).catch(()=>{});pr.photos[i]=id;ch=true}}}if(ch)save()}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 let tab='home', unlocked=false, hiddenAt=0, filter='all';
 
 function load(){const raw=localStorage.getItem(LS);if(raw){try{const s=JSON.parse(raw);if(s&&s.v===1){try{localStorage.setItem(LS+'_bak',raw)}catch(e){}return normS(s)}}catch(e){try{const b=JSON.parse(localStorage.getItem(LS+'_bak'));if(b&&b.v===1){setTimeout(()=>toast('حصلت مشكلة في قراءة البيانات، رجّعت آخر نسخة سليمة'),300);return normS(b)}}catch(e2){}setTimeout(()=>toast('تنبيه: البيانات المسجلة على الموبايل مش قابلة للقراءة، نزّل الدعم'),300)}}return emptyState()}
@@ -477,7 +485,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v8</span></div><div class="ics"><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v9</span></div><div class="ics"><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -760,6 +768,7 @@ function wAddSheet(){
     const a=numIn(s.querySelector('#wa_a').value);if(a>0){const wc=s.querySelector('#wa_c').value||'EGP';const wtx={id:uid(),type:'pw',pw:'in',partner:n,amount:wc==='EGP'?a:Math.round(toEGP(a,wc)*100)/100,date:today(),note:'إيداع افتتاحي'};if(wc!=='EGP')wtx.orig={a,c:wc};S.tx.push(wtx)}
     save();s.remove();render();toast('اتعملت المحفظة')};
 }
+const notifLate=()=>{try{const D=instDue();if(!D.lateN||!('Notification' in window)||Notification.permission!=='granted')return;const k='aw_ntf_'+today();if(localStorage.getItem(k))return;localStorage.setItem(k,'1');new Notification('شراكة عقارية',{body:'عندك '+D.lateN+' قسط متأخر بإجمالي '+fmt(D.late)+' '+cSym(dCur())})}catch(e){}};
 function curSheet(){
   const s=sheet(`<h2 style="margin-top:0">العملة وأسعار الصرف</h2>
   <div class="fr"><label>عملة العرض (كل الأرقام بتتحول ليها)</label><select id="c_d">${CURS.map(c=>`<option value="${c[0]}" ${dCur()===c[0]?'selected':''}>${c[1]} · ${c[0]}</option>`).join('')}</select></div>
@@ -775,7 +784,7 @@ function more(){
   const T=(id,ic,bg,t,on)=>`<div class="mr" id="${id}"><span class="mi" style="background:${bg}">${ic}</span><div class="mt">${t}</div><span class="tg ${on?'on':''}"><i></i></span></div>`;
   return `<input type="file" id="file" accept="*/*" hidden>
   <div class="ml">${R('apmore','🏢','rgba(16,185,129,.16)','أملاكي','إيجارات ومصروفات أملاكي')}${R('flatsmore','📊','rgba(56,189,248,.16)','الميزانية (الشقق المشتراة)','')}</div>
-  <div class="ml">${R('catsopen','🗂️','rgba(52,211,153,.15)','الأقسام','الدخل والمصروف')}${R('setopen','⚙️','rgba(245,158,11,.15)','الرصيد الافتتاحي','الكاش ورأس المال')}${R('curo','💱','rgba(56,189,248,.16)','العملة وأسعار الصرف',cSym(dCur())+' · الدولار هو الأساس')}</div>
+  <div class="ml">${R('catsopen','🗂️','rgba(52,211,153,.15)','الأقسام','الدخل والمصروف')}${R('setopen','⚙️','rgba(245,158,11,.15)','الرصيد الافتتاحي','الكاش ورأس المال')}${R('curo','💱','rgba(56,189,248,.16)','العملة وأسعار الصرف',cSym(dCur())+' · الدولار هو الأساس')}${R('ntf','🔔','rgba(251,113,133,.16)','تنبيهات الأقساط المتأخرة',('Notification' in window&&Notification.permission==='granted')?'مفعلة':'اضغط للتفعيل')}</div>
   <div class="ml">${R('instgo','📅','rgba(251,191,36,.15)','الأقساط',(()=>{const l=S.flats.filter(f=>!f.fromHist&&f.plan&&f.plan.length);return l.length?l.length+' شقة · متبقي '+fmt(l.reduce((a,f)=>a+instInfo(f).rem,0)):'مفيش أقساط'})())}${R('xlsx','📗','rgba(16,185,129,.16)','تنزيل Excel','')}${R('jsonb','💾','rgba(56,189,248,.16)','تنزيل نسخة JSON (للاسترجاع)','آخر نسخة: '+(S.lastBackup?new Date(S.lastBackup).toLocaleString('en-GB'):'ما اتعملتش'))}${R('restore','☁️','rgba(52,211,153,.15)','استرجاع / استيراد ملف (json أو txt)','')}</div>
   <div class="ml">${R('chpw','🔒','rgba(56,189,248,.16)','تغيير الرقم السري','')}${T('bio','👆','rgba(192,132,252,.16)','فتح بالبصمة',bioOn())}${T('night','🌙','rgba(148,163,184,.16)','الوضع الداكن المعماري',localStorage.getItem('aw_night')==='1')}</div>
   <div class="n" style="font-size:12px;color:var(--m);margin:6px 4px">البيانات محفوظة على موبايلك بس. البصمة والرقم السري بيقفلوا شاشة التطبيق ومش بيشفّروا البيانات.</div>
@@ -815,6 +824,7 @@ function bindMain(){
   if(g('night'))g('night').onclick=()=>{localStorage.setItem('aw_night',localStorage.getItem('aw_night')==='1'?'0':'1');applyNight();render()};
   if(g('setopen'))g('setopen').onclick=openSheet;
   if(g('curo'))g('curo').onclick=curSheet;
+  if(g('ntf'))g('ntf').onclick=async()=>{try{if(!('Notification' in window)){toast('المتصفح مش بيدعم التنبيهات');return}const p=await Notification.requestPermission();toast(p==='granted'?'التنبيهات اتفعلت':'التنبيهات مرفوضة من المتصفح');render()}catch(e){}};
   if(g('saveopen'))g('saveopen').onclick=()=>{S.settings.openingCash=numIn(g('oc').value);S.settings.openingCapital=numIn(g('ocap').value);S.settings.openingDate=g('od').value||today();save();toast('اتحفظ');render()};
   if(g('bio'))g('bio').onclick=async()=>{if(bioOn()){localStorage.removeItem(BIO);toast('البصمة اتوقفت')}else if(await bioEnable())toast('البصمة اتفعلت');render()};
   if(g('chpw'))g('chpw').onclick=()=>{
@@ -1277,7 +1287,7 @@ function propSheet(key){
     const ret=ok?((o.apt?tot:tot)/o.full*100).toFixed(1)+'%':'غير متاح';
     const hold=ok&&o.first&&o.last?days(o.first,o.last)+' يوم':'غير متاح';
     const rows=o.rows.slice().sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id));
-    const photosBody=()=>{const ph=pr.photos||[];return `<input type="file" id="pfile" accept="image/*" multiple hidden><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px">${ph.map((u,i)=>`<img src="${esc(u)}" data-ph="${i}" style="width:100%;height:90px;object-fit:cover;border-radius:8px;cursor:pointer">`).join('')}</div><button class="p w" id="padd">+ إضافة صورة</button><div class="n" style="color:var(--m);font-size:12px;margin-top:6px">الصور بتتخزن على الموبايل ضمن بيانات التطبيق وبتدخل في نسخة JSON الاحتياطية. بحد أقصى 6 صور للعقار.</div>`};
+    const photosBody=()=>{const ph=pr.photos||[];return `<input type="file" id="pfile" accept="image/*" multiple hidden><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px">${ph.map((u,i)=>`<img src="${esc(phSrc(u))}" data-ph="${i}" style="width:100%;height:90px;object-fit:cover;border-radius:8px;cursor:pointer">`).join('')}</div><button class="p w" id="padd">+ إضافة صورة</button><div class="n" style="color:var(--m);font-size:12px;margin-top:6px">الصور بتتخزن على الموبايل ضمن بيانات التطبيق وبتدخل في نسخة JSON الاحتياطية. بحد أقصى 6 صور للعقار.</div>`};
     return `<div class="grid"><div class="kpi"><small>الشراء</small><b class="neg">${o.purchase?fmt(o.purchase):'غير مسجل'}</b></div><div class="kpi"><small>${hasR?'الربح من البيع':'الربح'}</small><b class="pos">${fmt(o.profit)}</b></div></div>
     ${hasR?`<div class="grid" style="margin-top:8px"><div class="kpi"><small>إيجار</small><b class="pos">+${fmt(o.rent)}</b></div><div class="kpi"><small>مصروفات الشقة</small><b class="neg">-${fmt(o.exp)}</b></div></div><div class="kpi big" style="margin-top:8px"><small>الربح شامل الإيجار</small><b class="pos">${fmt(tot)}</b></div>`:''}
     ${o.inst?`<div class="grid" style="margin-top:8px"><div class="kpi"><small>مدفوع (${o.inst.cnt} من ${o.inst.n})</small><b class="pos">${fmt(o.inst.paid)}</b></div><div class="kpi"><small>المتبقي من الأقساط</small><b class="neg">${fmt(o.inst.rem)}</b></div></div><div class="n" style="color:var(--m);font-size:12px;margin:6px 0">${o.inst.pct}% اتدفع${o.inst.next?' · القسط الجاي '+esc(o.inst.next.due)+(o.inst.late?' (متأخر)':''):' · كل الأقساط اتدفعت'}</div>`:''}
@@ -1332,7 +1342,7 @@ function propSheet(key){
     const pa3=s.querySelector('#paddp');if(pa3){const rebindDel=()=>s.querySelectorAll('.ppdel').forEach(b=>b.onclick=()=>b.parentElement.remove());pa3.onclick=()=>{s.querySelector('#pparts').insertAdjacentHTML('beforeend',prowHtml({}));rebindDel()};rebindDel()}
     const pa4=s.querySelector('#paddf');if(pa4){const rebindDel2=()=>s.querySelectorAll('.pfdel').forEach(b=>b.onclick=()=>b.parentElement.remove());pa4.onclick=()=>{s.querySelector('#pfin').insertAdjacentHTML('beforeend',frowHtml({},'pfn','pfa','pfdel'));rebindDel2()};rebindDel2()}
     const mo=s.querySelector('#pmapo');if(mo)mo.onclick=()=>{const v=((S.props[key]||{}).map||'').trim();if(!v)return;const u=/^https?:\/\//i.test(v)?v:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v);window.open(u,'_blank')};
-    const pa2=s.querySelector('#padd');if(pa2){pa2.onclick=()=>s.querySelector('#pfile').click();const pf=s.querySelector('#pfile');pf.onchange=e=>{const files=[...e.target.files];if(!files.length)return;let done=0;const pr3=S.props[key]=S.props[key]||{};pr3.photos=pr3.photos||[];files.forEach(fl=>readImg(fl,u=>{pr3.photos.push(u);if(++done===files.length){if(pr3.photos.length>6){pr3.photos=pr3.photos.slice(-6);toast('بحد أقصى 6 صور للعقار')}save();s.querySelector('#pb').innerHTML=body();bind()}}))}};
+    const pa2=s.querySelector('#padd');if(pa2){pa2.onclick=()=>s.querySelector('#pfile').click();const pf=s.querySelector('#pfile');pf.onchange=e=>{const files=[...e.target.files];if(!files.length)return;let done=0;const pr3=S.props[key]=S.props[key]||{};pr3.photos=pr3.photos||[];files.forEach(fl=>readImg(fl,u=>{const pid='p'+uid();phPut(pid,u);pr3.photos.push(pid);if(++done===files.length){if(pr3.photos.length>6){pr3.photos=pr3.photos.slice(-6);toast('بحد أقصى 6 صور للعقار')}save();s.querySelector('#pb').innerHTML=body();bind()}}))}};
     s.querySelectorAll('[data-ph]').forEach(im=>im.onclick=()=>photoView(key,+im.dataset.ph));
   };
   bind();_bindExtra();
@@ -1449,12 +1459,12 @@ function stmtXlsx(key){
   toast('اتنزل كشف الحساب');
 }
 function photoView(key,i){
-  const pr=S.props[key]||{},ph=(pr.photos||[])[i];if(!ph)return;
+  const pr=S.props[key]||{},ph=(pr.photos||[])[i];if(!ph)return;const phData=phSrc(ph);
   const s=document.createElement('div');s.className='pg';
-  s.innerHTML=`<div class="ph"><button class="bk" id="vb">→</button><b>صورة ${i+1} من ${(pr.photos||[]).length}</b><button class="bk" id="vd" style="transform:none">🗑️</button></div><div style="padding:14px;text-align:center"><img src="${esc(ph)}" style="max-width:100%;border-radius:12px"></div>`;
+  s.innerHTML=`<div class="ph"><button class="bk" id="vb">→</button><b>صورة ${i+1} من ${(pr.photos||[]).length}</b><button class="bk" id="vd" style="transform:none">🗑️</button></div><div style="padding:14px;text-align:center"><img src="${esc(phData)}" style="max-width:100%;border-radius:12px"></div>`;
   document.body.appendChild(s);
   s.querySelector('#vb').onclick=()=>s.remove();
-  s.querySelector('#vd').onclick=()=>{if(!confirm('تحذف الصورة؟'))return;pr.photos.splice(i,1);save();s.remove();document.querySelectorAll('.sheet[data-dk]').forEach(x=>x.remove());propSheet(key)};
+  s.querySelector('#vd').onclick=()=>{if(!confirm('تحذف الصورة؟'))return;phDel(ph);pr.photos.splice(i,1);save();s.remove();document.querySelectorAll('.sheet[data-dk]').forEach(x=>x.remove());propSheet(key)};
 }
 function readImg(file,cb){const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const mx=800;let w=img.width,h=img.height;if(w>mx||h>mx){const k=mx/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);cb(c.toDataURL('image/jpeg',0.65))};img.src=r.result};r.readAsDataURL(file)}
 function receiptSheet(t){
@@ -1520,17 +1530,43 @@ function aptSheet(){
 function download(name,blob){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
 }
-function exportJson(){download('mashroua-backup-'+today()+'.json',new Blob([JSON.stringify(S)],{type:'application/json'}));S.lastBackup=Date.now();save();toast('اتنزلت')}
+const b64c=b=>{let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const ub64c=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const encKey=async(pin,salt)=>{const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:120000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])};
+const stateJson=()=>JSON.stringify(S,(k,v)=>k==='photos'&&Array.isArray(v)?v.map(u=>phSrc(u)||u):v);
+function exportJson(){
+  const s=sheet(`<h2 style="margin-top:0">نسخة احتياطية مشفرة</h2><div class="n" style="color:var(--m);font-size:12px;margin-bottom:8px">النسخة بتتشفر برقم سري من اختيارك (ممكن نفس رقم التطبيق). من غيره محدش يقدر يفتح الملف ولا يقرا بياناتك.</div><div class="fr"><label>رقم سري للنسخة (6 حروف على الأقل)</label><input type="password" id="bpw" autocomplete="off"></div><button class="p w" id="bgo">تنزيل النسخة المشفرة</button><div class="err" id="berr"></div>`);
+  s.querySelector('#bgo').onclick=async()=>{const pw=s.querySelector('#bpw').value;if(pw.length<6){s.querySelector('#berr').textContent='الرقم السري قصير';return}
+    try{
+      const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+      const key=await encKey(pw,salt);
+      const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(stateJson()));
+      download('mashroua-backup-'+today()+'.awenc.json',new Blob([JSON.stringify({magic:'AWENC1',salt:b64c(salt),iv:b64c(iv),data:b64c(ct)})],{type:'application/json'}));
+      S.lastBackup=Date.now();save();s.remove();toast('اتنزلت مشفرة');
+    }catch(e){s.querySelector('#berr').textContent='حصلت مشكلة في التشفير، جرب تاني'}
+  };
+}
+function doImport(s){
+  if(!s||s.v!==1||!Array.isArray(s.tx)||(s.flats&&!Array.isArray(s.flats))||(s.apts&&!Array.isArray(s.apts))||(s.props&&typeof s.props!=='object')){toast('الملف مش صالح');return}
+  s.tx=s.tx.filter(t=>t&&typeof t==='object'&&typeof t.id==='string'&&isFinite(+t.amount));
+  s.tx.forEach(t=>{t.amount=+t.amount;if(typeof t.note==='string')t.note=t.note.slice(0,500)});
+  if(!confirm('هيتم استبدال البيانات الحالية ('+S.tx.length+' عملية) بـ '+s.tx.length+' عملية من الملف. متأكد؟'))return;
+  try{const cur=localStorage.getItem(LS);if(cur)localStorage.setItem(LS+'_bak',cur)}catch(e){}
+  S=normS(s);save();phMig().then(()=>{toast('اتستورد');render()});
+}
 function importJson(e){
   const f=e.target.files[0];if(!f)return;
   const r=new FileReader();r.onload=()=>{
-    try{const s=JSON.parse(r.result);
-      if(!s||s.v!==1||!Array.isArray(s.tx)||(s.flats&&!Array.isArray(s.flats))||(s.apts&&!Array.isArray(s.apts))||(s.props&&typeof s.props!=='object'))throw 0;
-      s.tx=s.tx.filter(t=>t&&typeof t==='object'&&typeof t.id==='string'&&isFinite(+t.amount));
-      s.tx.forEach(t=>{t.amount=+t.amount;if(typeof t.note==='string')t.note=t.note.slice(0,500)});
-      if(!confirm('هيتم استبدال البيانات الحالية ('+S.tx.length+' عملية) بـ '+s.tx.length+' عملية من الملف. متأكد؟'))return;
-      try{const cur=localStorage.getItem(LS);if(cur)localStorage.setItem(LS+'_bak',cur)}catch(e){}
-      S=normS(s);save();toast('اتستورد');render()}catch(x){toast('الملف مش صالح')}
+    let s=null;try{s=JSON.parse(r.result)}catch(x){toast('الملف مش صالح');return}
+    if(s&&s.magic==='AWENC1'){
+      const sh=sheet(`<h2 style="margin-top:0">نسخة مشفرة</h2><div class="n" style="color:var(--m);font-size:12px;margin-bottom:8px">الملف ده مشفر. اكتب الرقم السري اللي اتعملت بيه النسخة.</div><div class="fr"><label>رقم سري النسخة</label><input type="password" id="dpw" autocomplete="off"></div><button class="p w" id="dgo">فك التشفير والاستيراد</button><div class="err" id="derr"></div>`);
+      sh.querySelector('#dgo').onclick=async()=>{const pw=sh.querySelector('#dpw').value;if(!pw)return;
+        try{const key=await encKey(pw,ub64c(s.salt));
+          const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64c(s.iv)},key,ub64c(s.data));
+          sh.remove();doImport(JSON.parse(new TextDecoder().decode(pt)));
+        }catch(x){sh.querySelector('#derr').textContent='الرقم السري غلط أو الملف بايظ'}};
+      return}
+    doImport(s)
   };r.readAsText(f);e.target.value='';
 }
 const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -1612,7 +1648,7 @@ window.addEventListener('popstate',()=>{
   if(Date.now()-lastBack<2000){history.back();return}
   lastBack=Date.now();toast('دوس رجوع تاني للخروج');history.pushState({aw:'guard'},'');
 });
-applyNight();render();
+applyNight();phLoad().then(()=>phMig()).then(()=>{render();notifLate()});
 if(hasPw()&&bioOn())setTimeout(async()=>{if(!unlocked&&await bioUnlock()){unlocked=true;render()}},400);
 </script>
 </body>
