@@ -409,7 +409,7 @@ const bioOn=()=>!!localStorage.getItem(BIO);
 async function bioEnable(){
   if(!window.PublicKeyCredential){toast('المتصفح مش بيدعم البصمة');return false}
   try{
-    const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'شراكة عقارية'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'ali',displayName:'Ali'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
+    const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'شراكة عقارية'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'user',displayName:'مستخدم التطبيق'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
     localStorage.setItem(BIO,b64(cred.rawId));return true;
   }catch(e){toast('البصمة ما اتفعلتش: '+(e.name||''));return false}
 }
@@ -485,7 +485,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v14</span></div><div class="ics"><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v15</span></div><div class="ics"><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -785,7 +785,7 @@ const notifLate=()=>{try{if(!('Notification' in window)||Notification.permission
 function curSheet(){
   const s=sheet(`<h2 style="margin-top:0">العملة وأسعار الصرف</h2>
   <div class="fr"><label>عملة العرض (كل الأرقام بتتحول ليها)</label><select id="c_d">${CURS.map(c=>`<option value="${c[0]}" ${dCur()===c[0]?'selected':''}>${c[1]} · ${c[0]}</option>`).join('')}</select></div>
-  <div class="n" style="color:var(--m);font-size:12px;margin:6px 0">حدد الأسعار بنفسك: الواحد دولار أمريكي = كام من كل عملة</div>
+  <div class="n" style="color:var(--m);font-size:12px;margin:6px 0">الدولار الأمريكي هو عملة الأساس وقيمته ثابتة (1 دولار = 1). حدد بنفسك سعر كل عملة تانية قدام الدولار، والتطبيق بيحوّل كل الأرقام تلقائيا لعملة العرض اللي تختارها. الأسعار مش بتتحدث لوحدها — غيّرها هنا لما السوق يتغير.</div>
   ${CURS.filter(c=>c[0]!=='USD').map(c=>`<div class="fr"><label>1 دولار = كام ${c[1]} (${c[0]})</label><input class="num" id="r_${c[0]}" inputmode="decimal" value="${rateOf(c[0])}"></div>`).join('')}
   <button class="p w" id="c_ok">حفظ</button>`);
   s.querySelector('#c_ok').onclick=()=>{const st=S.settings;st.cur=s.querySelector('#c_d').value;st.rates=st.rates||{};st.rates.USD=1;
@@ -857,7 +857,10 @@ function bindMain(){
       if(n!==n2){e.textContent='الكلمتين الجداد مش زي بعض';return}
       await setPw(n);s.remove();toast('اتغيرت')};
   };
-  if(g('wipe'))g('wipe').onclick=()=>{if(confirm('هتمسح كل البيانات من الموبايل ده. متأكد؟')&&confirm('تأكيد أخير: اعمل نسخة احتياطية الأول. أمسح؟')){localStorage.removeItem(LS);localStorage.removeItem(LS+'_bak');S=emptyState();save();render()}};
+  if(g('wipe'))g('wipe').onclick=async()=>{if(!(confirm('هتمسح كل البيانات من الموبايل ده: العمليات والشقق والصور وإعدادات القفل. متأكد؟')&&confirm('تأكيد أخير: اعمل نسخة احتياطية الأول. أمسح؟')))return;
+    localStorage.removeItem(LS);localStorage.removeItem(LS+'_bak');localStorage.removeItem(PW);localStorage.removeItem(BIO);localStorage.removeItem(LK);
+    PH={};try{if(dbp){dbp.then(d=>d.close()).catch(()=>{});dbp=null}await new Promise(res=>{const q=indexedDB.deleteDatabase('aw_photos');q.onsuccess=q.onerror=q.onblocked=()=>res()})}catch(e){}
+    S=emptyState();save();render();toast('اتمسحت كل البيانات من الموبايل')};
 }
 function lockHTML(){
   const setup=!hasPw();
@@ -880,7 +883,7 @@ function bindLock(){
     if(!hasPw()){
       if(pw.length<6){err.textContent='كلمة السر قصيرة';return}
       if(pw!==$('#pw2').value){err.textContent='الكلمتين مش زي بعض';return}
-      await setPw(pw);unlocked=true;tab='more';render();toast('اتعملت. استورد ملف البيانات من هنا');return;
+      await setPw(pw);unlocked=true;tab='home';render();toast('اتعمل الرقم السري ✓ أهلا بيك في شراكة عقارية');return;
     }
     if(Date.now()<until){err.textContent='استنى شوية وجرب تاني';return}
     if(await checkPw(pw)){tries=0;until=0;saveLk();unlocked=true;render()}
