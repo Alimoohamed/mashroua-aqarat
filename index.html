@@ -399,6 +399,7 @@ function seqMig(){try{const items=[];S.tx.forEach(t=>{if(t.type==='h_purchase')i
   items.filter(x=>!x.seq).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>{x.seq=++mx});
   S.flats.forEach(f=>{if(f.fromHist){const p=S.tx.find(t=>t.id===f.fromHist);if(p&&p.seq)f.seq=p.seq}})}catch(e){}}
 let _unsoldC=null;
+function lockMs(){return ((+((S.settings||{}).lockTimeout))||5)*60000}
 function save(){_unsoldC=null;mig();seqMig();try{const j=JSON.stringify(S);localStorage.setItem(LS,j);try{localStorage.setItem(LS+'_bak',j)}catch(e){}}catch(e){toast('مساحة التخزين ممتلئة! نزّل نسخة JSON احتياطية واحذف صور قديمة')}}
 function toast(m){const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2400)}
 
@@ -461,12 +462,12 @@ function calc(){
 const aptTotals=id=>{let rent=0,exp=0;S.tx.forEach(t=>{if(t.aptId!==id&&!(id==='__none'&&!t.aptId))return;if(t.type==='rent'||t.type==='h_rent')rent+=t.amount;if(t.type==='aexp'||t.type==='h_aexp')exp+=t.amount});return{rent,exp,net:rent-exp}};
 
 /* ---------- rendering ---------- */
-const ICON={"home": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/></svg>", "ops": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3h12v20l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6\"/></svg>", "flats": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 21V5l8-3 8 3v20zM9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4\"/></svg>", "apts": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"12\" r=\"4\"/><path d=\"M12 12h9M18 12v4M21 12v3\"/></svg>", "more": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg>"};
+const ICON={"home": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/></svg>", "ops": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3h12v21l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6\"/></svg>", "flats": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 21V5l8-3 8 3v21zM9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4\"/></svg>", "apts": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"12\" r=\"4\"/><path d=\"M12 12h9M18 12v4M21 12v3\"/></svg>", "more": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg>"};
 const PML={cash:'كاش',instapay:'إنستاباي',bank:'تحويل بنكي'};
 const TYPES={deposit:'إيداع',withdraw:'سحب',purchase:'شراء شقة',sale:'بيع / قسط',personal:'مصروف شخصي',rent:'إيجار',aexp:'مصروف شقة',h_sale:'بيع (أرباح)',h_purchase:'شراء',h_withdraw:'سحب',h_deposit:'إيداع',h_rent:'إيجار',h_aexp:'مصروف شقة',h_hold:'تأمين (مسترد)',pw:'محفظة شريك'};
 const SIGN={deposit:1,withdraw:-1,purchase:-1,sale:1,personal:0,rent:1,aexp:-1,h_sale:1,h_purchase:-1,h_withdraw:-1,h_deposit:1,h_rent:1,h_aexp:-1,pw:0};
 const MI={
- apmore:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 21V6l6-3v20H4zm8-15 8 3v12h-8V6zM6 9h2v2H6zm0 4h2v2H6zm0 4h2v2H6zm8-6h2v2h-2zm0 4h2v2h-2zm0 4h2v2h-2z"/></svg>',
+ apmore:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 21V6l6-3v21H4zm8-15 8 3v12h-8V6zM6 9h2v2H6zm0 4h2v2H6zm0 4h2v2H6zm8-6h2v2h-2zm0 4h2v2h-2zm0 4h2v2h-2z"/></svg>',
  flatsmore:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 20h18v-2H3zM5 16h3v-5H5zm5 0h3V7h-3zm5 0h3V4h-3z"/></svg>',
  catsopen:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
  setopen:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 7h10v2H4zm12 0h4v2h-4zm-2-1h4v4h-4zM4 15h4v2H4zm6 0h10v2H10zm-2-1h4v4H8z" transform="translate(0 2) scale(.92)"/></svg>',
@@ -506,13 +507,13 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v20</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v21</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
   document.querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{tab=b.dataset.tt;render();window.scrollTo(0,0)});
   $('#fab').onclick=()=>addSheet();
-  $('#lockbtn').onclick=()=>{unlocked=false;render()};
+  $('#lockbtn').onclick=()=>{unlocked=false;S.lastActive=0;save();render()};
   $('#bk').onclick=()=>{tab='more';render();window.scrollTo(0,0)};
   $('#st').onclick=()=>{tab='more';render();window.scrollTo(0,0)};
   $('#albtn').onclick=alertSheet;badgeSync();
@@ -843,7 +844,8 @@ function more(){
   <div class="ml">${R('catsopen',MI.catsopen,'rgba(52,211,153,.15)','الأقسام','الدخل والمصروف')}${R('setopen',MI.setopen,'rgba(245,158,11,.15)','الرصيد الافتتاحي','الكاش ورأس المال')}${R('curo',MI.curo,'rgba(56,189,248,.16)','العملة وأسعار الصرف',cSym(dCur())+' · الدولار هو الأساس')}${R('ntf',MI.ntf,'rgba(251,113,133,.16)','تنبيهات الأقساط المتأخرة',('Notification' in window&&Notification.permission==='granted')?'مفعلة':'اضغط للتفعيل')}</div>
   <div class="ml">${R('stalego',MI.stalego,'rgba(251,146,60,.16)','تنبيه الشقة الراكدة','نبهني لو شقة فضلت من غير بيع أكثر من '+((S.settings.staleMonths||6))+' شهر')}</div>
   <div class="ml">${R('instgo',MI.instgo,'rgba(251,191,36,.15)','الأقساط',(()=>{const l=S.flats.filter(f=>!f.fromHist&&f.plan&&f.plan.length);return l.length?l.length+' شقة · متبقي '+fmt(l.reduce((a,f)=>a+instInfo(f).rem,0)):'مفيش أقساط'})())}${R('xlsx',MI.xlsx,'rgba(16,185,129,.16)','تنزيل Excel','')}${R('jsonb',MI.jsonb,'rgba(56,189,248,.16)','تنزيل نسخة احتياطية مشفرة','آخر نسخة: '+(S.lastBackup?new Date(S.lastBackup).toLocaleString('en-GB'):'ما اتعملتش'))}${R('restore',MI.restore,'rgba(52,211,153,.15)','استرجاع / استيراد نسخة (مشفرة أو عادية)','')}</div>
-  <div class="ml">${R('chpw',MI.chpw,'rgba(56,189,248,.16)','تغيير الرقم السري','')}${T('bio',MI.bio,'rgba(192,132,252,.16)','فتح بالبصمة',bioOn())}${T('night',MI.night,'rgba(148,163,184,.16)','الوضع الداكن المعماري',localStorage.getItem('aw_night')==='1')}</div>
+  <div class="ml">${R('chpw',MI.chpw,'rgba(56,189,248,.16)','تغيير الرقم السري','')}${T('bio',MI.bio,'rgba(192,132,252,.16)','فتح بالبصمة',bioOn())}${T('night',MI.night,'rgba(148,163,184,.16)','الوضع الداكن المعماري',localStorage.getItem('aw_night')==='1')}
+  <div class="mr"><span class="mi" style="background:rgba(148,163,184,.16)">${MI.chpw}</span><div class="mt">القفل التلقائي<small>يقفل بعد المدة دي من عدم الاستخدام</small></div><div style="display:flex;gap:6px">${[1,5,10].map(m=>`<button class="s" data-lt="${m}" style="width:auto;padding:5px 12px;${((+S.settings.lockTimeout)||5)===m?'border-color:var(--em2);color:var(--em2)':''}">${m} د</button>`).join('')}</div></div></div>
   <div class="n" style="font-size:12px;color:var(--m);margin:6px 4px">البيانات محفوظة على موبايلك بس. البصمة والرقم السري بيقفلوا شاشة التطبيق ومش بيشفّروا البيانات.</div>
   <div class="ml">${R('wipe',MI.wipe,'rgba(248,113,113,.16)','مسح كل البيانات من الموبايل','')}</div>`;
 }
@@ -886,6 +888,7 @@ function bindMain(){
   if(g('apmore'))g('apmore').onclick=()=>{tab='wallets';render();window.scrollTo(0,0)};
   if(g('flatsmore'))g('flatsmore').onclick=()=>{tab='flats';render();window.scrollTo(0,0)};
   if(g('night'))g('night').onclick=()=>{localStorage.setItem('aw_night',localStorage.getItem('aw_night')==='1'?'0':'1');applyNight();render()};
+  document.querySelectorAll('[data-lt]').forEach(b2=>b2.onclick=()=>{S.settings.lockTimeout=+b2.dataset.lt;save();render();toast('القفل التلقائي بعد '+b2.dataset.lt+' دقيقة')});
   if(g('setopen'))g('setopen').onclick=openSheet;
   if(g('curo'))g('curo').onclick=curSheet;
   if(g('stalego'))g('stalego').onclick=()=>{const sh=sheet(`<h2 style="margin-top:0">⏳ تنبيه الشقة الراكدة</h2><div class="n" style="font-size:13px;color:var(--m);margin-bottom:10px">نبهني لو شقة فضلت من غير بيع أكثر من:</div><div class="fr"><label>عدد الشهور</label><input type="number" id="stm" min="1" max="60" value="${(S.settings.staleMonths||6)}"></div><button class="p w" id="sts">حفظ</button>`);sh.querySelector('#sts').onclick=()=>{const v=parseInt(sh.querySelector('#stm').value,10);if(!(v>=1&&v<=60)){toast('عدد الشهور لازم يكون من 1 لـ 60');return}S.settings.staleMonths=v;save();sh.remove();render();toast('اتحفظت المدة ✓')}};
@@ -907,7 +910,7 @@ function bindMain(){
 }
 function lockHTML(){
   const setup=!hasPw();
-  return `<div class="lock"><div style="font-size:54px;line-height:1"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="#34d399" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l8-3 8 3v20zM9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4"/></svg></div><h2 style="font-size:24px;color:#fff">شراكة عقارية</h2>
+  return `<div class="lock"><div style="font-size:54px;line-height:1"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="#34d399" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l8-3 8 3v21zM9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4"/></svg></div><h2 style="font-size:24px;color:#fff">شراكة عقارية</h2>
   <div style="opacity:.85;margin-bottom:14px;font-size:14px">${setup?'اختار كلمة سر للتطبيق (6 حروف أو أرقام على الأقل)':'اكتب كلمة السر'}</div>
   <input type="password" id="pw" autocomplete="${setup?'new-password':'current-password'}" placeholder="كلمة السر">
   ${setup?'<input type="password" id="pw2" placeholder="أعد كتابتها" style="margin-top:8px">':''}
@@ -926,20 +929,22 @@ function bindLock(){
     if(!hasPw()){
       if(pw.length<6){err.textContent='كلمة السر قصيرة';return}
       if(pw!==$('#pw2').value){err.textContent='الكلمتين مش زي بعض';return}
-      await setPw(pw);unlocked=true;tab='home';render();toast('اتعمل الرقم السري ✓ أهلا بيك في شراكة عقارية');return;
+      await setPw(pw);S.lastActive=Date.now();save();unlocked=true;tab='home';render();toast('اتعمل الرقم السري ✓ أهلا بيك في شراكة عقارية');return;
     }
     if(Date.now()<until){err.textContent='استنى شوية وجرب تاني';return}
-    if(await checkPw(pw)){tries=0;until=0;saveLk();unlocked=true;render()}
+    if(await checkPw(pw)){tries=0;until=0;saveLk();S.lastActive=Date.now();save();unlocked=true;render()}
     else{tries++;if(tries>=5){until=Date.now()+30000;tries=0}saveLk();err.textContent='كلمة السر غلط'}
   };
   go.onclick=run;
   $('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')run()});
-  const b=$('#bioGo');if(b)b.onclick=async()=>{if(await bioUnlock()){unlocked=true;render()}else err.textContent='البصمة ما نفعتش، اكتب كلمة السر'};
+  const b=$('#bioGo');if(b)b.onclick=async()=>{if(await bioUnlock()){S.lastActive=Date.now();save();unlocked=true;render()}else err.textContent='البصمة ما نفعتش، اكتب كلمة السر'};
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden)hiddenAt=Date.now();
-  else if(unlocked&&hiddenAt&&Date.now()-hiddenAt>45000){unlocked=false;render();if(bioOn()&&hasPw())setTimeout(async()=>{if(!unlocked&&await bioUnlock()){unlocked=true;render()}},300)}
+  else if(unlocked&&hiddenAt&&Date.now()-hiddenAt>lockMs()){unlocked=false;render();if(bioOn()&&hasPw())setTimeout(async()=>{if(!unlocked&&await bioUnlock()){unlocked=true;render()}},300)}
 });
+let lastActWr=0;
+['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if(!unlocked)return;S.lastActive=Date.now();const n=Date.now();if(n-lastActWr>25000){lastActWr=n;save()}},{passive:true}));
 
 /* ---------- add entry sheets ---------- */
 function sheet(html,onMount){
@@ -1730,7 +1735,7 @@ window.addEventListener('popstate',()=>{
   if(Date.now()-lastBack<2000){history.back();return}
   lastBack=Date.now();toast('دوس رجوع تاني للخروج');history.pushState({aw:'guard'},'');
 });
-applyNight();phLoad().then(()=>phMig()).then(()=>{render();notifLate()});
+applyNight();if(hasPw()&&S.lastActive&&(Date.now()-S.lastActive)<lockMs())unlocked=true;phLoad().then(()=>phMig()).then(()=>{render();notifLate()});
 if(hasPw()&&bioOn())setTimeout(async()=>{if(!unlocked&&await bioUnlock()){unlocked=true;render()}},400);
 </script>
 </body>
