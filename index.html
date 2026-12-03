@@ -485,7 +485,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v11</span></div><div class="ics"><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v12</span></div><div class="ics"><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -548,8 +548,9 @@ function alerts(){const out=[],td=today(),cm=td.slice(0,7),lim=addD(td,7);
     else if(p.due<=lim)out.push({k:'inst',sev:1,txt:'قسط قرب ميعاده: '+f.name+' · '+fmt(p.amount)+' · '+p.due})}));
   S.apts.filter(a=>a.rent>0).forEach(a=>{const dd=+a.dueDay||3,day=+td.slice(8,10);
   if(day>=dd&&!rentPaidIn(a,cm)){const late=day-dd;out.push({k:'rent',id:a.id,sev:late>=5?2:1,txt:'إيجار '+a.name+(a.tenant?' ('+a.tenant+')':'')+' ('+fmt(a.rent)+'/شهر) مش متسجل الشهر ده'+(a.dueDay?' · ميعاد القبض يوم '+dd:'')})}});
-  calc().unsoldHist.forEach(t=>{const d=dOld(t.date);if(d>180)out.push({k:'prop',id:(flatKeyOf(t.note)||{}).key||'h:'+t.id,sev:0,txt:histLabel(t)+' من غير بيع من '+d+' يوم'})});
-  S.flats.filter(f=>f.status==='owned').forEach(f=>{const d=dOld(f.date);if(d>180)out.push({k:'prop',id:'f:'+f.id,sev:0,txt:f.name+' من غير بيع من '+d+' يوم'})});
+  const staleD=((S.settings.staleMonths||6)*30),staleTip=' — اقتراح: خفّض السعر أو أجّرها';
+  calc().unsoldHist.forEach(t=>{const d=dOld(t.date);if(d>staleD)out.push({k:'prop',id:(flatKeyOf(t.note)||{}).key||'h:'+t.id,sev:0,txt:histLabel(t)+' من غير بيع من '+d+' يوم'+staleTip})});
+  S.flats.filter(f=>f.status==='owned').forEach(f=>{const d=dOld(f.date);if(d>staleD)out.push({k:'prop',id:'f:'+f.id,sev:0,txt:f.name+' من غير بيع من '+d+' يوم'+staleTip})});
   return out}
 function dashAlertHtml(C){
   const D=instDue(),al=alerts(),A=allStats();
@@ -797,6 +798,7 @@ function more(){
   return `<input type="file" id="file" accept="*/*" hidden>
   <div class="ml">${R('apmore','🏢','rgba(16,185,129,.16)','أملاكي','إيجارات ومصروفات أملاكي')}${R('flatsmore','📊','rgba(56,189,248,.16)','الميزانية (الشقق المشتراة)','')}</div>
   <div class="ml">${R('catsopen','🗂️','rgba(52,211,153,.15)','الأقسام','الدخل والمصروف')}${R('setopen','⚙️','rgba(245,158,11,.15)','الرصيد الافتتاحي','الكاش ورأس المال')}${R('curo','💱','rgba(56,189,248,.16)','العملة وأسعار الصرف',cSym(dCur())+' · الدولار هو الأساس')}${R('ntf','🔔','rgba(251,113,133,.16)','تنبيهات الأقساط المتأخرة',('Notification' in window&&Notification.permission==='granted')?'مفعلة':'اضغط للتفعيل')}</div>
+  <div class="ml">${R('stalego','⏳','rgba(251,146,60,.16)','تنبيه الشقة الراكدة','نبهني لو شقة فضلت من غير بيع أكثر من '+((S.settings.staleMonths||6))+' شهر')}</div>
   <div class="ml">${R('instgo','📅','rgba(251,191,36,.15)','الأقساط',(()=>{const l=S.flats.filter(f=>!f.fromHist&&f.plan&&f.plan.length);return l.length?l.length+' شقة · متبقي '+fmt(l.reduce((a,f)=>a+instInfo(f).rem,0)):'مفيش أقساط'})())}${R('xlsx','📗','rgba(16,185,129,.16)','تنزيل Excel','')}${R('jsonb','💾','rgba(56,189,248,.16)','تنزيل نسخة احتياطية مشفرة','آخر نسخة: '+(S.lastBackup?new Date(S.lastBackup).toLocaleString('en-GB'):'ما اتعملتش'))}${R('restore','☁️','rgba(52,211,153,.15)','استرجاع / استيراد نسخة (مشفرة أو عادية)','')}</div>
   <div class="ml">${R('chpw','🔒','rgba(56,189,248,.16)','تغيير الرقم السري','')}${T('bio','👆','rgba(192,132,252,.16)','فتح بالبصمة',bioOn())}${T('night','🌙','rgba(148,163,184,.16)','الوضع الداكن المعماري',localStorage.getItem('aw_night')==='1')}</div>
   <div class="n" style="font-size:12px;color:var(--m);margin:6px 4px">البيانات محفوظة على موبايلك بس. البصمة والرقم السري بيقفلوا شاشة التطبيق ومش بيشفّروا البيانات.</div>
@@ -837,6 +839,7 @@ function bindMain(){
   if(g('night'))g('night').onclick=()=>{localStorage.setItem('aw_night',localStorage.getItem('aw_night')==='1'?'0':'1');applyNight();render()};
   if(g('setopen'))g('setopen').onclick=openSheet;
   if(g('curo'))g('curo').onclick=curSheet;
+  if(g('stalego'))g('stalego').onclick=()=>{const sh=sheet(`<h2 style="margin-top:0">⏳ تنبيه الشقة الراكدة</h2><div class="n" style="font-size:13px;color:var(--m);margin-bottom:10px">نبهني لو شقة فضلت من غير بيع أكثر من:</div><div class="fr"><label>عدد الشهور</label><input type="number" id="stm" min="1" max="60" value="${(S.settings.staleMonths||6)}"></div><button class="p w" id="sts">حفظ</button>`);sh.querySelector('#sts').onclick=()=>{const v=parseInt(sh.querySelector('#stm').value,10);if(!(v>=1&&v<=60)){toast('عدد الشهور لازم يكون من 1 لـ 60');return}S.settings.staleMonths=v;save();sh.remove();render();toast('اتحفظت المدة ✓')}};
   if(g('ntf'))g('ntf').onclick=async()=>{try{if(!('Notification' in window)){toast('المتصفح مش بيدعم التنبيهات');return}const p=await Notification.requestPermission();toast(p==='granted'?'التنبيهات اتفعلت':'التنبيهات مرفوضة من المتصفح');render()}catch(e){}};
   if(g('saveopen'))g('saveopen').onclick=()=>{S.settings.openingCash=numIn(g('oc').value);S.settings.openingCapital=numIn(g('ocap').value);S.settings.openingDate=g('od').value||today();save();toast('اتحفظ');render()};
   if(g('bio'))g('bio').onclick=async()=>{if(bioOn()){localStorage.removeItem(BIO);toast('البصمة اتوقفت')}else if(await bioEnable())toast('البصمة اتفعلت');render()};
