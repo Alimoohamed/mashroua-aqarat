@@ -335,7 +335,7 @@ main>.stat:first-child{margin-top:0}
 const LS='aw_state_v1', PW='aw_pw_v1', BIO='aw_bio_v1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=n=>{n=Math.round((+n||0)*100)/100;return n.toLocaleString('ar-EG',{maximumFractionDigits:0})};
+const fmt=n=>{n=Math.round((+n||0)*100)/100;return n.toLocaleString('en-US',{maximumFractionDigits:0})};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const uid=()=>'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const emptyState=()=>({v:1,settings:{openingCash:0,openingDate:today(),openingCapital:0},flats:[],tx:[],apts:[],lastBackup:null});
@@ -720,7 +720,7 @@ function more(){
   return `<input type="file" id="file" accept="*/*" hidden>
   <div class="ml">${R('apmore','🏢','rgba(16,185,129,.16)','أملاكي','إيجارات ومصروفات أملاكي')}${R('flatsmore','📊','rgba(56,189,248,.16)','الميزانية (الشقق المشتراة)','')}</div>
   <div class="ml">${R('catsopen','🗂️','rgba(52,211,153,.15)','الأقسام','الدخل والمصروف')}${R('setopen','⚙️','rgba(245,158,11,.15)','الرصيد الافتتاحي','الكاش ورأس المال')}</div>
-  <div class="ml">${R('instgo','📅','rgba(251,191,36,.15)','الأقساط',(()=>{const l=S.flats.filter(f=>!f.fromHist&&f.plan&&f.plan.length);return l.length?l.length+' شقة · متبقي '+fmt(l.reduce((a,f)=>a+instInfo(f).rem,0)):'مفيش أقساط'})())}${R('xlsx','📗','rgba(16,185,129,.16)','تنزيل Excel','')}${R('jsonb','💾','rgba(56,189,248,.16)','تنزيل نسخة JSON (للاسترجاع)','آخر نسخة: '+(S.lastBackup?new Date(S.lastBackup).toLocaleString('ar-EG'):'ما اتعملتش'))}${R('restore','☁️','rgba(52,211,153,.15)','استرجاع / استيراد ملف (json أو txt)','')}</div>
+  <div class="ml">${R('instgo','📅','rgba(251,191,36,.15)','الأقساط',(()=>{const l=S.flats.filter(f=>!f.fromHist&&f.plan&&f.plan.length);return l.length?l.length+' شقة · متبقي '+fmt(l.reduce((a,f)=>a+instInfo(f).rem,0)):'مفيش أقساط'})())}${R('xlsx','📗','rgba(16,185,129,.16)','تنزيل Excel','')}${R('jsonb','💾','rgba(56,189,248,.16)','تنزيل نسخة JSON (للاسترجاع)','آخر نسخة: '+(S.lastBackup?new Date(S.lastBackup).toLocaleString('en-GB'):'ما اتعملتش'))}${R('restore','☁️','rgba(52,211,153,.15)','استرجاع / استيراد ملف (json أو txt)','')}</div>
   <div class="ml">${R('chpw','🔒','rgba(56,189,248,.16)','تغيير الرقم السري','')}${T('bio','👆','rgba(192,132,252,.16)','فتح بالبصمة',bioOn())}${T('night','🌙','rgba(148,163,184,.16)','الوضع الداكن المعماري',localStorage.getItem('aw_night')==='1')}</div>
   <div class="n" style="font-size:12px;color:var(--m);margin:6px 4px">البيانات محفوظة على موبايلك بس. البصمة والرقم السري بيقفلوا شاشة التطبيق ومش بيشفّروا البيانات.</div>
   <div class="ml">${R('wipe','🗑️','rgba(248,113,113,.16)','مسح كل البيانات من الموبايل','')}</div>`;
