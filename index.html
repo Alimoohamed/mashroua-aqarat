@@ -367,8 +367,8 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const fmt=n=>{n=Math.round((+n||0)*100)/100;return n.toLocaleString('en-US',{maximumFractionDigits:0})};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const uid=()=>'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const emptyState=()=>({v:1,settings:{openingCash:0,openingDate:today(),openingCapital:0},flats:[],tx:[],apts:[],props:{},lastBackup:null});
-const normS=s=>{s.tx=s.tx||[];s.flats=s.flats||[];s.apts=s.apts||[];s.props=s.props||{};s.settings=Object.assign(emptyState().settings,s.settings||{});return s};
+const emptyState=()=>({v:1,settings:{openingCash:0,openingDate:today(),openingCapital:0},flats:[],tx:[],apts:[],props:{},wallets:[],lastBackup:null});
+const normS=s=>{s.tx=s.tx||[];s.flats=s.flats||[];s.apts=s.apts||[];s.props=s.props||{};s.wallets=s.wallets||[];s.settings=Object.assign(emptyState().settings,s.settings||{});return s};
 let S=load();mig();seqMig();
 let tab='home', unlocked=false, hiddenAt=0, filter='all';
 
@@ -469,7 +469,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v6</span></div><div class="ics"><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v7</span></div><div class="ics"><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -737,11 +737,20 @@ function apts(){
    +`<button class="p w" id="newapt">+ شقة جديدة</button><div class="card" style="margin-top:12px;font-size:12px;color:var(--m);line-height:1.6">الشقق دي منفصلة عن بيع الشقق للربح. الإيجارات والمصروفات الجديدة بتأثر على السيولة تلقائيا (الإيجار بيتضاف والمصروف بيتخصم). لو مش عايزها تأثر شيل علامة "يؤثر على السيولة" وقت الإدخال. التأمين المسترد برا الإيجار والأرباح.</div>`;
 }
 function wallets(){
-  const C=calc();
-  return `<div class="wtot"><small>إجمالي الرصيد</small><div>${fmt(C.cash)} <i>EGP</i></div></div>
-  <div class="wcard"><div class="wn">السيولة (الكاش)</div><div class="wb">${fmt(C.cash)} <i>EGP</i></div><small>الرصيد المتاح</small></div>
-  <h2 style="margin-top:18px">محافظ الشركاء</h2>${pwNames().length?pwNames().map(n=>{const b=pwBal(n);return `<div class="card" style="margin-top:8px"><b>${esc(n)}</b><div class="pr"><b class="${b<0?'red':'grn'}">${fmt(b)}</b><span>رصيد الشريك عندك (أمانة)</span></div><div style="display:flex;gap:6px;margin-top:8px"><button class="s" data-pwin="${esc(n)}">إيداع منه</button><button class="s" data-pwout="${esc(n)}">تسليم له</button><button class="s" data-pwhist="${esc(n)}">كشف حركات</button></div></div>`}).join(''):'<div class="empty">مفيش شركاء تمويل مسجلين لسه. سجل شراء شقة بشركاء أو تسوية بيع والمحافظ هتظهر هنا.</div>'}
+  const C=calc(),names=pwNames(),psum=names.reduce((a,n)=>a+pwBal(n),0),own=C.cash-psum;
+  return `<div class="wtot"><small>رصيد الشركة (كل الفلوس اللي في اليد: فلوسك + فلوس الشركاء والمستثمرين)</small><div>${fmt(C.cash)} <i>EGP</i></div></div>
+  <div class="wcard"><div class="wn">رصيد خاص (فلوسك انت اللي بتتاجر بيها)</div><div class="wb">${fmt(own)} <i>EGP</i></div><small>رصيد الشركة ناقص أرصدة الشركاء (${fmt(psum)})</small></div>
+  <h2 style="margin-top:18px">محافظ الشركاء</h2>${names.length?names.map(n=>{const b=pwBal(n);return `<div class="card" style="margin-top:8px"><b>${esc(n)}</b><div class="pr"><b class="${b<0?'red':'grn'}">${fmt(b)}</b><span>رصيد الشريك عندك (أمانة)</span></div><div style="display:flex;gap:6px;margin-top:8px"><button class="s" data-pwin="${esc(n)}">إيداع منه</button><button class="s" data-pwout="${esc(n)}">تسليم له</button><button class="s" data-pwhist="${esc(n)}">كشف حركات</button></div></div>`}).join(''):'<div class="empty">مفيش شركاء تمويل مسجلين لسه. سجل شراء شقة بشركاء أو تسوية بيع والمحافظ هتظهر هنا.</div>'}
+  <button class="p w" id="wadd" style="margin-top:10px">+ إضافة محفظة</button>
   <h2 style="margin-top:18px">أملاكي</h2>${apts()}`;
+}
+function wAddSheet(){
+  const s=sheet(`<h2 style="margin-top:0">محفظة جديدة</h2><div class="fr"><label>اسم الشريك / المستثمر</label><input id="wa_n" placeholder="مثلا: أحمد"></div><div class="fr"><label>إيداع افتتاحي (اختياري)</label><input class="num" id="wa_a" inputmode="decimal" placeholder="0"></div><button class="p w" id="wa_ok">إضافة المحفظة</button>`);
+  s.querySelector('#wa_ok').onclick=()=>{const n=s.querySelector('#wa_n').value.trim();if(!n){toast('اكتب الاسم');return}
+    if(pwNames().includes(n)){toast('المحفظة دي موجودة قبل كده');return}
+    S.wallets=S.wallets||[];S.wallets.push(n);
+    const a=numIn(s.querySelector('#wa_a').value);if(a>0)S.tx.push({id:uid(),type:'pw',pw:'in',partner:n,amount:a,date:today(),note:'إيداع افتتاحي'});
+    save();s.remove();render();toast('اتعملت المحفظة')};
 }
 function more(){
   const R=(id,ic,bg,t,sub)=>`<div class="mr" id="${id}"><span class="mi" style="background:${bg}">${ic}</span><div class="mt">${t}${sub?`<small>${sub}</small>`:''}</div></div>`;
@@ -1113,6 +1122,7 @@ function editSheet(id){
   draw();
 }
 document.addEventListener('click',e=>{
+  if(e.target.closest('#wadd')){wAddSheet();return}
   const pwi=e.target.closest('[data-pwin]');if(pwi){pwSheet(pwi.dataset.pwin,'in');return}
   const pwo=e.target.closest('[data-pwout]');if(pwo){pwSheet(pwo.dataset.pwout,'out');return}
   const pwh=e.target.closest('[data-pwhist]');if(pwh){pwHist(pwh.dataset.pwhist);return}
@@ -1303,7 +1313,7 @@ function propSheet(key){
   s.querySelector('#pstmt').onclick=()=>stmtXlsx(key);
   s.querySelector('#pclose').onclick=()=>s.remove();
 }
-const pwNames=()=>{const u=new Set();Object.values(S.props||{}).forEach(p=>(p.fin||[]).forEach(x=>x.name&&u.add(x.name)));S.tx.forEach(t=>{if(t.type==='pw'&&t.partner)u.add(t.partner)});return[...u].sort()};
+const pwNames=()=>{const u=new Set(S.wallets||[]);Object.values(S.props||{}).forEach(p=>(p.fin||[]).forEach(x=>x.name&&u.add(x.name)));S.tx.forEach(t=>{if(t.type==='pw'&&t.partner)u.add(t.partner)});return[...u].sort()};
 const pwBal=n=>S.tx.filter(t=>t.type==='pw'&&t.partner===n).reduce((a,t)=>a+((t.pw==='in'||t.pw==='credit')?t.amount:-t.amount),0);
 const creditPartners=(fid,date)=>{const key='f:'+fid;const o=propInfo(key);if(!o||!o.fin)return;
   if(S.tx.some(x=>x.type==='pw'&&x.pw==='credit'&&x.xKey===key))return;
