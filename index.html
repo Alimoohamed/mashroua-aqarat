@@ -270,7 +270,7 @@ main>.stat:first-child{margin-top:0}
 .wtot div{font-size:36px;font-weight:800;direction:ltr;margin-top:6px;font-variant-numeric:tabular-nums;color:#fff}
 .wtot i,.wb i{font-size:16px;font-weight:500;font-style:normal;color:var(--em2)}
 .wcard{
-  background:linear-gradient(135deg,#065f46,#0f766e 55%,#1e3a8a);
+  background:linear-gradient(135deg,#0b2e1f,#065f46 70%,#047857);
   border:1px solid var(--border-strong);color:#fff;border-radius:20px;
   padding:20px;box-shadow:0 14px 30px rgba(0,0,0,.4)
 }
@@ -285,7 +285,7 @@ main>.stat:first-child{margin-top:0}
 .mr{display:flex;align-items:center;gap:13px;padding:14px 15px;cursor:pointer;border-bottom:1px solid var(--border)}
 .mr:last-child{border-bottom:0}
 .mr:hover{background:rgba(255,255,255,.025)}
-.mi{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.mi{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;color:#d7efe3}
 .mt{flex:1;font-size:15px;font-weight:600;color:#fff}.mt small{display:block;font-size:12px;font-weight:400;color:var(--m);margin-top:2px}
 
 .tg{width:46px;height:25px;border-radius:13px;background:rgba(148,163,184,.28);position:relative;flex:none}
@@ -301,6 +301,9 @@ main>.stat:first-child{margin-top:0}
 .dm{flex:1}.dm b{display:block;color:#fff}.dm small{color:var(--m)}
 .dt{text-align:left;direction:ltr;font-weight:700;font-variant-numeric:tabular-nums}.dt span{display:block;font-size:14px}
 
+.mpc{
+  background:transparent;border:1px solid var(--border-strong);color:var(--m);
+  border-radius:999px;padding:8px 22px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .mp{
   background:linear-gradient(135deg,#10b981,#059669);color:#04130d;
   border:0;border-radius:999px;padding:11px 28px;font:inherit;
@@ -461,6 +464,22 @@ const ICON={"home": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=
 const PML={cash:'كاش',instapay:'إنستاباي',bank:'تحويل بنكي'};
 const TYPES={deposit:'إيداع',withdraw:'سحب',purchase:'شراء شقة',sale:'بيع / قسط',personal:'مصروف شخصي',rent:'إيجار',aexp:'مصروف شقة',h_sale:'بيع (أرباح)',h_purchase:'شراء',h_withdraw:'سحب',h_deposit:'إيداع',h_rent:'إيجار',h_aexp:'مصروف شقة',h_hold:'تأمين (مسترد)',pw:'محفظة شريك'};
 const SIGN={deposit:1,withdraw:-1,purchase:-1,sale:1,personal:0,rent:1,aexp:-1,h_sale:1,h_purchase:-1,h_withdraw:-1,h_deposit:1,h_rent:1,h_aexp:-1,pw:0};
+const MI={
+ apmore:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 21V6l6-3v18H4zm8-15 8 3v12h-8V6zM6 9h2v2H6zm0 4h2v2H6zm0 4h2v2H6zm8-6h2v2h-2zm0 4h2v2h-2zm0 4h2v2h-2z"/></svg>',
+ flatsmore:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 20h18v-2H3zM5 16h3v-5H5zm5 0h3V7h-3zm5 0h3V4h-3z"/></svg>',
+ catsopen:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+ setopen:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 7h10v2H4zm12 0h4v2h-4zm-2-1h4v4h-4zM4 15h4v2H4zm6 0h10v2H10zm-2-1h4v4H8z" transform="translate(0 2) scale(.92)"/></svg>',
+ curo:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm1 4 3 1-1 2-2-.7V12h3v5h1v2h-2v1h-2v-1H9v-2h4v-3H9V9H8V7h2V6h2z" opacity=".95"/></svg>',
+ ntf:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zm-2 15a2 2 0 0 0 4 0z"/></svg>',
+ stalego:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 3h12v3.5L14 11l4 4.5V19H6v-3.5L10 11 6 6.5zM8 5v1.6l4 4.5 4-4.5V5z"/></svg>',
+ instgo:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm2-3h2v4H7zm8 0h2v4h-2zM5 10h14v2H5z"/></svg>',
+ xlsx:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 4v3h6V8zm8 0v3h6V8zM5 13v5h6v-5zm8 0v5h6v-5z"/></svg>',
+ jsonb:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2 4 5v6c0 5.2 3.4 9.6 8 11 4.6-1.4 8-5.8 8-11V5zm-1 5h2v2h-2zm0 4h2v6h-2z"/></svg>',
+ restore:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M7 18a5 5 0 0 1-.9-9.9A6 6 0 0 1 17.6 9 4.5 4.5 0 0 1 17.5 18zM11 11l-3 3 3 3v-2h4v-2h-4z"/></svg>',
+ chpw:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M14.5 3a6.5 6.5 0 0 0-6.2 8.4L3 16.7V21h4.3v-3h3v-3h2.6l1.4-1.4A6.5 6.5 0 1 0 14.5 3zm1 4a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/></svg>',
+ bio:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 3a7 7 0 0 0-7 7v1h2v-1a5 5 0 0 1 10 0v4h2v-4a7 7 0 0 0-7-7zm0 4a3 3 0 0 0-3 3v5h2v-5a1 1 0 0 1 2 0v8h2v-8a3 3 0 0 0-3-3zm-5 8h2v6H7zm8 1h2v5h-2z"/></svg>',
+ night:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5z"/></svg>',
+ wipe:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 7h12l-1.2 13a2 2 0 0 1-2 1.8H9.2A2 2 0 0 1 7.2 20zM9 4h6v2h5v2H4V6h5z"/></svg>'};
 const NI={
  home:'<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg>',
  budget:'<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M3 20h18v-2H3zM5 16h3v-5H5zm5 0h3V7h-3zm5 0h3V4h-3z"/></svg>',
@@ -485,7 +504,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v15</span></div><div class="ics"><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v16</span></div><div class="ics"><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -542,12 +561,14 @@ function instDue(){let soon=0,soonN=0,late=0,lateN=0;const td=today(),lim=addD(t
   S.flats.forEach(f=>{(f.plan||[]).forEach(p=>{if(planPaid(f,p)||!p.due)return;const a=+p.amount||0;
     if(p.due<td){late+=a;lateN++}else if(p.due<=lim){soon+=a;soonN++}})});
   return{soon,soonN,late,lateN,due:soon+late}}
+const arD=d=>{if(!d)return '';const x=pD(d);return isNaN(x)?String(d):x.getDate()+' '+MN[x.getMonth()]+' '+x.getFullYear()};
+const bi=x=>'<bdi>'+esc(x)+'</bdi>';
 function alerts(){const out=[],td=today(),cm=td.slice(0,7),lim=addD(td,7);
   S.flats.filter(f=>!f.fromHist&&f.plan).forEach(f=>(f.plan||[]).forEach(p=>{if(planPaid(f,p)||!p.due)return;
-    if(p.due<td)out.push({k:'inst',sev:2,txt:'قسط متأخر: '+f.name+' · '+fmt(p.amount)+' · كان ميعاده '+p.due});
-    else if(p.due<=lim)out.push({k:'inst',sev:1,txt:'قسط قرب ميعاده: '+f.name+' · '+fmt(p.amount)+' · '+p.due})}));
+    if(p.due<td)out.push({k:'inst',sev:2,txt:'قسط متأخر · '+fmt(p.amount)+' · كان ميعاده '+arD(p.due)+' · '+f.name});
+    else if(p.due<=lim)out.push({k:'inst',sev:1,txt:'قسط قرب ميعاده · '+fmt(p.amount)+' · '+arD(p.due)+' · '+f.name})}));
   S.apts.filter(a=>a.rent>0).forEach(a=>{const dd=+a.dueDay||3,day=+td.slice(8,10);
-  if(day>=dd&&!rentPaidIn(a,cm)){const late=day-dd;out.push({k:'rent',id:a.id,sev:late>=5?2:1,txt:'إيجار '+a.name+(a.tenant?' ('+a.tenant+')':'')+' ('+fmt(a.rent)+'/شهر) مش متسجل الشهر ده'+(a.dueDay?' · ميعاد القبض يوم '+dd:'')})}});
+  if(day>=dd&&!rentPaidIn(a,cm)){const late=day-dd;out.push({k:'rent',id:a.id,sev:late>=5?2:1,txt:'إيجار ('+fmt(a.rent)+'/شهر) مش متسجل الشهر ده'+(a.dueDay?' · ميعاد القبض يوم '+dd:'')+' · '+a.name+(a.tenant?' ('+a.tenant+')':'')})}});
   const staleD=((S.settings.staleMonths||6)*30),staleTip=' — اقتراح: خفّض السعر أو أجّرها';
   calc().unsoldHist.forEach(t=>{const d=dOld(t.date);if(d>staleD)out.push({k:'prop',id:(flatKeyOf(t.note)||{}).key||'h:'+t.id,sev:0,txt:histLabel(t)+' من غير بيع من '+d+' يوم'+staleTip})});
   S.flats.filter(f=>f.status==='owned').forEach(f=>{const d=dOld(f.date);if(d>staleD)out.push({k:'prop',id:'f:'+f.id,sev:0,txt:f.name+' من غير بيع من '+d+' يوم'+staleTip})});
@@ -557,7 +578,7 @@ function dashAlertHtml(C){
   const alH=al.length?`<div class="pc"><h3>تنبيهات ذكية</h3>${al.map(a=>`<div class="pr" ${a.k==='inst'?'data-inst':a.k==='rent'?`data-ae="${a.id}"`:`data-d="prop:${esc(a.id)}"`} style="cursor:pointer"><b style="color:${a.sev===2?'#f87171':a.sev===1?'#fbbf24':'#94a3b8'}">●</b><span>${esc(a.txt)}</span>${a.k==='rent'?`<button class="s" data-rp="${a.id}" style="width:auto;padding:5px 12px;margin-inline-start:auto;background:#065f46;color:#d1fae5;border:1px solid #10b981;white-space:nowrap">✓ سجلت الإيجار</button>`:''}</div>`).join('')}</div>`:'';
   return `${alH}<div class="pc"><h3>غرفة القيادة المالية</h3><div class="grid">
    <div class="kpi dk"><small>رأس المال المستثمر</small><b style="color:#fbbf24">${fmt(C.capital)}</b></div>
-   <div class="kpi dk"><small>الكاش المتاح</small><b style="color:#38bdf8">${fmt(C.cash)}</b></div>
+   <div class="kpi dk"><small>عدد العمليات</small><b style="color:#38bdf8">${S.tx.filter(t=>inPer(t.date)).length}</b></div>
    <div class="kpi dk"><small>صافي الربح</small><b style="color:#34d399">${fmt(perProfit(C))}</b></div>
    <div class="kpi dk"><small>إجمالي المصروفات</small><b style="color:#fb7185">${fmt(A.expT)}</b></div>
   </div><div class="pr" data-inst style="cursor:pointer;border-top:1px solid var(--border);margin-top:10px"><b style="color:${D.late?'#fb7185':'#38bdf8'}">${fmt(D.due)}</b><span style="color:var(--m)">الأقساط المستحقة (٧ أيام)${D.lateN?` · منها متأخر ${fmt(D.late)} · ${D.lateN} قسط`:''}</span></div></div>`}
@@ -612,9 +633,11 @@ function home(C){
 }
 function profitTab(C){
   const list=S.tx.filter(t=>(t.type==='sale'||t.type==='h_sale')&&inPer(t.date)).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id));
-  return `<div class="card" style="text-align:center"><div class="lb">إجمالي الأرباح</div><div class="fin" style="color:var(--em2);font-size:30px">${fmt(perProfit(C))}</div></div>
+  const rows=list.slice(0,150).map(t=>{const fl=S.flats.find(f=>f.id===t.flatId),nm=fl?fl.name:(t.note||TYPES[t.type]);
+    return `<div class="row" data-e="${t.id}" style="cursor:pointer"><div><b>${bi(nm)}</b><div class="n">${arD(t.date)}${t.kind==='installment'?' · قسط':t.kind==='cash'?' · كاش':''} · بيع ${fmt(t.amount)}${t._cap!=null?' · رأس مال '+fmt(t._cap):''}</div></div><div class="a pos" style="font-size:18px">${t._pro!=null?'+'+fmt(t._pro):fmt(t.amount)}</div></div>`}).join('');
+  return `<div class="card" style="text-align:center;padding:22px 14px"><div class="lb">إجمالي الأرباح</div><div class="fin" style="color:var(--em2);font-size:38px">${fmt(perProfit(C))}</div><div class="n" style="color:var(--m);font-size:12px;margin-top:4px">${list.length} عملية بيع في الفترة دي</div></div>
   ${perBtn()}
-  <div class="card">${txList(list.slice(0,150),false)}${list.length>150?`<div class="empty">ظاهر 150 من ${list.length}.</div>`:''}</div>`;
+  <div class="card">${rows||'<div class="empty">مفيش مبيعات في الفترة دي</div>'}${list.length>150?`<div class="empty">ظاهر 150 من ${list.length}.</div>`:''}</div>`;
 }
 const recent=n=>S.tx.slice().sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id)).slice(0,n);
 function sellKey(t){if(t.type==='h_purchase'){if(!_unsoldC)_unsoldC=new Set(calc().unsoldHist.map(u=>u.id));if(_unsoldC.has(t.id))return 'h:'+t.id}if(t.type==='purchase'&&t.flatId){const f=S.flats.find(x=>x.id===t.flatId);if(f&&f.status==='owned')return f.id}return ''}
@@ -627,7 +650,7 @@ function txList(list,short){
     if(t.type==='sale'&&t._pro!=null)extra=` · رأس مال ${fmt(t._cap)} · ربح ${fmt(t._pro)}`;
     const d=[t.reason,t.source,t.note].filter((x,i,ar)=>x&&ar.indexOf(x)===i).join(' · ');
     return `<div class="row" data-e="${t.id}" style="cursor:pointer"><div><div>${TYPES[t.type]||t.type}${catTag(t)}${t.kind==='installment'?'<span class="tag">قسط</span>':''}${t.kind==='cash'?'<span class="tag">كاش</span>':''}</div>
-    <div class="n">${esc(t.date)}${flat?' · '+esc(flat.name):''}${apt?' · '+esc(apt.name):''}${d?' · '+esc(d.length>(short?70:300)?d.slice(0,short?70:300)+'…':d):''}${extra}</div></div>
+    <div class="n">${arD(t.date)}${flat?' · '+bi(flat.name):''}${apt?' · '+bi(apt.name):''}${d?' · '+esc(d.length>(short?70:300)?d.slice(0,short?70:300)+'…':d):''}${extra}</div></div>
     <div><div class="a ${sg<0?'neg':sg>0?'pos':''}">${t.orig?fmt0(t.orig.a)+' '+cSym(t.orig.c):fmt(t.amount)}</div>${sellBtn(t)}</div></div>`}).join('');
 }
 function flatKeyOf(note){
@@ -656,7 +679,7 @@ let flPer='all';
 const inPer=d=>flPer==='all'||(d||'').startsWith(flPer);
 const perLabel=()=>flPer==='all'?'الكل':flPer.length===4?flPer:MN[+flPer.slice(5)-1]+'، '+flPer.slice(0,4);
 function perProfit(C){if(flPer==='all')return C.profit;return S.tx.filter(t=>t.type==='h_sale'&&inPer(t.date)).reduce((a,t)=>a+t.amount,0)+S.tx.filter(t=>t.type==='sale'&&t._pro!=null&&inPer(t.date)).reduce((a,t)=>a+t._pro,0)}
-const perBtn=()=>`<div style="text-align:center;margin:10px 0"><button class="mp" id="flpick">${perLabel()} ▾</button></div>`;
+const perBtn=()=>`<div style="text-align:center;margin:10px 0"><button class="mpc" id="flpick">${perLabel()} ▾</button></div>`;
 function perDays(first,td){if(flPer==='all')return first?Math.floor((pD(td)-pD(first))/864e5)+1:1;
   const y=+flPer.slice(0,4),m=flPer.length===7?+flPer.slice(5,7):0;
   let a=m?new Date(Date.UTC(y,m-1,1)):new Date(Date.UTC(y,0,1)),b=m?new Date(Date.UTC(y,m,0)):new Date(Date.UTC(y,11,31));
@@ -678,21 +701,21 @@ const fmatch=(hay,st)=>{const q=flQ.trim().replace(/ة/g,'ه').replace(/,/g,'');
 function flBar(){return `<div class="srch" style="border-radius:12px;margin:10px 0"><input id="flq" placeholder="بحث بالاسم أو الرقم أو المبلغ" value="${esc(flQ)}"></div><div class="chips" style="margin-bottom:10px">${FSCHIPS.map(c=>`<button data-fs="${c[0]}" class="${flSt===c[0]?'on':''}">${c[1]}</button>`).join('')}</div>`}
 function flats(C){
   const {arr,none}=flatGroups(true);
-  const card=x=>{const eid=x.key==='__none'?'':(x.pid||x.any||'');return `<div class="card" ${eid?`data-e="${eid}"`:`data-d="flat:${esc(x.key)}"`} style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>${esc(x.l)}</b>${x.key==='__none'?'':stTag(x.s>0?'sold':'owned')}<span class="n" style="color:var(--m);font-size:12px">${x.n} عملية · آخر ${esc(x.last)}</span></div>
-    <div class="grid" style="margin-top:10px"><div class="kpi"><small>الشراء / المصروف</small><b class="neg">${x.p?fmt(x.p):'غير مسجل'}</b></div><div class="kpi"><small>البيع / الربح</small><b class="pos">${x.s?fmt(x.s):'0'}</b></div></div>${x.key!=='__none'?`<button class="s w" data-d="prop:${esc(x.key)}">تفاصيل الشقة (${x.n})</button>`:''}${x.pid&&!x.s&&unsoldList().some(u=>u.id===x.pid)?`<button class="p w" data-sell="h:${x.pid}">بيع (كاش / قسط)</button>`:''}</div>`};
+  const card=x=>{const eid=x.key==='__none'?'':(x.pid||x.any||'');return `<div class="card" ${eid?`data-e="${eid}"`:`data-d="flat:${esc(x.key)}"`} style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>${bi(x.l)}</b>${x.key==='__none'?'':stTag(x.s>0?'sold':'owned')}<span class="n" style="color:var(--m);font-size:12px">${x.n} عملية · آخر ${arD(x.last)}</span></div>
+    <div class="grid" style="margin-top:10px"><div class="kpi"><small>الشراء / المصروف</small><b class="neg">${x.p?fmt(x.p):'غير مسجل'}</b></div><div class="kpi"><small>البيع / الربح</small><b class="pos">${x.s?fmt(x.s):'0'}</b></div></div>${x.key!=='__none'?`<div style="display:flex;gap:8px;margin-top:8px"><button class="s" style="flex:1" data-d="prop:${esc(x.key)}">تفاصيل الشقة (${x.n})</button>${x.pid&&!x.s&&unsoldList().some(u=>u.id===x.pid)?`<button class="p" style="flex:1" data-sell="h:${x.pid}">بيع (كاش / قسط)</button>`:''}</div>`:''}</div>`};
   const aptsF=S.apts.filter(a=>fmatch(a.name+' '+(a.note||'')+' '+(a.price||''),'held'));
   const heldCards=aptsF.map(a=>{const t=aptTotals(a.id);return `<div class="card" data-go="wallets" style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(a.name)}</b>${stTag(a.rent?'rent':'held')}</div>
-    <div class="grid" style="margin-top:10px"><div class="kpi"><small>سعر الشراء</small><b class="neg">${a.price?fmt(a.price):'غير مسجل'}</b></div><div class="kpi"><small>الإيجارات / المصروفات</small><b><span class="pos">${fmt(t.rent)}</span> / <span class="neg">${fmt(t.exp)}</span></b></div></div><button class="s w" data-d="prop:a:${a.id}">تفاصيل</button><button class="s w" data-sellapt="${a.id}">بيع</button></div>`}).join('');
+    <div class="grid" style="margin-top:10px"><div class="kpi"><small>سعر الشراء</small><b class="neg">${a.price?fmt(a.price):'غير مسجل'}</b></div><div class="kpi"><small>الإيجارات والمصروفات</small><div style="display:flex;flex-direction:column;gap:3px;margin-top:5px;font-size:14px;font-weight:700"><span class="pos">الإيجارات: ${fmt(t.rent)}</span><span class="neg">المصروفات: ${fmt(t.exp)}</span></div></div></div><div style="display:flex;gap:8px;margin-top:8px"><button class="s" style="flex:1" data-d="prop:a:${a.id}">تفاصيل</button><button class="s" style="flex:1" data-sellapt="${a.id}">بيع</button></div></div>`}).join('');
   const appF=S.flats.filter(f=>inPer(f.date)&&fmatch(f.name+' '+(f.seq||'')+' '+f.cost,f.status==='owned'?'av':f.status==='installment'?'inst':'sold'));
   const appFlats=appF.map(f=>{const i=C.flatInfo[f.id];
     const plan=f.plan||[];const unp=plan.filter(p=>!planPaid(f,p));const rem=unp.reduce((a,p)=>a+p.amount,0);
-    const prow=plan.map(p=>{const pd=planPaid(f,p),late=!pd&&p.due<today();return `<div class="ir2"><b>${p.n}</b><span class="n">${esc(p.due)}</span><span class="n ${pd?'pos':late?'neg':''}">${fmt(p.amount)}</span>${pd?'<span class="tag">مدفوع</span>':`<button class="s" style="padding:4px 10px" data-pay="${f.id}:${p.n}">${late?'متأخر · ':''}تم الدفع</button>`}</div>`}).join('');
-    const ptx=S.tx.find(t=>t.flatId===f.id&&t.type==='purchase');return `<div class="card"${ptx?` data-e="${ptx.id}" style="cursor:pointer"`:''}><b>${f.seq?`<span class="tag">#${f.seq}</span> `:''}${esc(f.name)}</b>${stTag(f.status==='owned'?'owned':f.status==='installment'?'inst':'sold')}
-    <div class="n" style="color:var(--m);font-size:12px;margin-top:4px">اشتريت ${esc(f.date)} بسعر ${fmt(f.cost)}</div>
+    const prow=plan.map(p=>{const pd=planPaid(f,p),late=!pd&&p.due<today();return `<div class="ir2"><b>${p.n}</b><span class="n">${arD(p.due)}</span><span class="n ${pd?'pos':late?'neg':''}">${fmt(p.amount)}</span>${pd?'<span class="tag">مدفوع</span>':`<button class="s" style="padding:4px 10px" data-pay="${f.id}:${p.n}">${late?'متأخر · ':''}تم الدفع</button>`}</div>`}).join('');
+    const ptx=S.tx.find(t=>t.flatId===f.id&&t.type==='purchase');return `<div class="card"${ptx?` data-e="${ptx.id}" style="cursor:pointer"`:''}><b>${f.seq?`<span class="tag">#${f.seq}</span> `:''}${bi(f.name)}</b>${stTag(f.status==='owned'?'owned':f.status==='installment'?'inst':'sold')}
+    <div class="n" style="color:var(--m);font-size:12px;margin-top:4px">اشتريت ${arD(f.date)} بسعر ${fmt(f.cost)}</div>
     <div class="grid" style="margin-top:10px"><div class="kpi"><small>الشراء</small><b class="neg">${fmt(f.cost)}</b></div><div class="kpi"><small>رأس مال راجع / الربح</small><b>${fmt(i.recovered)} / <span class="${i.profit<0?'neg':'pos'}">${fmt(i.profit)}</span></b></div></div>
     ${plan.length?`<div class="n" style="margin:8px 0 4px">الأقساط: مدفوع ${plan.length-unp.length} من ${plan.length} · المتبقي <b class="neg">${fmt(rem)}</b></div>${prow}`:''}
-    <button class="s w" data-d="prop:f:${f.id}">تفاصيل الشقة</button>
-    ${f.status==='owned'?`<button class="p w" data-sell="${f.id}">بيع (كاش / قسط)</button>`:''}
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="s" style="flex:1" data-d="prop:f:${f.id}">تفاصيل الشقة</button>
+    ${f.status==='owned'?`<button class="p" style="flex:1" data-sell="${f.id}">بيع (كاش / قسط)</button>`:''}</div>
     ${f.status==='installment'&&!plan.length?`<button class="p w" data-sell="${f.id}:installment">جدولة الأقساط</button><button class="s w" data-sold="${f.id}">تسجيل قسط واحد</button>`:''}</div>`}).join('');
   const uns=unsoldList().filter(t=>inPer(t.date)&&fmatch(histLabel(t)+' '+(t.note||'')+' '+t.amount,'av'));
   const arrF=arr.filter(x=>fmatch(x.l+' '+x.p+' '+x.s,x.s>0?'sold':'av'));
@@ -702,7 +725,7 @@ function flats(C){
    ${perBtn()}
    <div class="n" style="font-size:12px;color:var(--m);margin-top:8px">الشقق متجمعة من رقم الشقة المكتوب في ملاحظة كل عملية. اضغط على أي شقة تشوف عملياتها.</div></div>
   ${flBar()}
-  ${uns.length?`<h2>شقق لسه ما اتباعتش</h2>${uns.map(t=>`<div class="card" data-e="${t.id}" style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center"><b>${t.seq?`<span class="tag">#${t.seq}</span> `:''}${esc(histLabel(t))}</b> ${stTag('owned')}<b class="neg">${fmt(t.amount)}</b></div><div class="n" style="color:var(--m);font-size:12px;margin-top:4px">اشتريت ${esc(t.date)}</div><button class="s w" data-d="prop:${esc((flatKeyOf(t.note)||{}).key||'h:'+t.id)}">تفاصيل الشقة</button><button class="p w" data-sell="h:${t.id}">بيع (كاش / قسط)</button></div>`).join('')}`:''}
+  ${uns.length?`<h2>شقق لسه ما اتباعتش</h2>${uns.map(t=>`<div class="card" data-e="${t.id}" style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center"><b>${t.seq?`<span class="tag">#${t.seq}</span> `:''}${bi(histLabel(t))}</b> ${stTag('owned')}<b class="neg">${fmt(t.amount)}</b></div><div class="n" style="color:var(--m);font-size:12px;margin-top:4px">اشتريت ${arD(t.date)}</div><div style="display:flex;gap:8px;margin-top:8px"><button class="s" style="flex:1" data-d="prop:${esc((flatKeyOf(t.note)||{}).key||'h:'+t.id)}">تفاصيل الشقة</button><button class="p" style="flex:1" data-sell="h:${t.id}">بيع (كاش / قسط)</button></div></div>`).join('')}`:''}
   ${heldCards?`<h2>أملاكي</h2>${heldCards}`:''}
   ${appFlats?`<h2>شقق مسجلة بالتطبيق</h2>${appFlats}`:''}
   ${arrF.length||showNone?`<h2>الشقق المشتراة والمباعة</h2>${arrF.map(card).join('')}${showNone?card(none):''}`:''}${nShown?'':'<div class="empty">مفيش نتايج مطابقة للبحث أو الفلتر</div>'}`;
@@ -719,21 +742,19 @@ function ops(C){
   let inc=0,exp=0;const cat={};
   list.forEach(t=>{const sd=SIDE[t.type];if(sd==='inc')inc+=t.amount;else if(sd==='exp')exp+=t.amount;if(sd){const k=baseType(t.type);cat[k]=(cat[k]||0)+t.amount}});
   const label=perLabel();
-  const parts=[['purchase','#38bdf8'],['withdraw','#34d399'],['aexp','#f59e0b'],['sale','#38bdf8'],['rent','#34d399']];
-  const dn=donut(Object.keys(cat).map(k=>({v:cat[k],c:(parts.find(p=>p[0]===k)||[0,'#38bdf8'])[1]})));
   const shown=list.slice(0,300);let html='',cur='';
   const dayTot={};list.forEach(t=>{const sd=SIDE[t.type];if(!sd)return;(dayTot[t.date]=dayTot[t.date]||{inc:0,exp:0})[sd]+=t.amount});
   shown.forEach(t=>{
     if((opsSort==='new'||opsSort==='old')&&t.date!==cur){cur=t.date;const d=pD(t.date),dt=dayTot[t.date]||{inc:0,exp:0};
-      html+=`<div class="dh"><div class="dn1">${isNaN(d)?'':d.getDate()}</div><div class="dm"><b>${isNaN(d)?'':WD[d.getDay()]}</b><small>${isNaN(d)?esc(t.date):MN[d.getMonth()]+'، '+d.getFullYear()}</small></div><div class="dt"><span class="grn">${fmt(dt.inc)}</span><span class="red">-${fmt(dt.exp)}</span></div></div>`}
+      html+=`<div class="dh"><div class="dn1">${isNaN(d)?'':d.getDate()}</div><div class="dm"><b>${isNaN(d)?'':WD[d.getDay()]}</b><small>${isNaN(d)?esc(t.date):MN[d.getMonth()]+'، '+d.getFullYear()}</small></div><div class="dt">${dt.inc?`<span class="grn">${fmt(dt.inc)}</span>`:''}${dt.exp?`<span class="red">-${fmt(dt.exp)}</span>`:''}</div></div>`}
     const sg=SIGN[t.type]||0,flat=S.flats.find(x=>x.id===t.flatId),apt=S.apts.find(x=>x.id===t.aptId);
     const d2=[t.reason,t.source,t.note].filter((x,i,ar)=>x&&ar.indexOf(x)===i).join(' · ');
     html+=`<div class="row" data-e="${t.id}" style="cursor:pointer"><div><div>${TYPES[t.type]||t.type}${catTag(t)}${t.kind==='installment'?'<span class="tag">قسط</span>':''}${t.kind==='cash'?'<span class="tag">كاش</span>':''}</div><div class="n">${flat?esc(flat.name)+' · ':''}${apt?esc(apt.name)+' · ':''}${esc(d2.length>160?d2.slice(0,160)+'…':d2)}${t.type==='sale'&&t._pro!=null?` · رأس مال ${fmt(t._cap)} · ربح ${fmt(t._pro)}`:''}</div></div>
     <div><div class="a ${sg<0?'neg':sg>0?'pos':''}">${sg<0?'-':sg>0?'+':''}${fmt(t.amount)}</div>${sellBtn(t)}</div></div>`;
   });
-  return `<div class="stat"><div class="stl"><div class="lb">${flPer==='all'?'الرصيد النهائي':'الصافي'}</div><div class="fin">${fmt(flPer==='all'?C.cash:inc-exp)}</div><div class="dn">${dn}</div></div>
-   <div class="str"><div class="lb">المصاريف</div><div class="v red">${fmt(exp)}</div><div class="lb">إجمالي الدخل</div><div class="v grn">${fmt(inc)}</div><div class="lb">عدد العمليات</div><div class="v">${list.length}</div></div></div>
-  <div style="text-align:center;margin:12px 0"><button class="mp" id="mpick">${label} ▾</button></div>
+  return `<div class="card"><div class="grid" style="grid-template-columns:1fr 1fr 1fr"><div class="kpi"><small>${flPer==='all'?'الرصيد النهائي':'الصافي'}</small><b style="color:#38bdf8">${fmt(flPer==='all'?C.cash:inc-exp)}</b></div><div class="kpi"><small>الدخل</small><b class="pos">${fmt(inc)}</b></div><div class="kpi"><small>المصاريف</small><b class="neg">${fmt(exp)}</b></div></div></div>
+   <div class="n" style="text-align:center;color:var(--m);font-size:12px;margin-top:6px">${list.length} عملية في الفترة دي</div>
+  <div style="text-align:center;margin:12px 0"><button class="mpc" id="mpick">${label} ▾</button></div>
   ${toolbar('o')}
   <div class="chips" style="margin-bottom:10px">${chips.map(c=>`<button data-f="${c[0]}" class="${f===c[0]?'on':''}">${c[1]}</button>`).join('')}</div>
   <div class="card">${html||'<div class="empty">مفيش عمليات</div>'}${list.length>300?`<div class="empty">ظاهر 300 من ${list.length}. اختار شهر.</div>`:''}</div>`;
@@ -748,8 +769,8 @@ function apts(){
   const none=aptTotals('__none');
   return S.apts.map(a=>{const t=aptTotals(a.id),cm=today().slice(0,7);
     const paid=a.rent>0&&rentPaidIn(a,cm);
-    const log=a.rent>0?`<div style="margin-top:8px;display:flex;gap:4px;flex-wrap:wrap">${lastMonths(6).map(m=>{const p2=rentPaidIn(a,m);return `<span class="tag" style="${p2?'':'opacity:.45'}" title="${m}">${MN[+m.slice(5)-1].slice(0,6)} ${p2?'✓':'—'}</span>`}).join('')}</div>`:'';
-    return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(a.name)}</b><button class="s" data-aedit="${a.id}" style="width:auto;padding:4px 12px">تعديل</button></div>
+    const log=a.rent>0?`<div style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap">${lastMonths(6).map(m=>{const p2=rentPaidIn(a,m);return `<span class="tag" style="white-space:nowrap;font-size:11px;padding:3px 8px;${p2?'background:#065f46;color:#d1fae5':'opacity:.85'}" title="${m}">${MN[+m.slice(5)-1].slice(0,6)} ${p2?'✓':'—'}</span>`}).join('')}</div>`:'';
+    return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(a.name)}</b><button class="s" data-aedit="${a.id}" style="width:auto;padding:3px 10px;font-size:12px;opacity:.75">تعديل</button></div>
     ${a.rent?`<span class="tag">إيجار ${fmt(a.rent)}/شهر</span>`:''}${a.tenant?` <span class="tag">المستأجر: ${esc(a.tenant)}</span>`:''}${a.dueDay?` <span class="tag">القبض يوم ${a.dueDay}</span>`:''}
     ${a.rent?`<div class="n" style="margin-top:6px;font-size:12px;color:${paid?'#34d399':'#fbbf24'}">${paid?'إيجار الشهر ده اتقبض ✓':'إيجار الشهر ده لسه مش متسجل'}</div>${log}`:''}
     <div class="n" style="color:var(--m);font-size:12px;margin-top:4px">${a.price?'سعر الشراء '+fmt(a.price)+' · ':''}${esc(a.funding?'تمويل: '+a.funding:'')}${a.note?' · '+esc(a.note):''}</div>
@@ -783,11 +804,12 @@ const notifLate=()=>{try{if(!('Notification' in window)||Notification.permission
   const parts=[];if(D.lateN)parts.push(D.lateN+' قسط متأخر بإجمالي '+fmt(D.late)+' '+cSym(dCur()));if(dueR.length)parts.push('إيجار مستحق القبض: '+dueR.map(a=>a.name).join('، '));
   new Notification('شراكة عقارية',{body:parts.join(' · ')});}catch(e){}};
 function curSheet(){
-  const s=sheet(`<h2 style="margin-top:0">العملة وأسعار الصرف</h2>
+  const s=sheet(`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">العملة وأسعار الصرف</h2><button class="s" id="c_x" style="width:auto;padding:4px 12px;font-size:13px">✕ إغلاق</button></div>
   <div class="fr"><label>عملة العرض (كل الأرقام بتتحول ليها)</label><select id="c_d">${CURS.map(c=>`<option value="${c[0]}" ${dCur()===c[0]?'selected':''}>${c[1]} · ${c[0]}</option>`).join('')}</select></div>
-  <div class="n" style="color:var(--m);font-size:12px;margin:6px 0">الدولار الأمريكي هو عملة الأساس وقيمته ثابتة (1 دولار = 1). حدد بنفسك سعر كل عملة تانية قدام الدولار، والتطبيق بيحوّل كل الأرقام تلقائيا لعملة العرض اللي تختارها. الأسعار مش بتتحدث لوحدها — غيّرها هنا لما السوق يتغير.</div>
+  <div class="n" style="color:var(--m);font-size:12px;margin:10px 0;line-height:1.7">الدولار الأمريكي هو عملة الأساس وقيمته ثابتة (1 دولار = 1). حدد بنفسك سعر كل عملة تانية قدام الدولار، والتطبيق بيحوّل كل الأرقام تلقائيا لعملة العرض اللي تختارها. الأسعار مش بتتحدث لوحدها — غيّرها هنا لما السوق يتغير.</div>
   ${CURS.filter(c=>c[0]!=='USD').map(c=>`<div class="fr"><label>1 دولار = كام ${c[1]} (${c[0]})</label><input class="num" id="r_${c[0]}" inputmode="decimal" value="${rateOf(c[0])}"></div>`).join('')}
   <button class="p w" id="c_ok">حفظ</button>`);
+  s.querySelector('#c_x').onclick=()=>s.remove();
   s.querySelector('#c_ok').onclick=()=>{const st=S.settings;st.cur=s.querySelector('#c_d').value;st.rates=st.rates||{};st.rates.USD=1;
     CURS.forEach(c=>{if(c[0]==='USD')return;const el=s.querySelector('#r_'+c[0]),v=numIn(el.value);if(v>0)st.rates[c[0]]=v});
     save();s.remove();render();toast('اتحفظت العملة')};
@@ -796,13 +818,13 @@ function more(){
   const R=(id,ic,bg,t,sub)=>`<div class="mr" id="${id}"><span class="mi" style="background:${bg}">${ic}</span><div class="mt">${t}${sub?`<small>${sub}</small>`:''}</div></div>`;
   const T=(id,ic,bg,t,on)=>`<div class="mr" id="${id}"><span class="mi" style="background:${bg}">${ic}</span><div class="mt">${t}</div><span class="tg ${on?'on':''}"><i></i></span></div>`;
   return `<input type="file" id="file" accept="*/*" hidden>
-  <div class="ml">${R('apmore','🏢','rgba(16,185,129,.16)','أملاكي','إيجارات ومصروفات أملاكي')}${R('flatsmore','📊','rgba(56,189,248,.16)','الميزانية (الشقق المشتراة)','')}</div>
-  <div class="ml">${R('catsopen','🗂️','rgba(52,211,153,.15)','الأقسام','الدخل والمصروف')}${R('setopen','⚙️','rgba(245,158,11,.15)','الرصيد الافتتاحي','الكاش ورأس المال')}${R('curo','💱','rgba(56,189,248,.16)','العملة وأسعار الصرف',cSym(dCur())+' · الدولار هو الأساس')}${R('ntf','🔔','rgba(251,113,133,.16)','تنبيهات الأقساط المتأخرة',('Notification' in window&&Notification.permission==='granted')?'مفعلة':'اضغط للتفعيل')}</div>
-  <div class="ml">${R('stalego','⏳','rgba(251,146,60,.16)','تنبيه الشقة الراكدة','نبهني لو شقة فضلت من غير بيع أكثر من '+((S.settings.staleMonths||6))+' شهر')}</div>
-  <div class="ml">${R('instgo','📅','rgba(251,191,36,.15)','الأقساط',(()=>{const l=S.flats.filter(f=>!f.fromHist&&f.plan&&f.plan.length);return l.length?l.length+' شقة · متبقي '+fmt(l.reduce((a,f)=>a+instInfo(f).rem,0)):'مفيش أقساط'})())}${R('xlsx','📗','rgba(16,185,129,.16)','تنزيل Excel','')}${R('jsonb','💾','rgba(56,189,248,.16)','تنزيل نسخة احتياطية مشفرة','آخر نسخة: '+(S.lastBackup?new Date(S.lastBackup).toLocaleString('en-GB'):'ما اتعملتش'))}${R('restore','☁️','rgba(52,211,153,.15)','استرجاع / استيراد نسخة (مشفرة أو عادية)','')}</div>
-  <div class="ml">${R('chpw','🔒','rgba(56,189,248,.16)','تغيير الرقم السري','')}${T('bio','👆','rgba(192,132,252,.16)','فتح بالبصمة',bioOn())}${T('night','🌙','rgba(148,163,184,.16)','الوضع الداكن المعماري',localStorage.getItem('aw_night')==='1')}</div>
+  <div class="ml">${R('apmore',MI.apmore,'rgba(16,185,129,.16)','أملاكي','إيجارات ومصروفات أملاكي')}${R('flatsmore',MI.flatsmore,'rgba(56,189,248,.16)','الميزانية (الشقق المشتراة)','')}</div>
+  <div class="ml">${R('catsopen',MI.catsopen,'rgba(52,211,153,.15)','الأقسام','الدخل والمصروف')}${R('setopen',MI.setopen,'rgba(245,158,11,.15)','الرصيد الافتتاحي','الكاش ورأس المال')}${R('curo',MI.curo,'rgba(56,189,248,.16)','العملة وأسعار الصرف',cSym(dCur())+' · الدولار هو الأساس')}${R('ntf',MI.ntf,'rgba(251,113,133,.16)','تنبيهات الأقساط المتأخرة',('Notification' in window&&Notification.permission==='granted')?'مفعلة':'اضغط للتفعيل')}</div>
+  <div class="ml">${R('stalego',MI.stalego,'rgba(251,146,60,.16)','تنبيه الشقة الراكدة','نبهني لو شقة فضلت من غير بيع أكثر من '+((S.settings.staleMonths||6))+' شهر')}</div>
+  <div class="ml">${R('instgo',MI.instgo,'rgba(251,191,36,.15)','الأقساط',(()=>{const l=S.flats.filter(f=>!f.fromHist&&f.plan&&f.plan.length);return l.length?l.length+' شقة · متبقي '+fmt(l.reduce((a,f)=>a+instInfo(f).rem,0)):'مفيش أقساط'})())}${R('xlsx',MI.xlsx,'rgba(16,185,129,.16)','تنزيل Excel','')}${R('jsonb',MI.jsonb,'rgba(56,189,248,.16)','تنزيل نسخة احتياطية مشفرة','آخر نسخة: '+(S.lastBackup?new Date(S.lastBackup).toLocaleString('en-GB'):'ما اتعملتش'))}${R('restore',MI.restore,'rgba(52,211,153,.15)','استرجاع / استيراد نسخة (مشفرة أو عادية)','')}</div>
+  <div class="ml">${R('chpw',MI.chpw,'rgba(56,189,248,.16)','تغيير الرقم السري','')}${T('bio',MI.bio,'rgba(192,132,252,.16)','فتح بالبصمة',bioOn())}${T('night',MI.night,'rgba(148,163,184,.16)','الوضع الداكن المعماري',localStorage.getItem('aw_night')==='1')}</div>
   <div class="n" style="font-size:12px;color:var(--m);margin:6px 4px">البيانات محفوظة على موبايلك بس. البصمة والرقم السري بيقفلوا شاشة التطبيق ومش بيشفّروا البيانات.</div>
-  <div class="ml">${R('wipe','🗑️','rgba(248,113,113,.16)','مسح كل البيانات من الموبايل','')}</div>`;
+  <div class="ml">${R('wipe',MI.wipe,'rgba(248,113,113,.16)','مسح كل البيانات من الموبايل','')}</div>`;
 }
 
 /* ---------- bindings ---------- */
@@ -859,8 +881,8 @@ function bindMain(){
   };
   if(g('wipe'))g('wipe').onclick=async()=>{if(!(confirm('هتمسح كل البيانات من الموبايل ده: العمليات والشقق والصور وإعدادات القفل. متأكد؟')&&confirm('تأكيد أخير: اعمل نسخة احتياطية الأول. أمسح؟')))return;
     localStorage.removeItem(LS);localStorage.removeItem(LS+'_bak');localStorage.removeItem(PW);localStorage.removeItem(BIO);localStorage.removeItem(LK);
-    PH={};try{if(dbp){dbp.then(d=>d.close()).catch(()=>{});dbp=null}await new Promise(res=>{const q=indexedDB.deleteDatabase('aw_photos');q.onsuccess=q.onerror=q.onblocked=()=>res()})}catch(e){}
-    S=emptyState();save();render();toast('اتمسحت كل البيانات من الموبايل')};
+    try{if(dbp){dbp.then(d=>d.close()).catch(()=>{});dbp=null}await new Promise(res=>{const q=indexedDB.deleteDatabase('aw_photos');q.onsuccess=q.onerror=q.onblocked=()=>res()})}catch(e){}
+    PH={};S=emptyState();save();render();toast('اتمسحت كل البيانات من الموبايل')};
 }
 function lockHTML(){
   const setup=!hasPw();
