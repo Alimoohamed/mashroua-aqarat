@@ -359,6 +359,10 @@ main>.stat:first-child{margin-top:0}
   .chips button{flex:none}
 }
 .alb{position:absolute;top:0;left:0;background:#ef4444;color:#fff;font-size:10px;font-weight:800;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px;pointer-events:none}
+.pc.cled>*:not(h3){display:none}
+.pc h3[data-colh]{cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.pc h3[data-colh] .chev{font-size:12px;color:var(--m);transition:transform .2s;display:inline-block}
+.pc.cled h3[data-colh] .chev{transform:rotate(90deg)}
 </style>
 </head>
 <body>
@@ -462,12 +466,12 @@ function calc(){
 const aptTotals=id=>{let rent=0,exp=0;S.tx.forEach(t=>{if(t.aptId!==id&&!(id==='__none'&&!t.aptId))return;if(t.type==='rent'||t.type==='h_rent')rent+=t.amount;if(t.type==='aexp'||t.type==='h_aexp')exp+=t.amount});return{rent,exp,net:rent-exp}};
 
 /* ---------- rendering ---------- */
-const ICON={"home": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/></svg>", "ops": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3h12v21l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6\"/></svg>", "flats": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 21V5l8-3 8 3v21zM9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4\"/></svg>", "apts": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"12\" r=\"4\"/><path d=\"M12 12h9M18 12v4M21 12v3\"/></svg>", "more": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg>"};
+const ICON={"home": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/></svg>", "ops": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3h12v22l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6\"/></svg>", "flats": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 21V5l8-3 8 3v22zM9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4\"/></svg>", "apts": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"12\" r=\"4\"/><path d=\"M12 12h9M18 12v4M21 12v3\"/></svg>", "more": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg>"};
 const PML={cash:'كاش',instapay:'إنستاباي',bank:'تحويل بنكي'};
 const TYPES={deposit:'إيداع',withdraw:'سحب',purchase:'شراء شقة',sale:'بيع / قسط',personal:'مصروف شخصي',rent:'إيجار',aexp:'مصروف شقة',h_sale:'بيع (أرباح)',h_purchase:'شراء',h_withdraw:'سحب',h_deposit:'إيداع',h_rent:'إيجار',h_aexp:'مصروف شقة',h_hold:'تأمين (مسترد)',pw:'محفظة شريك'};
 const SIGN={deposit:1,withdraw:-1,purchase:-1,sale:1,personal:0,rent:1,aexp:-1,h_sale:1,h_purchase:-1,h_withdraw:-1,h_deposit:1,h_rent:1,h_aexp:-1,pw:0};
 const MI={
- apmore:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 21V6l6-3v21H4zm8-15 8 3v12h-8V6zM6 9h2v2H6zm0 4h2v2H6zm0 4h2v2H6zm8-6h2v2h-2zm0 4h2v2h-2zm0 4h2v2h-2z"/></svg>',
+ apmore:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 21V6l6-3v22H4zm8-15 8 3v12h-8V6zM6 9h2v2H6zm0 4h2v2H6zm0 4h2v2H6zm8-6h2v2h-2zm0 4h2v2h-2zm0 4h2v2h-2z"/></svg>',
  flatsmore:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 20h18v-2H3zM5 16h3v-5H5zm5 0h3V7h-3zm5 0h3V4h-3z"/></svg>',
  catsopen:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
  setopen:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 7h10v2H4zm12 0h4v2h-4zm-2-1h4v4h-4zM4 15h4v2H4zm6 0h10v2H10zm-2-1h4v4H8z" transform="translate(0 2) scale(.92)"/></svg>',
@@ -507,7 +511,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v21</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v22</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -595,9 +599,10 @@ function alertSheet(){
   s.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{const [i,n]=b.dataset.pay.split(':');s.remove();paySheet(i,+n)});
   s.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{s.remove();propSheet(b.dataset.pk)});
 }
+const colH=(k,t)=>`<h3 data-colh="${k}">${t}<span class="chev">▾</span></h3>`;
 function dashAlertHtml(C){
   const D=instDue(),al=alerts(),A=allStats();
-  return `<div class="pc"><h3>غرفة القيادة المالية</h3><div class="grid">
+  return `<div class="pc">${colH('cmd','غرفة القيادة المالية')}<div class="grid">
    <div class="kpi dk"><small>رأس المال المستثمر</small><b style="color:#fbbf24">${fmt(C.capital)}</b></div>
    <div class="kpi dk"><small>عدد العمليات</small><b style="color:#38bdf8">${S.tx.filter(t=>inPer(t.date)).length}</b></div>
    <div class="kpi dk"><small>أرباح الصفقات</small><b style="color:#34d399">${fmt(perProfit(C))}</b></div>
@@ -631,21 +636,21 @@ function home(C){
     <div class="lb" data-d="profit" style="cursor:pointer">أرباح الصفقات</div><div class="v grn" data-d="profit" style="cursor:pointer">${fmt(perProfit(C))}</div></div>
   </div>
   <div class="lnk" data-go="ops">جميع المعاملات</div>
-  <div class="pc"><h3>الأولويات</h3><p>تمييز أهمية المصاريف حسب نوعها.</p>
+  <div class="pc">${colH('prio','الأولويات')}<p>تمييز أهمية المصاريف حسب نوعها.</p>
    ${prio.map(p=>`<div class="pr" data-d="prio:${p[0]}" style="cursor:pointer"><b class="red">${fmt(p[1])}</b><span>${PL[p[0]]}${faceC[p[2]]}</span></div>`).join('')}</div>
-  <div class="pc"><h3>الأسبوع الحالي</h3><div class="wk" style="justify-content:space-between;align-items:flex-start"><div style="text-align:right"><label style="display:flex;align-items:center;gap:8px;margin:0;color:var(--m)"><input type="checkbox" id="wkt" ${wkInc?'checked':''} style="width:auto"> عرض الدخل</label></div><div style="text-align:left"><b class="grn">${fmt(wkI)}</b><b class="red">${fmt(wkE)}</b></div></div>
+  <div class="pc">${colH('week','الأسبوع الحالي')}<div class="wk" style="justify-content:space-between;align-items:flex-start"><div style="text-align:right"><label style="display:flex;align-items:center;gap:8px;margin:0;color:var(--m)"><input type="checkbox" id="wkt" ${wkInc?'checked':''} style="width:auto"> عرض الدخل</label></div><div style="text-align:left"><b class="grn">${fmt(wkI)}</b><b class="red">${fmt(wkE)}</b></div></div>
    ${barChart(wk.map(v=>wkInc?v.inc:v.exp),['الاحد','الاثنين','الثلاثاء','الاربعاء','الخميس','الجمعة','السبت'],wkInc?'#10b981':'#f87171',wkKeys.map(k=>'day:'+(wkInc?'inc':'exp')+':'+k))}</div>
-  <div class="pc"><h3>بنود الصرف</h3><p>أعلى الأقسام إنفاقاً</p>${list(CATS.exp,'exp')}<div class="lnk" style="margin:10px 0 0" data-go="ops">المزيد من التفاصيل</div></div>
-  <div class="pc"><h3>مصادر الدخل</h3><p>أعلى الأقسام دخلاً</p>${list(CATS.inc,'inc')}</div>
+  <div class="pc">${colH('exp','بنود الصرف')}<p>أعلى الأقسام إنفاقاً</p>${list(CATS.exp,'exp')}<div class="lnk" style="margin:10px 0 0" data-go="ops">المزيد من التفاصيل</div></div>
+  <div class="pc">${colH('inc','مصادر الدخل')}<p>أعلى الأقسام دخلاً</p>${list(CATS.inc,'inc')}</div>
   <div class="pc"><div class="wk" style="justify-content:space-between;align-items:center"><div style="text-align:left"><b class="grn">${fmt(A.incT/days)}</b><b class="red">-${fmt(A.expT/days)}</b></div><h3 style="margin:0">المعدل اليومي</h3></div></div>
   <div class="pc"><div class="wk" style="justify-content:space-between;align-items:center"><div style="text-align:left"><b class="grn">${fmt(A.incT/months)}</b><b class="red">-${fmt(A.expT/months)}</b></div><h3 style="margin:0">المعدل الشهري</h3></div></div>
-  <div class="pc"><h3>التقرير الشهري</h3><div class="wk" style="justify-content:space-between;align-items:flex-start"><label style="display:flex;align-items:center;gap:8px;margin:0;color:var(--m)"><input type="checkbox" id="mt" ${mInc?'checked':''} style="width:auto"> عرض الدخل</label><div style="text-align:left"><b class="grn">${fmt(A.incT)}</b><b class="red">-${fmt(A.expT)}</b></div></div>
+  <div class="pc">${colH('month','التقرير الشهري')}<div class="wk" style="justify-content:space-between;align-items:flex-start"><label style="display:flex;align-items:center;gap:8px;margin:0;color:var(--m)"><input type="checkbox" id="mt" ${mInc?'checked':''} style="width:auto"> عرض الدخل</label><div style="text-align:left"><b class="grn">${fmt(A.incT)}</b><b class="red">-${fmt(A.expT)}</b></div></div>
    ${lineChart(mv,ml,mInc?'#10b981':'#f87171',ms.map(k=>'month:'+(mInc?'inc':'exp')+':'+k))}</div>
-  <div class="pc"><h3>حالة الشقق</h3><div class="pr" data-inst style="cursor:pointer;color:var(--em2)"><b>${S.flats.filter(f=>!f.fromHist&&f.plan&&f.plan.length).length}</b><span>الأقساط ›</span></div>${(()=>{const c=statusCounts();return Object.keys(STC).map(k=>`<div class="pr"><b>${c[k]}</b><span>${STC[k][0]}<i class="face" style="background:${STC[k][1]}"></i></span></div>`).join('')})()}</div>
+  <div class="pc">${colH('status','حالة الشقق')}<div class="pr" data-inst style="cursor:pointer;color:var(--em2)"><b>${S.flats.filter(f=>!f.fromHist&&f.plan&&f.plan.length).length}</b><span>الأقساط ›</span></div>${(()=>{const c=statusCounts();return Object.keys(STC).map(k=>`<div class="pr"><b>${c[k]}</b><span>${STC[k][0]}<i class="face" style="background:${STC[k][1]}"></i></span></div>`).join('')})()}</div>
   ${(()=>{const b={personal:0,partner:0,flatexp:0,other:0,none:0},pn={};S.tx.filter(t=>inPer(t.date)).forEach(t=>{if(t.type==='aexp'||t.type==='h_aexp'){b.flatexp+=t.amount;return}if(!/^(h_)?(withdraw)$|^personal$/.test(t.type))return;const c=t.cat||'none';b[c]+=t.amount;if(c==='partner'){const n=t.partner||'بدون اسم';pn[n]=(pn[n]||0)+t.amount}});
     const L=[['personal','مسحوبات شخصية'],['partner','نصيب شركاء'],['flatexp','مصروفات الشقق'],['other','أخرى'],['none','بدون تصنيف']];
-    return `<div class="pc"><h3>المسحوبات والمصاريف حسب النوع</h3>${L.map(x=>`<div class="pr"><b>${fmt(b[x[0]])}</b><span>${x[1]}</span></div>${x[0]==='partner'?Object.keys(pn).map(n=>`<div class="pr" style="opacity:.8"><b>${fmt(pn[n])}</b><span>↳ ${esc(n)}</span></div>`).join(''):''}`).join('')}</div>`})()}
-  <div class="pc"><h3>ملخص الشقق</h3>
+    return `<div class="pc">${colH('wtype','المسحوبات والمصاريف حسب النوع')}${L.map(x=>`<div class="pr"><b>${fmt(b[x[0]])}</b><span>${x[1]}</span></div>${x[0]==='partner'?Object.keys(pn).map(n=>`<div class="pr" style="opacity:.8"><b>${fmt(pn[n])}</b><span>↳ ${esc(n)}</span></div>`).join(''):''}`).join('')}</div>`})()}
+  <div class="pc">${colH('summary','ملخص الشقق')}
    <div class="pr"><b class="grn">${fmt(perProfit(C))}</b><span>أرباح الصفقات</span></div>
    <div class="pr"><b>${S.tx.filter(t=>(t.type==='h_sale'||t.type==='sale')&&inPer(t.date)).length}</b><span>عدد عمليات البيع</span></div>
    <div class="pr"><b>${C.bought} / ${C.sold}</b><span>شقق مشتراة / مباعة</span></div></div>
@@ -889,6 +894,7 @@ function bindMain(){
   if(g('flatsmore'))g('flatsmore').onclick=()=>{tab='flats';render();window.scrollTo(0,0)};
   if(g('night'))g('night').onclick=()=>{localStorage.setItem('aw_night',localStorage.getItem('aw_night')==='1'?'0':'1');applyNight();render()};
   document.querySelectorAll('[data-lt]').forEach(b2=>b2.onclick=()=>{S.settings.lockTimeout=+b2.dataset.lt;save();render();toast('القفل التلقائي بعد '+b2.dataset.lt+' دقيقة')});
+  document.querySelectorAll('.pc h3[data-colh]').forEach(h=>{if((S.uiCollapsed||{})[h.dataset.colh])h.parentElement.classList.add('cled');h.onclick=()=>{S.uiCollapsed=S.uiCollapsed||{};S.uiCollapsed[h.dataset.colh]=!S.uiCollapsed[h.dataset.colh];save();render()}});
   if(g('setopen'))g('setopen').onclick=openSheet;
   if(g('curo'))g('curo').onclick=curSheet;
   if(g('stalego'))g('stalego').onclick=()=>{const sh=sheet(`<h2 style="margin-top:0">⏳ تنبيه الشقة الراكدة</h2><div class="n" style="font-size:13px;color:var(--m);margin-bottom:10px">نبهني لو شقة فضلت من غير بيع أكثر من:</div><div class="fr"><label>عدد الشهور</label><input type="number" id="stm" min="1" max="60" value="${(S.settings.staleMonths||6)}"></div><button class="p w" id="sts">حفظ</button>`);sh.querySelector('#sts').onclick=()=>{const v=parseInt(sh.querySelector('#stm').value,10);if(!(v>=1&&v<=60)){toast('عدد الشهور لازم يكون من 1 لـ 60');return}S.settings.staleMonths=v;save();sh.remove();render();toast('اتحفظت المدة ✓')}};
@@ -910,7 +916,7 @@ function bindMain(){
 }
 function lockHTML(){
   const setup=!hasPw();
-  return `<div class="lock"><div style="font-size:54px;line-height:1"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="#34d399" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l8-3 8 3v21zM9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4"/></svg></div><h2 style="font-size:24px;color:#fff">شراكة عقارية</h2>
+  return `<div class="lock"><div style="font-size:54px;line-height:1"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="#34d399" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l8-3 8 3v22zM9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4"/></svg></div><h2 style="font-size:24px;color:#fff">شراكة عقارية</h2>
   <div style="opacity:.85;margin-bottom:14px;font-size:14px">${setup?'اختار كلمة سر للتطبيق (6 حروف أو أرقام على الأقل)':'اكتب كلمة السر'}</div>
   <input type="password" id="pw" autocomplete="${setup?'new-password':'current-password'}" placeholder="كلمة السر">
   ${setup?'<input type="password" id="pw2" placeholder="أعد كتابتها" style="margin-top:8px">':''}
