@@ -466,12 +466,12 @@ function calc(){
 const aptTotals=id=>{let rent=0,exp=0;S.tx.forEach(t=>{if(t.aptId!==id&&!(id==='__none'&&!t.aptId))return;if(t.type==='rent'||t.type==='h_rent')rent+=t.amount;if(t.type==='aexp'||t.type==='h_aexp')exp+=t.amount});return{rent,exp,net:rent-exp}};
 
 /* ---------- rendering ---------- */
-const ICON={"home": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/></svg>", "ops": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3h12v22l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6\"/></svg>", "flats": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 21V5l8-3 8 3v22zM9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4\"/></svg>", "apts": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"12\" r=\"4\"/><path d=\"M12 12h9M18 12v4M21 12v3\"/></svg>", "more": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg>"};
+const ICON={"home": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/></svg>", "ops": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3h12v23l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6\"/></svg>", "flats": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 21V5l8-3 8 3v23zM9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4\"/></svg>", "apts": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"12\" r=\"4\"/><path d=\"M12 12h9M18 12v4M21 12v3\"/></svg>", "more": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg>"};
 const PML={cash:'كاش',instapay:'إنستاباي',bank:'تحويل بنكي'};
 const TYPES={deposit:'إيداع',withdraw:'سحب',purchase:'شراء شقة',sale:'بيع / قسط',personal:'مصروف شخصي',rent:'إيجار',aexp:'مصروف شقة',h_sale:'بيع (أرباح)',h_purchase:'شراء',h_withdraw:'سحب',h_deposit:'إيداع',h_rent:'إيجار',h_aexp:'مصروف شقة',h_hold:'تأمين (مسترد)',pw:'محفظة شريك'};
 const SIGN={deposit:1,withdraw:-1,purchase:-1,sale:1,personal:0,rent:1,aexp:-1,h_sale:1,h_purchase:-1,h_withdraw:-1,h_deposit:1,h_rent:1,h_aexp:-1,pw:0};
 const MI={
- apmore:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 21V6l6-3v22H4zm8-15 8 3v12h-8V6zM6 9h2v2H6zm0 4h2v2H6zm0 4h2v2H6zm8-6h2v2h-2zm0 4h2v2h-2zm0 4h2v2h-2z"/></svg>',
+ apmore:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 21V6l6-3v23H4zm8-15 8 3v12h-8V6zM6 9h2v2H6zm0 4h2v2H6zm0 4h2v2H6zm8-6h2v2h-2zm0 4h2v2h-2zm0 4h2v2h-2z"/></svg>',
  flatsmore:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 20h18v-2H3zM5 16h3v-5H5zm5 0h3V7h-3zm5 0h3V4h-3z"/></svg>',
  catsopen:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
  setopen:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 7h10v2H4zm12 0h4v2h-4zm-2-1h4v4h-4zM4 15h4v2H4zm6 0h10v2H10zm-2-1h4v4H8z" transform="translate(0 2) scale(.92)"/></svg>',
@@ -511,7 +511,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v22</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v23</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -916,7 +916,7 @@ function bindMain(){
 }
 function lockHTML(){
   const setup=!hasPw();
-  return `<div class="lock"><div style="font-size:54px;line-height:1"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="#34d399" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l8-3 8 3v22zM9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4"/></svg></div><h2 style="font-size:24px;color:#fff">شراكة عقارية</h2>
+  return `<div class="lock"><div style="font-size:54px;line-height:1"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="#34d399" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l8-3 8 3v23zM9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4"/></svg></div><h2 style="font-size:24px;color:#fff">شراكة عقارية</h2>
   <div style="opacity:.85;margin-bottom:14px;font-size:14px">${setup?'اختار كلمة سر للتطبيق (6 حروف أو أرقام على الأقل)':'اكتب كلمة السر'}</div>
   <input type="password" id="pw" autocomplete="${setup?'new-password':'current-password'}" placeholder="كلمة السر">
   ${setup?'<input type="password" id="pw2" placeholder="أعد كتابتها" style="margin-top:8px">':''}
@@ -1177,29 +1177,32 @@ function editSheet(id){
   let base=baseType(t.type);
   const linkedFlat=!hist&&(t.type==='purchase'||t.type==='sale')&&t.flatId;
   const allowed=linkedFlat?[base]:hist?['deposit','sale','rent','purchase','withdraw','aexp']:(t.aptId?['rent','aexp']:['deposit','withdraw','personal']);
-  let cur=base,pr=prioOf(t);
+  let cur=base,pr=prioOf(t),selApt=t.aptId||'',wantTime=!!t.time;
   const s=document.createElement('div');s.className='pg';document.body.appendChild(s);
   const closeRefresh=()=>{const open=document.querySelector('.sheet[data-dk]');const dk=open&&open.dataset.dk;if(open)open.remove();s.remove();render();if(dk)detailSheet(dk)};
   const draw=()=>{
     const [,cname,ccol]=catName(cur),isExp=catSide(cur)==='exp'&&cur!=='personal';
+    const dupRs=cur!=='withdraw'&&cur!=='personal'&&cur!=='deposit'&&t.reason!==undefined&&t.reason===(t.note||'');
     const flat=S.flats.find(f=>f.id===t.flatId),apt=S.apts.find(a=>a.id===t.aptId);
     const faces=[['أساسي','🙂','#10b981'],['عادي','😐','#f59e0b']];
     s.innerHTML=`<div class="ph"><button class="bk" id="cb">→</button><b>تعديل معاملة</b><button class="bk" id="del" style="transform:none;color:#f87171">${MI.wipe}</button></div>
     <div class="fr amt"><select id="e_cur" style="flex:none;width:84px">${curOpts(t.orig?t.orig.c:'EGP')}</select><input class="num" id="e_amt" inputmode="decimal" value="${t.orig?t.orig.a:t.amount}" style="color:${catSide(cur)==='inc'?'#34d399':'#f87171'}"></div>
     <div class="fr pick" id="pc" style="${allowed.length>1?'':'opacity:.7'}"><span class="ci" style="background:${ccol}"></span><b>${cname}</b>${allowed.length>1?'<span class="dd">▾</span>':''}</div>
-    ${flat||apt?`<div class="fr"><label>${flat?'الشقة':'الملك'}</label><b>${esc((flat||apt).name)}</b>${t.kind?` <span class="tag">${t.kind==='cash'?'كاش':'قسط'}</span>`:''}</div>`:''}
+    ${flat||(apt&&(hist||(cur!=='rent'&&cur!=='aexp')))?`<div class="fr"><label>${flat?'الشقة':'الملك'}</label><b>${esc((flat||apt).name)}</b>${t.kind?` <span class="tag">${t.kind==='cash'?'كاش':'قسط'}</span>`:''}</div>`:''}
+    ${!hist&&(cur==='rent'||cur==='aexp')?`<div class="fr"><label>الملك</label><select id="e_apt"><option value="">بدون ربط بملك</option>${S.apts.map(x=>`<option value="${x.id}" ${x.id===selApt?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`:''}
     <div class="fr pick"><span class="ci" style="background:rgba(16,185,129,.22);color:#34d399">${MI.cash}</span><div><b>الكاش (السيولة)</b>${hist?'<div class="n" style="color:var(--m)">عملية من السجل: بتتحسب في الإحصائيات بس، مش في رصيد الكاش</div>':''}</div></div>
     <div class="fr"><label>الملاحظات</label><input id="e_note" value="${esc(t.note||'')}"></div>
-    ${t.reason!==undefined||t.source!==undefined||cur==='withdraw'||cur==='deposit'||cur==='personal'?`<div class="fr"><label>${cur==='deposit'?'المصدر':'السبب'}</label><input id="e_rs" value="${esc((cur==='deposit'?t.source:t.reason)||'')}"></div>`:''}
+    ${!dupRs&&(t.reason!==undefined||t.source!==undefined||cur==='withdraw'||cur==='deposit'||cur==='personal')?`<div class="fr"><label>${cur==='deposit'?'المصدر':'السبب'}</label><input id="e_rs" value="${esc((cur==='deposit'?t.source:t.reason)||'')}"></div>`:''}
     ${cur==='withdraw'||cur==='personal'?xFields(t):''}
     ${!hist&&(cur==='rent'||cur==='aexp')?`<div class="fr"><label><input type="checkbox" id="e_cash" style="width:auto" ${t.cash?'checked':''}> يؤثر على السيولة (${cur==='rent'?'الإيجار بيتضاف للكاش':'المصروف بيتخصم من الكاش'})</label></div>`:''}
-    <div class="fr"><label>تاريخ ووقت المعاملة</label><div style="display:flex;gap:8px"><input type="date" id="e_date" value="${esc(t.date||'')}" style="flex:2"><input type="time" id="e_time" value="${esc(t.time||'')}" style="flex:1"></div></div>
+    <div class="fr"><label>تاريخ المعاملة</label><div style="display:flex;gap:8px"><input type="date" id="e_date" value="${esc(t.date||'')}" style="flex:2">${t.time||wantTime?`<input type="time" id="e_time" value="${esc(t.time||'')}" style="flex:1">`:`<button type="button" class="s" id="e_addt" style="flex:1">+ إضافة وقت</button>`}</div></div>
     ${isExp?`<div class="fr"><label>الأولوية</label><div class="chips" id="e_pr">${faces.map(f=>`<button data-p="${f[0]}" class="${pr===f[0]?'on':''}">${f[1]} ${PL[f[0]]}</button>`).join('')}</div></div>`:''}
     ${sellKey(t)?`<div class="fr"><button class="p w" id="e_sell" style="margin-top:0">بيع (كاش / قسط)</button></div>`:''}
     ${cur==='rent'?`<div class="fr"><button class="s w" id="e_rcp" style="margin-top:0">إيصال استلام إيجار</button></div>`:''}
     <div class="sv"><button class="p w" id="e_ok">تعديل</button></div>`;
     s.querySelector('#cb').onclick=()=>s.remove();
-    if(allowed.length>1)s.querySelector('#pc').onclick=()=>{t._tmp=1;catsScreen(cur,k=>{cur=k;draw()},allowed)};
+    if(allowed.length>1)s.querySelector('#pc').onclick=()=>{t._tmp=1;const ea0=s.querySelector('#e_apt');if(ea0)selApt=ea0.value;catsScreen(cur,k=>{cur=k;draw()},allowed)};
+    const ead=s.querySelector('#e_addt');if(ead)ead.onclick=()=>{wantTime=true;draw()};
     s.querySelectorAll('#e_pr [data-p]').forEach(b=>b.onclick=()=>{pr=b.dataset.p;draw()});
     xBindPB(s,t);
     if(s.querySelector('#e_sell'))s.querySelector('#e_sell').onclick=()=>{const k=sellKey(t);s.remove();const o=document.querySelector('.sheet[data-dk]');if(o)o.remove();flatSaleSheet(k)};
@@ -1223,7 +1226,9 @@ function editSheet(id){
       delete t._tmp;
       const ec2=(s.querySelector('#e_cur')||{}).value||'EGP';
       if(ec2==='EGP'){t.amount=a;delete t.orig}else{t.orig={a,c:ec2};t.amount=Math.round(toEGP(a,ec2)*100)/100}
-      t.note=s.querySelector('#e_note').value.trim();t.date=s.querySelector('#e_date').value||t.date;const tm=s.querySelector('#e_time').value;if(tm)t.time=tm;else delete t.time;
+      t.note=s.querySelector('#e_note').value.trim();t.date=s.querySelector('#e_date').value||t.date;const tmEl=s.querySelector('#e_time');if(tmEl){const tm=tmEl.value;if(tm)t.time=tm;else delete t.time}
+      if(dupRs)t.reason=t.note;
+      const ea2=s.querySelector('#e_apt');if(ea2){if(ea2.value)t.aptId=ea2.value;else delete t.aptId}
       const rs=s.querySelector('#e_rs');
       if(cur!==base)t.type=hist?'h_'+cur:cur;
       if(rs){if(cur==='deposit')t.source=rs.value.trim();else t.reason=rs.value.trim()}
