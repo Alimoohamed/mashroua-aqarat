@@ -150,6 +150,8 @@ input,select,textarea{
 }
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--em2)}
 button:focus-visible,[data-colh]:focus-visible,a:focus-visible{outline:2px solid var(--em2);outline-offset:2px;border-radius:6px}
+#dbroken{position:sticky;top:0;z-index:400;background:#7f1d1d;color:#fecaca;padding:8px 12px;font-size:13px;text-align:center;line-height:1.6}
+body.broken header{top:var(--dbh,56px)}
 input.num{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
 
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.68);backdrop-filter:blur(5px);z-index:20;display:flex;align-items:flex-end}
@@ -503,6 +505,9 @@ const NI={
 let statMode='exp';
 let uiOpen={};
 function render(){
+  let db=document.getElementById('dbroken');
+  if(dataBroken&&!db){db=document.createElement('div');db.id='dbroken';db.textContent='وضع القراءة فقط: البيانات المسجلة مش قابلة للقراءة، وأي إضافة مش هتتحفظ. استرجع نسخة احتياطية من المزيد';document.body.insertBefore(db,document.body.firstChild);document.body.classList.add('broken');requestAnimationFrame(()=>document.body.style.setProperty('--dbh',db.offsetHeight+'px'))}
+  if(!dataBroken&&db){db.remove();document.body.classList.remove('broken')}
   const app=$('#app');
   if(!unlocked){app.innerHTML=lockHTML();bindLock();return}
   if(tab!=='home')uiOpen={};
@@ -517,7 +522,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v27</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v28</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -1025,6 +1030,7 @@ function catsScreen(pick,cb,allowed){
   draw();
 }
 function addSheet(type,flatId,aptId){
+  if(dataBroken){toast('وضع القراءة فقط — استرجع نسخة احتياطية من المزيد الأول');return}
   let cur=type||'withdraw';
   const s=document.createElement('div');s.className='pg';document.body.appendChild(s);
   let keep={};
@@ -1188,6 +1194,7 @@ function paySheet(fid,n){
 const PL={'أساسي':'مصاريف','عادي':'استثمار'};
 const prioOf=t=>{if(!SIDE[t.type]||SIDE[t.type]!=='exp')return '';if(t.prio)return t.prio==='ترفيهي'?'أساسي':t.prio;const b=baseType(t.type);return b==='purchase'?'عادي':'أساسي'};
 function editSheet(id){
+  if(dataBroken){toast('وضع القراءة فقط — استرجع نسخة احتياطية من المزيد الأول');return}
   const t=S.tx.find(x=>x.id===id);if(!t)return;
   if(t.type==='h_hold')return holdSheet(t);
   const hist=!!t.hist||/^h_/.test(t.type);
@@ -1332,7 +1339,9 @@ return `<div style="margin:-2px 0 6px;display:flex;gap:6px;align-items:center"><
 const frowHtml=(p,nc,ac,dc,w)=>`<div class="frow" data-pid="${esc(p.id||'')}"><div style="display:flex;gap:6px;margin-bottom:6px"><input class="${nc}" placeholder="اسم الشريك" value="${esc(p.name||'')}" style="flex:2"><input class="num ${ac}" placeholder="المبلغ" inputmode="decimal" value="${p.amount||''}" style="flex:1"><button class="s ${dc}" type="button" aria-label="حذف الشريك" style="width:auto">✕</button></div>${shareRow(p)}${w?`<div style="margin:-2px 0 6px"><label style="display:flex;gap:5px;align-items:center;font-size:12px;color:var(--m)"><input type="checkbox" class="ffw" style="width:auto" ${p.w?'checked':''}> من محفظة الشريك (رصيده عندك)</label></div>`:''}</div>`;
 const rShare=r=>{const sv=(r.querySelector('.ffs')||{}).value;if(sv==='c'){const pc=numIn((r.querySelector('.ffc')||{}).value);return pc>0&&pc<=100?pc/100:null}return sv?+sv:null};
 document.addEventListener('change',e=>{const el=e.target;if(el&&el.classList&&el.classList.contains('ffs')){const inp=el.parentElement.querySelector('.ffc');if(inp)inp.style.display=el.value==='c'?'':'none'}});
-const numNorm=v=>String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(/[٬,]/g,'');
+const numNorm=v=>{let s=String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(/٬/g,'');
+  if(!s.includes('.')&&(s.match(/,/g)||[]).length===1){const m=s.match(/^(-?\d*),(\d{1,2})$/);if(m)return m[1]+'.'+m[2]}
+  return s.replace(/,/g,'')};
 const numIn=v=>parseFloat(numNorm(v))||0;
 document.addEventListener('input',e=>{const el=e.target;if(!el||!el.classList||!el.classList.contains('num'))return;
   const raw=numNorm(el.value).replace(/[^\d.]/g,'');
@@ -1747,7 +1756,8 @@ function doImport(s){
    <div class="n" style="color:var(--m);font-size:12px;line-height:1.9;margin-top:6px">هنحتفظ بنسخة من بياناتك الحالية على الموبايل، وتقدر ترجع لها من "تراجع عن آخر استيراد" في المزيد. ويفضل تنزل نسخة احتياطية مشفرة قبل الاستيراد.</div>
    <button class="p w" id="im_ok" style="margin-top:10px">استيراد واستبدال</button><button class="s w" id="im_no" style="margin-top:6px">إلغاء</button>`,null);
   sh.querySelector('#im_no').onclick=()=>sh.remove();
-  sh.querySelector('#im_ok').onclick=()=>{try{localStorage.setItem(LS+'_pre',JSON.stringify(S))}catch(e){toast('مساحة التخزين ممتلئة — مش هقدر أحتفظ بنسخة تراجع')}
+  sh.querySelector('#im_ok').onclick=()=>{let snap=true;try{localStorage.setItem(LS+'_pre',JSON.stringify(S))}catch(e){snap=false}
+    if(!snap){toast('مساحة التخزين ممتلئة — الاستيراد اتلغى حفاظاً على بياناتك. فرّغ مساحة الأول');return}
     dataBroken=false;S=normS(s);save();phMig().then(()=>{toast('اتستورد · تقدر ترجع عن الاستيراد من المزيد');render()});sh.remove()};
 }
 function importJson(e){
