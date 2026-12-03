@@ -485,7 +485,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v10</span></div><div class="ics"><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v11</span></div><div class="ics"><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -546,7 +546,8 @@ function alerts(){const out=[],td=today(),cm=td.slice(0,7),lim=addD(td,7);
   S.flats.filter(f=>!f.fromHist&&f.plan).forEach(f=>(f.plan||[]).forEach(p=>{if(planPaid(f,p)||!p.due)return;
     if(p.due<td)out.push({k:'inst',sev:2,txt:'قسط متأخر: '+f.name+' · '+fmt(p.amount)+' · كان ميعاده '+p.due});
     else if(p.due<=lim)out.push({k:'inst',sev:1,txt:'قسط قرب ميعاده: '+f.name+' · '+fmt(p.amount)+' · '+p.due})}));
-  S.apts.filter(a=>a.rent>0).forEach(a=>{if(+td.slice(8,10)>=3&&!S.tx.some(t=>t.aptId===a.id&&(t.type==='rent'||t.type==='h_rent')&&(t.date||'').slice(0,7)===cm))out.push({k:'rent',id:a.id,sev:1,txt:'إيجار '+a.name+' ('+fmt(a.rent)+'/شهر) مش متسجل الشهر ده'})});
+  S.apts.filter(a=>a.rent>0).forEach(a=>{const dd=+a.dueDay||3,day=+td.slice(8,10);
+  if(day>=dd&&!rentPaidIn(a,cm)){const late=day-dd;out.push({k:'rent',id:a.id,sev:late>=5?2:1,txt:'إيجار '+a.name+(a.tenant?' ('+a.tenant+')':'')+' ('+fmt(a.rent)+'/شهر) مش متسجل الشهر ده'+(a.dueDay?' · ميعاد القبض يوم '+dd:'')})}});
   calc().unsoldHist.forEach(t=>{const d=dOld(t.date);if(d>180)out.push({k:'prop',id:(flatKeyOf(t.note)||{}).key||'h:'+t.id,sev:0,txt:histLabel(t)+' من غير بيع من '+d+' يوم'})});
   S.flats.filter(f=>f.status==='owned').forEach(f=>{const d=dOld(f.date);if(d>180)out.push({k:'prop',id:'f:'+f.id,sev:0,txt:f.name+' من غير بيع من '+d+' يوم'})});
   return out}
@@ -744,8 +745,12 @@ function flPicker(){
 }
 function apts(){
   const none=aptTotals('__none');
-  return S.apts.map(a=>{const t=aptTotals(a.id);
-    return `<div class="card"><b>${esc(a.name)}</b>${a.rent?`<span class="tag">إيجار ${fmt(a.rent)}/شهر</span>`:''}
+  return S.apts.map(a=>{const t=aptTotals(a.id),cm=today().slice(0,7);
+    const paid=a.rent>0&&rentPaidIn(a,cm);
+    const log=a.rent>0?`<div style="margin-top:8px;display:flex;gap:4px;flex-wrap:wrap">${lastMonths(6).map(m=>{const p2=rentPaidIn(a,m);return `<span class="tag" style="${p2?'':'opacity:.45'}" title="${m}">${MN[+m.slice(5)-1].slice(0,6)} ${p2?'✓':'—'}</span>`}).join('')}</div>`:'';
+    return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(a.name)}</b><button class="s" data-aedit="${a.id}" style="width:auto;padding:4px 12px">تعديل</button></div>
+    ${a.rent?`<span class="tag">إيجار ${fmt(a.rent)}/شهر</span>`:''}${a.tenant?` <span class="tag">المستأجر: ${esc(a.tenant)}</span>`:''}${a.dueDay?` <span class="tag">القبض يوم ${a.dueDay}</span>`:''}
+    ${a.rent?`<div class="n" style="margin-top:6px;font-size:12px;color:${paid?'#34d399':'#fbbf24'}">${paid?'إيجار الشهر ده اتقبض ✓':'إيجار الشهر ده لسه مش متسجل'}</div>${log}`:''}
     <div class="n" style="color:var(--m);font-size:12px;margin-top:4px">${a.price?'سعر الشراء '+fmt(a.price)+' · ':''}${esc(a.funding?'تمويل: '+a.funding:'')}${a.note?' · '+esc(a.note):''}</div>
     <div class="grid" style="margin-top:10px"><div class="kpi"><small>الإيجارات</small><b class="pos">${fmt(t.rent)}</b></div><div class="kpi"><small>المصروفات</small><b class="neg">${fmt(t.exp)}</b></div><div class="kpi big"><small>الصافي</small><b>${fmt(t.net)}</b></div></div>
     <button class="s w" data-ae="${a.id}">+ إيجار أو مصروف</button></div>`}).join('')
@@ -768,7 +773,14 @@ function wAddSheet(){
     const a=numIn(s.querySelector('#wa_a').value);if(a>0){const wc=s.querySelector('#wa_c').value||'EGP';const wtx={id:uid(),type:'pw',pw:'in',partner:n,amount:wc==='EGP'?a:Math.round(toEGP(a,wc)*100)/100,date:today(),note:'إيداع افتتاحي'};if(wc!=='EGP')wtx.orig={a,c:wc};S.tx.push(wtx)}
     save();s.remove();render();toast('اتعملت المحفظة')};
 }
-const notifLate=()=>{try{const D=instDue();if(!D.lateN||!('Notification' in window)||Notification.permission!=='granted')return;const k='aw_ntf_'+today();if(localStorage.getItem(k))return;localStorage.setItem(k,'1');new Notification('شراكة عقارية',{body:'عندك '+D.lateN+' قسط متأخر بإجمالي '+fmt(D.late)+' '+cSym(dCur())})}catch(e){}};
+const lastMonths=n=>{const out=[],d=new Date();for(let i=n-1;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);out.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'))}return out};
+const rentPaidIn=(a,m)=>S.tx.some(t=>t.aptId===a.id&&(t.type==='rent'||t.type==='h_rent')&&(t.date||'').startsWith(m));
+const notifLate=()=>{try{if(!('Notification' in window)||Notification.permission!=='granted')return;
+  const D=instDue(),td=today(),cm=td.slice(0,7),day=+td.slice(8,10);
+  const dueR=S.apts.filter(a=>a.rent>0&&day>=(+a.dueDay||3)&&!rentPaidIn(a,cm));
+  if(!D.lateN&&!dueR.length)return;const k='aw_ntf_'+today();if(localStorage.getItem(k))return;localStorage.setItem(k,'1');
+  const parts=[];if(D.lateN)parts.push(D.lateN+' قسط متأخر بإجمالي '+fmt(D.late)+' '+cSym(dCur()));if(dueR.length)parts.push('إيجار مستحق القبض: '+dueR.map(a=>a.name).join('، '));
+  new Notification('شراكة عقارية',{body:parts.join(' · ')});}catch(e){}};
 function curSheet(){
   const s=sheet(`<h2 style="margin-top:0">العملة وأسعار الصرف</h2>
   <div class="fr"><label>عملة العرض (كل الأرقام بتتحول ليها)</label><select id="c_d">${CURS.map(c=>`<option value="${c[0]}" ${dCur()===c[0]?'selected':''}>${c[1]} · ${c[0]}</option>`).join('')}</select></div>
@@ -812,6 +824,7 @@ function bindMain(){
   document.querySelectorAll('[data-sold]').forEach(b=>b.onclick=()=>addSheet('sale',b.dataset.sold));
   document.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{const [i,n]=b.dataset.pay.split(':');paySheet(i,+n)});
   document.querySelectorAll('[data-ae]').forEach(b=>b.onclick=()=>addSheet('rent',null,b.dataset.ae));
+  document.querySelectorAll('[data-aedit]').forEach(b=>b.onclick=e=>{e.stopPropagation();aptEditSheet(b.dataset.aedit)});
   const g=id=>document.getElementById(id);
   if(g('newapt'))g('newapt').onclick=aptSheet;
   if(g('xlsx'))g('xlsx').onclick=exportXlsx;
@@ -1524,10 +1537,20 @@ function openSheet(){
 }
 function applyNight(){if(localStorage.getItem('aw_night')===null)localStorage.setItem('aw_night','1');document.body.classList.toggle('dark',localStorage.getItem('aw_night')!=='0');const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=document.body.classList.contains('dark')?'#0b1f17':'#f2f5f3'}
 function aptSheet(){
-  const s=sheet(`<h2 style="margin-top:0">إضافة ملك</h2><label>الاسم</label><input id="a_n"><label>سعر الشراء (اختياري)</label><input class="num" id="a_p" inputmode="decimal"><label>الإيجار الشهري (اختياري)</label><input class="num" id="a_r" inputmode="decimal"><label>اتدفعت من</label><input id="a_f" placeholder="شخصي / المشروع"><button class="p w" id="a_s">حفظ</button><button class="s w" id="a_c">إلغاء</button>`);
+  const s=sheet(`<h2 style="margin-top:0">إضافة ملك</h2><label>الاسم</label><input id="a_n"><label>سعر الشراء (اختياري)</label><input class="num" id="a_p" inputmode="decimal"><label>الإيجار الشهري (اختياري)</label><input class="num" id="a_r" inputmode="decimal"><label>اسم المستأجر (اختياري)</label><input id="a_t"><label>يوم القبض من الشهر (اختياري)</label><input class="num" id="a_d" inputmode="numeric" placeholder="مثلا: 5"><label>اتدفعت من</label><input id="a_f" placeholder="شخصي / المشروع"><button class="p w" id="a_s">حفظ</button><button class="s w" id="a_c">إلغاء</button>`);
   s.querySelector('#a_c').onclick=()=>s.remove();
   s.querySelector('#a_s').onclick=()=>{const n=s.querySelector('#a_n').value.trim();if(!n){toast('اكتب الاسم');return}
-    S.apts.push({id:uid(),name:n,price:numIn(s.querySelector('#a_p').value)||null,rent:numIn(s.querySelector('#a_r').value)||null,funding:s.querySelector('#a_f').value.trim(),note:''});save();s.remove();render()};
+    let dd=Math.round(numIn(s.querySelector('#a_d').value));if(!(dd>=1&&dd<=28))dd=null;
+    S.apts.push({id:uid(),name:n,price:numIn(s.querySelector('#a_p').value)||null,rent:numIn(s.querySelector('#a_r').value)||null,tenant:s.querySelector('#a_t').value.trim()||null,dueDay:dd,funding:s.querySelector('#a_f').value.trim(),note:''});save();s.remove();render()};
+}
+function aptEditSheet(id){
+  const a=S.apts.find(x=>x.id===id);if(!a)return;
+  const s=sheet(`<h2 style="margin-top:0">تعديل ${esc(a.name)}</h2><label>الاسم</label><input id="a_n" value="${esc(a.name)}"><label>سعر الشراء (اختياري)</label><input class="num" id="a_p" inputmode="decimal" value="${a.price||''}"><label>الإيجار الشهري (اختياري)</label><input class="num" id="a_r" inputmode="decimal" value="${a.rent||''}"><label>اسم المستأجر (اختياري)</label><input id="a_t" value="${esc(a.tenant||'')}"><label>يوم القبض من الشهر (اختياري)</label><input class="num" id="a_d" inputmode="numeric" value="${a.dueDay||''}" placeholder="مثلا: 5"><label>اتدفعت من</label><input id="a_f" value="${esc(a.funding||'')}"><button class="p w" id="a_s">حفظ</button><button class="s w" id="a_c">إلغاء</button>`);
+  s.querySelector('#a_c').onclick=()=>s.remove();
+  s.querySelector('#a_s').onclick=()=>{const n=s.querySelector('#a_n').value.trim();if(!n){toast('اكتب الاسم');return}
+    let dd=Math.round(numIn(s.querySelector('#a_d').value));if(!(dd>=1&&dd<=28))dd=null;
+    a.name=n;a.price=numIn(s.querySelector('#a_p').value)||null;a.rent=numIn(s.querySelector('#a_r').value)||null;a.tenant=s.querySelector('#a_t').value.trim()||null;a.dueDay=dd;a.funding=s.querySelector('#a_f').value.trim();
+    save();s.remove();render();toast('اتعدلت')};
 }
 
 /* ---------- export / import ---------- */
