@@ -17,7 +17,7 @@
   --border:rgba(167,243,208,.12);
   --border-strong:rgba(52,211,153,.32);
   --t:#f1f5f2;
-  --m:#94a39b;
+  --m:#adbcb3;
   --em:#10b981;
   --em2:#34d399;
   --gold:#f59e0b;
@@ -35,7 +35,7 @@ body:not(.dark){
   --border:rgba(6,60,40,.14);
   --border-strong:rgba(5,122,85,.4);
   --t:#14211a;
-  --m:#5c7066;
+  --m:#51655b;
   --g:#d1fae5;
 }
 body:not(.dark) .card,body:not(.dark) .pc,body:not(.dark) .ml{background:linear-gradient(180deg,#ffffff,#f4f8f6)}
@@ -460,12 +460,12 @@ function calc(){
 const aptTotals=id=>{let rent=0,exp=0;S.tx.forEach(t=>{if(t.aptId!==id&&!(id==='__none'&&!t.aptId))return;if(t.type==='rent'||t.type==='h_rent')rent+=t.amount;if(t.type==='aexp'||t.type==='h_aexp')exp+=t.amount});return{rent,exp,net:rent-exp}};
 
 /* ---------- rendering ---------- */
-const ICON={"home": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/></svg>", "ops": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6\"/></svg>", "flats": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 21V5l8-3 8 3v18zM9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4\"/></svg>", "apts": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"12\" r=\"4\"/><path d=\"M12 12h9M18 12v4M21 12v3\"/></svg>", "more": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg>"};
+const ICON={"home": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/></svg>", "ops": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3h12v19l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6\"/></svg>", "flats": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 21V5l8-3 8 3v19zM9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4\"/></svg>", "apts": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"12\" r=\"4\"/><path d=\"M12 12h9M18 12v4M21 12v3\"/></svg>", "more": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg>"};
 const PML={cash:'كاش',instapay:'إنستاباي',bank:'تحويل بنكي'};
 const TYPES={deposit:'إيداع',withdraw:'سحب',purchase:'شراء شقة',sale:'بيع / قسط',personal:'مصروف شخصي',rent:'إيجار',aexp:'مصروف شقة',h_sale:'بيع (أرباح)',h_purchase:'شراء',h_withdraw:'سحب',h_deposit:'إيداع',h_rent:'إيجار',h_aexp:'مصروف شقة',h_hold:'تأمين (مسترد)',pw:'محفظة شريك'};
 const SIGN={deposit:1,withdraw:-1,purchase:-1,sale:1,personal:0,rent:1,aexp:-1,h_sale:1,h_purchase:-1,h_withdraw:-1,h_deposit:1,h_rent:1,h_aexp:-1,pw:0};
 const MI={
- apmore:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 21V6l6-3v18H4zm8-15 8 3v12h-8V6zM6 9h2v2H6zm0 4h2v2H6zm0 4h2v2H6zm8-6h2v2h-2zm0 4h2v2h-2zm0 4h2v2h-2z"/></svg>',
+ apmore:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 21V6l6-3v19H4zm8-15 8 3v12h-8V6zM6 9h2v2H6zm0 4h2v2H6zm0 4h2v2H6zm8-6h2v2h-2zm0 4h2v2h-2zm0 4h2v2h-2z"/></svg>',
  flatsmore:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 20h18v-2H3zM5 16h3v-5H5zm5 0h3V7h-3zm5 0h3V4h-3z"/></svg>',
  catsopen:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
  setopen:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 7h10v2H4zm12 0h4v2h-4zm-2-1h4v4h-4zM4 15h4v2H4zm6 0h10v2H10zm-2-1h4v4H8z" transform="translate(0 2) scale(.92)"/></svg>',
@@ -479,7 +479,8 @@ const MI={
  chpw:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M14.5 3a6.5 6.5 0 0 0-6.2 8.4L3 16.7V21h4.3v-3h3v-3h2.6l1.4-1.4A6.5 6.5 0 1 0 14.5 3zm1 4a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/></svg>',
  bio:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 3a7 7 0 0 0-7 7v1h2v-1a5 5 0 0 1 10 0v4h2v-4a7 7 0 0 0-7-7zm0 4a3 3 0 0 0-3 3v5h2v-5a1 1 0 0 1 2 0v8h2v-8a3 3 0 0 0-3-3zm-5 8h2v6H7zm8 1h2v5h-2z"/></svg>',
  night:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5z"/></svg>',
- wipe:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 7h12l-1.2 13a2 2 0 0 1-2 1.8H9.2A2 2 0 0 1 7.2 20zM9 4h6v2h5v2H4V6h5z"/></svg>'};
+ wipe:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 7h12l-1.2 13a2 2 0 0 1-2 1.8H9.2A2 2 0 0 1 7.2 20zM9 4h6v2h5v2H4V6h5z"/></svg>',
+ cash:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 6h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm9 3a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM5 8v2a2 2 0 0 1-2-2zm14 0h2a2 2 0 0 1-2 2zm2 6a2 2 0 0 1-2 2h2zM5 16a2 2 0 0 1 2 2H5z"/></svg>'};
 const NI={
  home:'<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg>',
  budget:'<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M3 20h18v-2H3zM5 16h3v-5H5zm5 0h3V7h-3zm5 0h3V4h-3z"/></svg>',
@@ -504,7 +505,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v18</span></div><div class="ics"><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v19</span></div><div class="ics"><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -522,7 +523,7 @@ function donut(parts){
   else parts.filter(p=>p.v>0).forEach(p=>{const l=p.v/tot*CI;segs+=`<circle cx="80" cy="80" r="${R}" fill="none" stroke="${p.c}" stroke-width="24" stroke-dasharray="${l} ${CI-l}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"/>`;off+=l});
   return `<svg viewBox="0 0 160 160" width="164" height="164">${segs}</svg>`;
 }
-const CATS={exp:[['purchase','شراء شقق','#38bdf8'],['withdraw','سحب ومصاريف شخصية','#34d399'],['aexp','مصروف أملاكي','#f59e0b']],inc:[['sale','المبيعات','#38bdf8'],['rent','ايجار الشقه','#34d399']]};
+const CATS={exp:[['purchase','شراء شقق','#38bdf8'],['withdraw','سحب ومصاريف شخصية','#34d399'],['aexp','مصروف أملاكي','#f59e0b']],inc:[['sale','المبيعات','#38bdf8'],['rent','إيجار الشقه','#34d399']]};
 const SIDE={purchase:'exp',h_purchase:'exp',withdraw:'exp',h_withdraw:'exp',aexp:'exp',h_aexp:'exp',sale:'inc',h_sale:'inc',rent:'inc',h_rent:'inc'};
 const baseType=t=>t.replace(/^h_/,'');
 function allStats(){
@@ -565,8 +566,8 @@ const arD=d=>{if(!d)return '';const x=pD(d);return isNaN(x)?String(d):x.getDate(
 const bi=x=>'<bdi>'+esc(x)+'</bdi>';
 function alerts(){const out=[],td=today(),cm=td.slice(0,7),lim=addD(td,7);
   S.flats.filter(f=>!f.fromHist&&f.plan).forEach(f=>(f.plan||[]).forEach(p=>{if(planPaid(f,p)||!p.due)return;
-    if(p.due<td)out.push({k:'inst',sev:2,txt:'قسط متأخر · '+fmt(p.amount)+' · كان ميعاده '+arD(p.due)+' · '+f.name});
-    else if(p.due<=lim)out.push({k:'inst',sev:1,txt:'قسط قرب ميعاده · '+fmt(p.amount)+' · '+arD(p.due)+' · '+f.name})}));
+    if(p.due<td)out.push({k:'inst',sev:2,f:f.id,n:p.n,txt:'قسط متأخر · '+fmt(p.amount)+' · كان ميعاده '+arD(p.due)+' · '+f.name});
+    else if(p.due<=lim)out.push({k:'inst',sev:1,f:f.id,n:p.n,txt:'قسط قرب ميعاده · '+fmt(p.amount)+' · '+arD(p.due)+' · '+f.name})}));
   S.apts.filter(a=>a.rent>0).forEach(a=>{const dd=+a.dueDay||3,day=+td.slice(8,10);
   if(day>=dd&&!rentPaidIn(a,cm)){const late=day-dd;out.push({k:'rent',id:a.id,sev:late>=5?2:1,txt:'إيجار ('+fmt(a.rent)+'/شهر) مش متسجل الشهر ده'+(a.dueDay?' · ميعاد القبض يوم '+dd:'')+' · '+a.name+(a.tenant?' ('+a.tenant+')':'')})}});
   const staleD=((S.settings.staleMonths||6)*30),staleTip=' — اقتراح: خفّض السعر أو أجّرها';
@@ -575,7 +576,7 @@ function alerts(){const out=[],td=today(),cm=td.slice(0,7),lim=addD(td,7);
   return out}
 function dashAlertHtml(C){
   const D=instDue(),al=alerts(),A=allStats();
-  const alH=al.length?`<div class="pc"><h3>تنبيهات ذكية</h3>${al.map(a=>`<div class="pr" ${a.k==='inst'?'data-inst':a.k==='rent'?`data-ae="${a.id}"`:`data-d="prop:${esc(a.id)}"`} style="cursor:pointer"><b style="color:${a.sev===2?'#f87171':a.sev===1?'#fbbf24':'#94a3b8'}">●</b><span>${esc(a.txt)}</span>${a.k==='rent'?`<button class="s" data-rp="${a.id}" style="width:auto;padding:5px 12px;margin-inline-start:auto;background:#065f46;color:#d1fae5;border:1px solid #10b981;white-space:nowrap">✓ سجلت الإيجار</button>`:''}</div>`).join('')}</div>`:'';
+  const alH=al.length?`<div class="pc"><h3>تنبيهات ذكية</h3>${al.map(a=>`<div class="pr" ${a.k==='inst'?'data-inst':a.k==='rent'?`data-ae="${a.id}"`:`data-d="prop:${esc(a.id)}"`} style="cursor:pointer"><b style="color:${a.sev===2?'#f87171':a.sev===1?'#fbbf24':'#94a3b8'}">●</b><span>${esc(a.txt)}</span>${a.k==='rent'?`<button class="s" data-rp="${a.id}" style="width:auto;padding:5px 12px;margin-inline-start:auto;background:#065f46;color:#d1fae5;border:1px solid #10b981;white-space:nowrap">✓ سجلت الإيجار</button>`:''}${a.k==='inst'?`<button class="s" data-pay="${a.f}:${a.n}" style="width:auto;padding:5px 12px;margin-inline-start:auto;background:#065f46;color:#d1fae5;border:1px solid #10b981;white-space:nowrap">تم الدفع</button>`:''}</div>`).join('')}</div>`:'';
   return `${alH}<div class="pc"><h3>غرفة القيادة المالية</h3><div class="grid">
    <div class="kpi dk"><small>رأس المال المستثمر</small><b style="color:#fbbf24">${fmt(C.capital)}</b></div>
    <div class="kpi dk"><small>عدد العمليات</small><b style="color:#38bdf8">${S.tx.filter(t=>inPer(t.date)).length}</b></div>
@@ -887,7 +888,7 @@ function bindMain(){
 }
 function lockHTML(){
   const setup=!hasPw();
-  return `<div class="lock"><div style="font-size:54px;line-height:1"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="#34d399" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l8-3 8 3v18zM9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4"/></svg></div><h2 style="font-size:24px;color:#fff">شراكة عقارية</h2>
+  return `<div class="lock"><div style="font-size:54px;line-height:1"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="#34d399" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l8-3 8 3v19zM9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4"/></svg></div><h2 style="font-size:24px;color:#fff">شراكة عقارية</h2>
   <div style="opacity:.85;margin-bottom:14px;font-size:14px">${setup?'اختار كلمة سر للتطبيق (6 حروف أو أرقام على الأقل)':'اكتب كلمة السر'}</div>
   <input type="password" id="pw" autocomplete="${setup?'new-password':'current-password'}" placeholder="كلمة السر">
   ${setup?'<input type="password" id="pw2" placeholder="أعد كتابتها" style="margin-top:8px">':''}
@@ -957,7 +958,7 @@ function ensureFlat(fid,date){
 }
 const unsoldList=()=>calc().unsoldHist;
 const nowT=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-const CATS2={inc:[['deposit','إضافة رصيد','#38bdf8'],['sale','المبيعات (بيع كاش / قسط)','#fbbf24'],['rent','ايجار الشقه','#c084fc']],exp:[['purchase','شراء شقق','#38bdf8'],['withdraw','سحب رصيد','#34d399'],['personal','مصروف شخصي','#f87171'],['aexp','مصروف أملاكي','#f59e0b']]};
+const CATS2={inc:[['deposit','إضافة رصيد','#38bdf8'],['sale','المبيعات (بيع كاش / قسط)','#fbbf24'],['rent','إيجار الشقه','#c084fc']],exp:[['purchase','شراء شقق','#38bdf8'],['withdraw','سحب رصيد','#34d399'],['personal','مصروف شخصي','#f87171'],['aexp','مصروف أملاكي','#f59e0b']]};
 const catName=k=>{for(const s of ['inc','exp'])for(const c of CATS2[s])if(c[0]===k)return c;return CATS2.exp[0]};
 const catSide=k=>CATS2.inc.some(c=>c[0]===k)?'inc':'exp';
 function catList(side,allowed,q){
@@ -1011,7 +1012,7 @@ function addSheet(type,flatId,aptId){
     <div class="fr amt"><select id="f_cur" style="flex:none;width:84px">${curOpts(keep.f_cur||dCur())}</select><input class="num" id="f_amt" inputmode="decimal" placeholder="المبلغ" value="${esc(keep.f_amt||'')}"></div>
     <div class="fr pick" id="pc"><span class="ci" style="background:${ccol}"></span><b>${cname}</b><span class="dd">▾</span></div>
     ${req}
-    <div class="fr pick"><span class="ci" style="background:rgba(16,185,129,.22)">💵</span><div><b>الكاش (السيولة)</b><div class="n" style="color:var(--m)">${fmt(calc().cash)} ${cSym(dCur())}</div></div></div>
+    <div class="fr pick"><span class="ci" style="background:rgba(16,185,129,.22);color:#34d399">${MI.cash}</span><div><b>الكاش (السيولة)</b><div class="n" style="color:var(--m)">${fmt(calc().cash)} ${cSym(dCur())}</div></div></div>
     <div class="fr"><label>طريقة الدفع</label><select id="f_pm"><option value="">-</option>${Object.keys(PML).map(k=>`<option value="${k}" ${keep.f_pm===k?'selected':''}>${PML[k]}</option>`).join('')}</select></div>
     <div class="fr"><label>الملاحظات</label><input id="f_note" value="${esc(keep.f_note||'')}"></div>
     <div class="fr"><label>تاريخ ووقت المعاملة</label><div style="display:flex;gap:8px"><input type="date" id="f_date" value="${keep.f_date||today()}" style="flex:2"><input type="time" id="f_time" value="${keep.f_time||nowT()}" style="flex:1"></div></div>
@@ -1153,11 +1154,11 @@ function editSheet(id){
     const [,cname,ccol]=catName(cur),isExp=catSide(cur)==='exp'&&cur!=='personal';
     const flat=S.flats.find(f=>f.id===t.flatId),apt=S.apts.find(a=>a.id===t.aptId);
     const faces=[['أساسي','🙂','#10b981'],['عادي','😐','#f59e0b']];
-    s.innerHTML=`<div class="ph"><button class="bk" id="cb">→</button><b>تعديل معاملة</b><button class="bk" id="del" style="transform:none">🗑️</button></div>
+    s.innerHTML=`<div class="ph"><button class="bk" id="cb">→</button><b>تعديل معاملة</b><button class="bk" id="del" style="transform:none;color:#f87171">${MI.wipe}</button></div>
     <div class="fr amt"><select id="e_cur" style="flex:none;width:84px">${curOpts(t.orig?t.orig.c:'EGP')}</select><input class="num" id="e_amt" inputmode="decimal" value="${t.orig?t.orig.a:t.amount}" style="color:${catSide(cur)==='inc'?'#34d399':'#f87171'}"></div>
     <div class="fr pick" id="pc" style="${allowed.length>1?'':'opacity:.7'}"><span class="ci" style="background:${ccol}"></span><b>${cname}</b>${allowed.length>1?'<span class="dd">▾</span>':''}</div>
     ${flat||apt?`<div class="fr"><label>${flat?'الشقة':'الملك'}</label><b>${esc((flat||apt).name)}</b>${t.kind?` <span class="tag">${t.kind==='cash'?'كاش':'قسط'}</span>`:''}</div>`:''}
-    <div class="fr pick"><span class="ci" style="background:rgba(16,185,129,.22)">💵</span><div><b>الكاش (السيولة)</b>${hist?'<div class="n" style="color:var(--m)">عملية من السجل: بتتحسب في الإحصائيات بس، مش في رصيد الكاش</div>':''}</div></div>
+    <div class="fr pick"><span class="ci" style="background:rgba(16,185,129,.22);color:#34d399">${MI.cash}</span><div><b>الكاش (السيولة)</b>${hist?'<div class="n" style="color:var(--m)">عملية من السجل: بتتحسب في الإحصائيات بس، مش في رصيد الكاش</div>':''}</div></div>
     <div class="fr"><label>الملاحظات</label><input id="e_note" value="${esc(t.note||'')}"></div>
     ${t.reason!==undefined||t.source!==undefined||cur==='withdraw'||cur==='deposit'||cur==='personal'?`<div class="fr"><label>${cur==='deposit'?'المصدر':'السبب'}</label><input id="e_rs" value="${esc((cur==='deposit'?t.source:t.reason)||'')}"></div>`:''}
     ${cur==='withdraw'||cur==='personal'?xFields(t):''}
@@ -1513,7 +1514,7 @@ function stmtXlsx(key){
 function photoView(key,i){
   const pr=S.props[key]||{},ph=(pr.photos||[])[i];if(!ph)return;const phData=phSrc(ph);
   const s=document.createElement('div');s.className='pg';
-  s.innerHTML=`<div class="ph"><button class="bk" id="vb">→</button><b>صورة ${i+1} من ${(pr.photos||[]).length}</b><button class="bk" id="vd" style="transform:none">🗑️</button></div><div style="padding:14px;text-align:center"><img src="${esc(phData)}" style="max-width:100%;border-radius:12px"></div>`;
+  s.innerHTML=`<div class="ph"><button class="bk" id="vb">→</button><b>صورة ${i+1} من ${(pr.photos||[]).length}</b><button class="bk" id="vd" style="transform:none;color:#f87171">${MI.wipe}</button></div><div style="padding:14px;text-align:center"><img src="${esc(phData)}" style="max-width:100%;border-radius:12px"></div>`;
   document.body.appendChild(s);
   s.querySelector('#vb').onclick=()=>s.remove();
   s.querySelector('#vd').onclick=()=>{if(!confirm('تحذف الصورة؟'))return;phDel(ph);pr.photos.splice(i,1);save();s.remove();document.querySelectorAll('.sheet[data-dk]').forEach(x=>x.remove());propSheet(key)};
@@ -1528,7 +1529,7 @@ function receiptSheet(t){
   <button class="p w" id="r_go">تحميل صورة الإيصال</button><button class="s w" id="r_x">إلغاء</button>`);
   s.querySelector('#r_x').onclick=()=>s.remove();
   s.querySelector('#r_go').onclick=()=>{const tn=s.querySelector('#r_t').value.trim();if(tn)t.tenant=tn;save();
-    receiptCanvas(t,apt?apt.name:'',tn,s.querySelector('#r_p').value.trim(),b=>{download('ايصال-ايجار-'+(t.date||today())+'.png',b);toast('اتنزلت صورة الإيصال')})};
+    receiptCanvas(t,apt?apt.name:'',tn,s.querySelector('#r_p').value.trim(),b=>{download('ايصال-إيجار-'+(t.date||today())+'.png',b);toast('اتنزلت صورة الإيصال')})};
 }
 function receiptCanvas(t,aptName,tenant,period,cb){
   const c=document.createElement('canvas');c.width=900;c.height=640;const x=c.getContext('2d');
@@ -1549,7 +1550,7 @@ function detailSheet(key){
   const [kind,a,b]=key.split(':');
   let title='',list=[],profitMode=false;
   const side=t=>SIDE[t.type];
-  const NAMES={purchase:'شراء شقق',withdraw:'سحب ومصاريف شخصية',aexp:'مصروف أملاكي',sale:'المبيعات',rent:'ايجار الشقه'};
+  const NAMES={purchase:'شراء شقق',withdraw:'سحب ومصاريف شخصية',aexp:'مصروف أملاكي',sale:'المبيعات',rent:'إيجار الشقه'};
   if(kind==='flat'){const n=flatGroups();const x=a==='__none'?n.none:n.arr.find(z=>z.key===a+(b!==undefined?':'+b:'')||z.key===key.slice(5));title=x?x.l:'شقة';list=S.tx.filter(t=>{if(t.type!=='h_sale'&&t.type!=='h_purchase')return false;const k=flatKeyOf(t.note);return key.slice(5)==='__none'?!k:(k&&k.key===key.slice(5))})}
   else if(kind==='profit'){title='أرباح الصفقات';list=S.tx.filter(t=>(t.type==='sale'||t.type==='h_sale')&&inPer(t.date));profitMode=true}
   else if(kind==='unsold'){title='شقق لسه ما اتباعتش';list=calc().unsoldHist}
