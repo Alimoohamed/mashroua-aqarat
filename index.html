@@ -438,6 +438,40 @@ async function bioUnlock(){
   }catch(e){return false}
 }
 
+const impTx=t=>!!t&&(t.type==='purchase'||t.type==='sale'||(t.type==='pw'&&t.pw==='credit'));
+const flatCred=t=>!!t&&t.type==='sale'&&t.flatId&&S.tx.some(x=>x.type==='pw'&&x.pw==='credit'&&x.xKey==='f:'+t.flatId);
+function delOpts(t){let m='تحذف العملية دي؟'+(t&&t.amount?' ('+fmt(t.amount)+(t.date?' · '+t.date:'')+')':'');
+  if(t&&t.type==='purchase')m+=' ده كمان بيشيل الشقة المرتبطة بالشراء.';
+  if(flatCred(t))m+=t.kind==='cash'?' الحذف هيمسح كمان تسوية الشركاء المرتبطة بالبيع ده من محافظهم.':' التسوية اللي اتحسبت للشركاء على الشقة دي هتبقى قديمة بعد الحذف، وهتلاقي زر إعادة الحساب في تفاصيل الشقة.';
+  return {title:'حذف العملية',msg:m,imp:impTx(t)}}
+function askDel(o){return new Promise(res=>{
+  const imp=!!o.imp&&(hasPw()||bioOn());
+  const s=document.createElement('div');s.className='sheet';s.style.zIndex=60;s.setAttribute('data-ask','1');
+  s.innerHTML='<div><h2 style="margin-top:0">'+esc(o.title||'تأكيد الحذف')+'</h2><div class="n" style="line-height:1.8;margin:6px 0 12px">'+esc(o.msg||'')+'</div>'+(imp?'<div class="n" style="color:var(--m);font-size:12px;margin-bottom:6px">حذف مهم: هنطلب البصمة أو كلمة السر.</div>':(o.imp?'<div class="n" style="color:var(--m);font-size:12px;margin-bottom:6px">فعّل البصمة أو كلمة السر من المزيد عشان الحذف المهم يتأكد بيها.</div>':''))+'<div id="ak_a"></div><button class="d w" id="ak_ok">'+esc(o.ok||'حذف')+'</button><button class="s w" id="ak_no">إلغاء</button></div>';
+  document.body.appendChild(s);
+  const done=v=>{s.remove();res(v)};
+  s.querySelector('#ak_no').onclick=()=>done(false);
+  s.addEventListener('click',e=>{if(e.target===s)done(false)});
+  const pinUi=()=>{const a=s.querySelector('#ak_a');a.innerHTML='<input id="ak_pw" type="password" inputmode="numeric" autocomplete="off" placeholder="كلمة السر" style="width:100%;margin-bottom:6px"><div class="n" id="ak_er" style="color:#f87171;min-height:18px"></div><button class="p w" id="ak_go">تأكيد</button>';
+    s.querySelector('#ak_ok').style.display='none';
+    const go=async()=>{const er=s.querySelector('#ak_er');if(Date.now()<until){er.textContent='استنى '+Math.ceil((until-Date.now())/1000)+' ثانية';return}
+      const pw=s.querySelector('#ak_pw').value;if(await checkPw(pw)){tries=0;until=0;saveLk();done(true)}
+      else{tries++;if(tries>=5){until=Date.now()+30000;tries=0}saveLk();er.textContent='كلمة السر غلط'}};
+    s.querySelector('#ak_go').onclick=go;s.querySelector('#ak_pw').onkeydown=e=>{if(e.key==='Enter')go()};s.querySelector('#ak_pw').focus()};
+  s.querySelector('#ak_ok').onclick=async()=>{
+    if(!imp){done(true);return}
+    if(bioOn()){if(await bioUnlock()){done(true);return}if(!hasPw()){toast('البصمة ما اتأكدتش');return}}
+    pinUi()};
+})}
+const settleDiff=fid=>{const key='f:'+fid;const cr=S.tx.filter(x=>x.type==='pw'&&x.pw==='credit'&&x.xKey===key);if(!cr.length)return null;const o=propInfo(key);if(!o||!o.fin)return null;
+  const want={},have={};o.fin.rows.forEach(r=>{if(r.payout>0)want[r.name]=Math.round(r.payout*100)/100});cr.forEach(x=>have[x.partner]=(have[x.partner]||0)+x.amount);
+  const d=[];new Set([...Object.keys(want),...Object.keys(have)]).forEach(n=>{const a=have[n]||0,b=want[n]||0;if(Math.abs(a-b)>0.5)d.push({n:n,a:a,b:b})});return d.length?d:null};
+async function settleRecalc(fid){const key='f:'+fid;const fl=S.flats.find(f=>f.id===fid);const done=!!fl&&(fl.status==='sold'||fl.status==='cash');const d0=(S.tx.find(x=>x.type==='pw'&&x.pw==='credit'&&x.xKey===key)||{}).date;
+  const ok=await askDel({title:done?'إعادة حساب التسوية':'إلغاء التسوية القديمة',msg:done?'هنمسح التسوية القديمة من محافظ الشركاء ونحسبها من جديد على أرقام البيع الحالية.':'الشقة مبقتش مكتملة البيع، فالتسوية القديمة هتتشال من محافظ الشركاء.',ok:done?'إعادة الحساب':'إلغاء التسوية',imp:true});
+  if(!ok)return false;
+  S.tx=S.tx.filter(x=>!(x.type==='pw'&&x.pw==='credit'&&x.xKey===key));
+  if(done)creditPartners(fid,d0);save();return true}
+
 /* ---------- calculations ---------- */
 function calc(){
   const o=S.settings;
@@ -524,7 +558,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v32</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v33</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -884,7 +918,7 @@ function bindMain(){
   document.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{flSt=b.dataset.fs;render()});
   document.querySelectorAll('[data-sm]').forEach(b=>b.onclick=()=>{statMode=b.dataset.sm;render()});
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;render()});
-  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('تحذف العملية دي؟')){S.tx=S.tx.filter(t=>t.id!==b.dataset.del);save();render()}});
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const t0=S.tx.find(t=>t.id===b.dataset.del);if(await askDel(delOpts(t0))){S.tx=S.tx.filter(t=>t.id!==b.dataset.del);save();render()}});
   document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{const q=b.dataset.sell.split(':');if(q[0]==='h')flatSaleSheet('h:'+q[1],q[2]);else flatSaleSheet(q[0],q[1])});
   document.querySelectorAll('[data-sellapt]').forEach(b=>b.onclick=e=>{e.stopPropagation();addSheet('sale','apt:'+b.dataset.sellapt)});
   document.querySelectorAll('[data-sold]').forEach(b=>b.onclick=()=>addSheet('sale',b.dataset.sold));
@@ -903,12 +937,12 @@ function bindMain(){
   if(g('instgo'))g('instgo').onclick=instSheet;
   if(g('jsonb'))g('jsonb').onclick=exportJson;
   if(g('restore')){g('restore').onclick=()=>g('file').click();g('file').onchange=importJson}
-  if(g('unimp'))g('unimp').onclick=()=>{try{const pre=localStorage.getItem(LS+'_pre');if(!pre){toast('مفيش نسخة ما قبل الاستيراد');return}
-    if(!confirm('ترجع بياناتك اللي كانت موجودة قبل آخر استيراد؟ البيانات الحالية هتتستبدل.'))return;
+  if(g('unimp'))g('unimp').onclick=async()=>{try{const pre=localStorage.getItem(LS+'_pre');if(!pre){toast('مفيش نسخة ما قبل الاستيراد');return}
+    if(!await askDel({title:'التراجع عن الاستيراد',msg:'ترجع بياناتك اللي كانت موجودة قبل آخر استيراد؟ البيانات الحالية هتتستبدل.',ok:'رجّع',imp:true}))return;
     const ps=JSON.parse(pre);if(!ps||ps.v!==1){toast('نسخة ما قبل الاستيراد مش صالحة');return}
     dataBroken=false;S=normS(ps);save();localStorage.removeItem(LS+'_pre');toast('رجّعنا بياناتك');render()}catch(e){toast('حصلت مشكلة في التراجع')}}
-  if(g('unmig'))g('unmig').onclick=()=>{try{const pre=localStorage.getItem(LS+'_migbak');if(!pre){toast('مفيش نسخة ما قبل التحديث');return}
-    if(!confirm('ترجع البيانات اللي كانت قبل تحديث ربط الشركاء؟ التحديث هيتوقف بعدها.'))return;
+  if(g('unmig'))g('unmig').onclick=async()=>{try{const pre=localStorage.getItem(LS+'_migbak');if(!pre){toast('مفيش نسخة ما قبل التحديث');return}
+    if(!await askDel({title:'التراجع عن تحديث الشركاء',msg:'ترجع البيانات اللي كانت قبل تحديث ربط الشركاء؟ التحديث هيتوقف بعدها.',ok:'رجّع',imp:true}))return;
     const ps=JSON.parse(pre);if(!ps||ps.v!==1){toast('النسخة مش صالحة');return}
     dataBroken=false;S=normS(ps);save();localStorage.removeItem(LS+'_migbak');localStorage.setItem(LS+'_migskip','1');toast('رجّعنا البيانات ووقفنا التحديث');render()}catch(e){toast('حصلت مشكلة في التراجع')}}
   if(g('catsopen'))g('catsopen').onclick=()=>catsScreen();
@@ -931,7 +965,7 @@ function bindMain(){
       if(n!==n2){e.textContent='الكلمتين الجداد مش زي بعض';return}
       await setPw(n);s.remove();toast('اتغيرت')};
   };
-  if(g('wipe'))g('wipe').onclick=async()=>{if(!(confirm('هتمسح كل البيانات من الموبايل ده: العمليات والشقق والصور وإعدادات القفل. متأكد؟')&&confirm('تأكيد أخير: اعمل نسخة احتياطية الأول. أمسح؟')))return;
+  if(g('wipe'))g('wipe').onclick=async()=>{if(!(await askDel({title:'مسح كل البيانات',msg:'هتمسح كل البيانات من الموبايل ده: العمليات والشقق والصور وإعدادات القفل. متأكد؟',ok:'كمّل',imp:true})&&await askDel({title:'تأكيد أخير',msg:'اعمل نسخة احتياطية الأول. أمسح كل حاجة؟',ok:'امسح كل شيء'})))return;
     localStorage.removeItem(LS);localStorage.removeItem(LS+'_bak');localStorage.removeItem(PW);localStorage.removeItem(BIO);localStorage.removeItem(LK);
     try{if(dbp){dbp.then(d=>d.close()).catch(()=>{});dbp=null}await new Promise(res=>{const q=indexedDB.deleteDatabase('aw_photos');q.onsuccess=q.onerror=q.onblocked=()=>res()})}catch(e){}
     PH={};S=emptyState();save();render();toast('اتمسحت كل البيانات من الموبايل')};
@@ -1083,7 +1117,7 @@ function addSheet(type,flatId,aptId){
     const pl=s.querySelector('#f_pl');if(pl)pl.querySelectorAll('button').forEach(b=>b.onclick=()=>{snap();keep.pl=b.dataset.v;draw()});
     const k1=s.querySelector('#f_kind');if(k1)k1.querySelectorAll('button').forEach(b=>b.onclick=()=>{k1.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on')});
     const ff2=s.querySelector('#f_fnd');if(ff2)ff2.querySelectorAll('button').forEach(b=>b.onclick=()=>{snap();keep.fnd=b.dataset.v;draw()});
-    const fad=s.querySelector('#f_finadd');if(fad){const rb=()=>s.querySelectorAll('.ffdel').forEach(b=>b.onclick=()=>b.closest('.frow').remove());fad.onclick=()=>{s.querySelector('#f_fin').insertAdjacentHTML('beforeend',frowHtml({},'ffn','ffa','ffdel',1));rb()};rb()}
+    const fad=s.querySelector('#f_finadd');if(fad){const rb=()=>s.querySelectorAll('.ffdel').forEach(b=>b.onclick=async()=>{const r=b.closest('.frow');const nm=((r.querySelector('input')||{}).value||'').trim();if(nm&&!await askDel({title:'شيل شريك',msg:'تشيل '+nm+' من الشركاء؟ ما هيتحفظش غير لما تضغط حفظ.',ok:'شيل'}))return;r.remove()});fad.onclick=()=>{s.querySelector('#f_fin').insertAdjacentHTML('beforeend',frowHtml({},'ffn','ffa','ffdel',1));rb()};rb()}
     xBindPB(s,{paidBy:keep.paidBy})
     const fa0=s.querySelector('#f_apt');if(fa0)fa0.onchange=()=>{const nw=s.querySelector('#f_aptnw');if(nw)nw.hidden=fa0.value!=='__new'};
     const tgtS=s.querySelector('#f_tgt');if(tgtS)tgtS.onchange=()=>{s.querySelector('#f_tgtnw').hidden=tgtS.value!=='__new'};
@@ -1239,10 +1273,11 @@ function editSheet(id){
     xBindPB(s,t);
     if(s.querySelector('#e_sell'))s.querySelector('#e_sell').onclick=()=>{const k=sellKey(t);s.remove();const o=document.querySelector('.sheet[data-dk]');if(o)o.remove();flatSaleSheet(k)};
     if(s.querySelector('#e_rcp'))s.querySelector('#e_rcp').onclick=()=>receiptSheet(t);
-    s.querySelector('#del').onclick=()=>{
+    s.querySelector('#del').onclick=async()=>{
       const hasCred=t.type==='sale'&&t.kind==='cash'&&t.flatId&&S.tx.some(x=>x.type==='pw'&&x.pw==='credit'&&x.xKey==='f:'+t.flatId);
-      if(!confirm(hasCred?'الحذف هيمسح كمان تسوية الشركاء المرتبطة بالبيع ده من محافظهم. متأكد؟':'تحذف العملية دي؟'))return;
-      if(linkedFlat&&t.type==='purchase'){const fl=S.flats.find(f=>f.id===t.flatId);if(S.tx.some(x=>x.type==='sale'&&x.flatId===t.flatId)){toast('احذف عمليات بيع الشقة الأول');return}S.flats=S.flats.filter(f=>f.id!==t.flatId)}
+      if(linkedFlat&&t.type==='purchase'&&S.tx.some(x=>x.type==='sale'&&x.flatId===t.flatId)){toast('احذف عمليات بيع الشقة الأول');return}
+      if(!await askDel(delOpts(t)))return;
+      if(linkedFlat&&t.type==='purchase'){S.flats=S.flats.filter(f=>f.id!==t.flatId)}
       if(t.type==='sale'&&t.flatId){const fl=S.flats.find(f=>f.id===t.flatId);if(fl&&fl.plan)fl.plan.forEach(p=>{if(p.txId===t.id)p.txId=null;if(p.txIds)p.txIds=p.txIds.filter(x=>x!==t.id)})}
       if(hasCred)S.tx=S.tx.filter(x=>!(x.type==='pw'&&x.pw==='credit'&&x.xKey==='f:'+t.flatId));
       S.tx=S.tx.filter(x=>x.id!==id);
@@ -1340,7 +1375,7 @@ function holdSheet(t){
   const cl=()=>{const open=document.querySelector('.sheet[data-dk]');const dk=open&&open.dataset.dk;if(open)open.remove();s.remove();render();if(dk)detailSheet(dk)};
   s.querySelector('#hd_x').onclick=()=>s.remove();
   s.querySelector('#hd_ok').onclick=()=>{const a=+String(s.querySelector('#hd_a').value).replace(/[^\d.]/g,'');if(!(a>0)){toast('اكتب المبلغ');return}t.amount=a;t.date=s.querySelector('#hd_d').value||t.date;t.note=s.querySelector('#hd_n').value;save();cl();toast('اتحفظ')};
-  s.querySelector('#hd_del').onclick=()=>{if(!confirm('تحذف التأمين؟'))return;S.tx=S.tx.filter(x=>x!==t);save();cl();toast('اتحذف')};
+  s.querySelector('#hd_del').onclick=async()=>{if(!await askDel({title:'حذف التأمين',msg:'تحذف التأمين ده؟'}))return;S.tx=S.tx.filter(x=>x!==t);save();cl();toast('اتحذف')};
 }
 const shareRow=p=>{const v=(p.share>0&&p.share<=1)?p.share:null;const isC=v!=null&&![0.25,1/3,0.5,1].some(x=>Math.abs(x-v)<0.001);
 return `<div style="margin:-2px 0 6px;display:flex;gap:6px;align-items:center"><label style="font-size:12px;color:var(--m);white-space:nowrap">حصتك من ربحه:</label><select class="ffs" style="width:auto;padding:4px 8px">${[['','ثلث (الافتراضي)'],['0.25','ربع'],['0.3333','ثلث'],['0.5','نصف'],['1','الكل'],['c','نسبة مخصصة']].map(x=>`<option value="${x[0]}" ${(isC?'c':(v==null?'':String(v)))===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select><input class="num ffc" placeholder="%" inputmode="decimal" style="width:64px;${isC?'':'display:none'}" value="${isC?Math.round(v*10000)/100:''}"></div>`};
@@ -1436,7 +1471,7 @@ function propSheet(key){
     const hold=ok&&o.first&&o.last?days(o.first,o.last)+' يوم':'غير متاح';
     const rows=o.rows.slice().sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id));
     const photosBody=()=>{const ph=pr.photos||[];return `<input type="file" id="pfile" accept="image/*" multiple hidden><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px">${ph.map((u,i)=>`<img src="${esc(phSrc(u))}" data-ph="${i}" style="width:100%;height:90px;object-fit:cover;border-radius:8px;cursor:pointer">`).join('')}</div><button class="p w" id="padd">+ إضافة صورة</button><div class="n" style="color:var(--m);font-size:12px;margin-top:6px">الصور بتتخزن على الموبايل ضمن بيانات التطبيق وبتدخل في نسخة JSON الاحتياطية. بحد أقصى 6 صور للعقار.</div>`};
-    return `<div class="grid"><div class="kpi"><small>الشراء</small><b class="neg">${o.purchase?fmt(o.purchase):'غير مسجل'}</b></div><div class="kpi"><small>${hasR?'الربح من البيع':'الربح'}</small><b class="pos">${fmt(o.profit)}</b></div></div>
+    return `${key.startsWith('f:')&&settleDiff(key.slice(2))?`<div class="card" style="margin-bottom:8px;border:1px solid #f59e0b"><b style="color:#f59e0b">تسوية الشركاء قديمة</b><div class="n" style="font-size:12px;line-height:1.7;margin:4px 0">التسوية اللي اتسجلت في المحافظ مش مطابقة لأرقام البيع الحالية:${settleDiff(key.slice(2)).map(d=>`<br>${esc(d.n)}: ${fmt(d.a)} ← ${fmt(d.b)}`).join('')}</div><button class="s w" id="stl_re" type="button">${(()=>{const f0=S.flats.find(f=>f.id===key.slice(2));return f0&&(f0.status==='sold'||f0.status==='cash')?'إعادة حساب التسوية':'إلغاء التسوية القديمة'})()}</button></div>`:''}<div class="grid"><div class="kpi"><small>الشراء</small><b class="neg">${o.purchase?fmt(o.purchase):'غير مسجل'}</b></div><div class="kpi"><small>${hasR?'الربح من البيع':'الربح'}</small><b class="pos">${fmt(o.profit)}</b></div></div>
     ${hasR?`<div class="grid" style="margin-top:8px"><div class="kpi"><small>إيجار</small><b class="pos">+${fmt(o.rent)}</b></div><div class="kpi"><small>مصروفات الشقة</small><b class="neg">-${fmt(o.exp)}</b></div></div><div class="kpi big" style="margin-top:8px"><small>الربح شامل الإيجار</small><b class="pos">${fmt(tot)}</b></div>`:''}
     ${o.inst?`<div class="grid" style="margin-top:8px"><div class="kpi"><small>مدفوع (${o.inst.cnt} من ${o.inst.n})</small><b class="pos">${fmt(o.inst.paid)}</b></div><div class="kpi"><small>المتبقي من الأقساط</small><b class="neg">${fmt(o.inst.rem)}</b></div></div><div class="n" style="color:var(--m);font-size:12px;margin:6px 0">${o.inst.pct}% اتدفع${o.inst.next?' · القسط الجاي '+esc(o.inst.next.due)+(o.inst.late?' (متأخر)':''):' · كل الأقساط اتدفعت'}</div>`:''}
     ${o.xexp>0?`<div class="grid" style="margin-top:8px"><div class="kpi"><small>الربح قبل المصروفات</small><b class="pos">${fmt(tot)}</b></div><div class="kpi"><small>مصروفات مسحوبة للشقة</small><b class="neg">-${fmt(o.xexp)}</b></div></div><div class="kpi big" style="margin-top:8px"><small>الصافي بعد المصروفات</small><b class="${tot-o.xexp<0?'neg':'pos'}">${fmt(tot-o.xexp)}</b></div>`:''}
@@ -1485,10 +1520,11 @@ function propSheet(key){
       const f=s.querySelector('#pf');if(f){const v=parseFloat(numNorm(f.value));pr.full=v>0?v:0;o.full=pr.full}
       save();toast('اتحفظ');s.querySelector('#pb').innerHTML=body();bind()};
     const px2=s.querySelector('#pexit');if(px2)px2.onclick=()=>exitSheet(key);
+    const sr=s.querySelector('#stl_re');if(sr)sr.onclick=async()=>{if(await settleRecalc(key.slice(2))){toast('اتحدّثت التسوية');s.querySelector('#pb').innerHTML=body();bind()}};
     s.querySelectorAll('[data-shr]').forEach(b=>b.onclick=()=>partnerSheet(key,b.dataset.shr));
     _bindExtra()};
   const _bindExtra=()=>{
-    const pa4=s.querySelector('#paddf');if(pa4){const rebindDel2=()=>s.querySelectorAll('.pfdel').forEach(b=>b.onclick=()=>b.closest('.frow').remove());pa4.onclick=()=>{s.querySelector('#pfin').insertAdjacentHTML('beforeend',frowHtml({},'pfn','pfa','pfdel'));rebindDel2()};rebindDel2()}
+    const pa4=s.querySelector('#paddf');if(pa4){const rebindDel2=()=>s.querySelectorAll('.pfdel').forEach(b=>b.onclick=async()=>{const r=b.closest('.frow');const nm=((r.querySelector('input')||{}).value||'').trim();if(nm&&!await askDel({title:'شيل شريك',msg:'تشيل '+nm+' من الشركاء؟ ما هيتحفظش غير لما تضغط حفظ.',ok:'شيل',imp:true}))return;r.remove()});pa4.onclick=()=>{s.querySelector('#pfin').insertAdjacentHTML('beforeend',frowHtml({},'pfn','pfa','pfdel'));rebindDel2()};rebindDel2()}
     const mo=s.querySelector('#pmapo');if(mo)mo.onclick=()=>{const v=((S.props[key]||{}).map||'').trim();if(!v)return;const u=/^https?:\/\//i.test(v)?v:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v);window.open(u,'_blank')};
     const pa2=s.querySelector('#padd');if(pa2){pa2.onclick=()=>s.querySelector('#pfile').click();const pf=s.querySelector('#pfile');pf.onchange=e=>{const files=[...e.target.files];if(!files.length)return;let done=0;const pr3=S.props[key]=S.props[key]||{};pr3.photos=pr3.photos||[];files.forEach(fl=>readImg(fl,u=>{const pid='p'+uid();phPut(pid,u);pr3.photos.push(pid);if(++done===files.length){if(pr3.photos.length>6){pr3.photos=pr3.photos.slice(-6);toast('بحد أقصى 6 صور للعقار')}save();s.querySelector('#pb').innerHTML=body();bind()}}))}};
     s.querySelectorAll('[data-ph]').forEach(im=>im.onclick=()=>photoView(key,+im.dataset.ph));
@@ -1543,12 +1579,13 @@ function exitSheet(key){
     b.querySelector('#ex_w').onchange=e=>{who=e.target.value;draw()};
     b.querySelectorAll('#ex_m button').forEach(x=>x.onclick=()=>{mode=x.dataset.m;np=(b.querySelector('#ex_np')||{value:np}).value;draw()});
     b.querySelector('#ex_no').onclick=()=>s.remove();
-    b.querySelector('#ex_ok').onclick=()=>{
+    b.querySelector('#ex_ok').onclick=async()=>{
       const a=numIn(b.querySelector('#ex_a').value);if(!(a>0)){toast('اكتب المبلغ اللي قبضه');return}
       const d=b.querySelector('#ex_d').value||today();
       const newName=mode==='replace'?(b.querySelector('#ex_np')||{}).value.trim():'';
       if(mode==='replace'&&!newName){toast('اكتب اسم الشريك الجديد');return}
       if(mode==='replace'&&fin.some(p=>p.name===newName)){toast('الاسم ده موجود في الشركاء');return}
+      if(!await askDel({title:'تسجيل خروج شريك',msg:'هيتغير توزيع الأرباح ورأس المال بعد خروج '+who+'. تأكيد؟',ok:'تأكيد',imp:true}))return;
       const pr2=S.props[key]=S.props[key]||{};const fin2=pr2.fin||[];
       const row0=fin2.find(p=>p.name===who);if(!row0){toast('الشريك مش موجود');return}
       const noteMap={split:'خروج شريك ('+who+') وتوزيع حصته على الباقيين',replace:'خروج شريك ('+who+') ودخول '+newName+' مكانه',buyout:'خروج شريك ('+who+') · المالك اشترى حصته من الكاش'};
@@ -1659,7 +1696,7 @@ function photoView(key,i){
   s.innerHTML=`<div class="ph"><button class="bk" id="vb">→</button><b>صورة ${i+1} من ${(pr.photos||[]).length}</b><button class="bk" id="vd" style="transform:none;color:#f87171">${MI.wipe}</button></div><div style="padding:14px;text-align:center"><img src="${esc(phData)}" style="max-width:100%;border-radius:12px"></div>`;
   document.body.appendChild(s);
   s.querySelector('#vb').onclick=()=>s.remove();
-  s.querySelector('#vd').onclick=()=>{if(!confirm('تحذف الصورة؟'))return;phDel(ph);pr.photos.splice(i,1);save();s.remove();document.querySelectorAll('.sheet[data-dk]').forEach(x=>x.remove());propSheet(key)};
+  s.querySelector('#vd').onclick=async()=>{if(!await askDel({title:'حذف الصورة',msg:'تحذف الصورة دي؟'}))return;phDel(ph);pr.photos.splice(i,1);save();s.remove();document.querySelectorAll('.sheet[data-dk]').forEach(x=>x.remove());propSheet(key)};
 }
 function readImg(file,cb){const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const mx=800;let w=img.width,h=img.height;if(w>mx||h>mx){const k=mx/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);cb(c.toDataURL('image/jpeg',0.65))};img.src=r.result};r.readAsDataURL(file)}
 function receiptSheet(t){
