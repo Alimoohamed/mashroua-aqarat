@@ -607,7 +607,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v40</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v41</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -616,7 +616,7 @@ function render(){
   $('#lockbtn').onclick=()=>{unlocked=false;S.lastActive=0;save();render()};
   $('#bk').onclick=()=>{tab='more';render();window.scrollTo(0,0)};
   $('#st').onclick=()=>{tab='more';render();window.scrollTo(0,0)};
-  $('#albtn').onclick=alertSheet;badgeSync();
+  $('#albtn').onclick=alertSheet;badgeSync();setTimeout(gbAuto,1500);
   bindMain();
 }
 function donut(parts){
@@ -967,7 +967,7 @@ function more(){
   const Tl=(id,ic,c,t,sub,x)=>`<div class="tile tl ${x||''}" id="${id}" style="--c:${c}"><span class="mi" style="background:color-mix(in srgb,${c} 18%,transparent)">${ic}</span><div class="tt">${t}<small>${sub||''}</small></div></div>`;
   const T=(id,ic,bg,t,on)=>`<div class="mr" id="${id}"><span class="mi" style="background:${bg}">${ic}</span><div class="mt">${t}</div><span class="tg ${on?'on':''}"><i></i></span></div>`;
   return `<input type="file" id="file" accept="*/*" hidden>
-  <div class="mgr">${Tl('apmore',MI.apmore,'#10b981','أملاكي','إيجارات ومصروفات أملاكي')}${Tl('flatsmore',MI.flatsmore,'#38bdf8','الميزانية','الشقق المشتراة')}${Tl('instgo',MI.instgo,'#fbbf24','الأقساط',(()=>{const l=S.flats.filter(f=>!f.fromHist&&f.plan&&f.plan.length);return l.length?l.length+' شقة · متبقي '+fmt(l.reduce((a,f)=>a+instInfo(f).rem,0)):'مفيش أقساط'})())}${Tl('catsopen',MI.catsopen,'#34d399','الأقسام','الدخل والمصروف')}${Tl('setopen',MI.setopen,'#f59e0b','الرصيد الافتتاحي','الكاش ورأس المال')}${Tl('curo',MI.curo,'#38bdf8','العملة والصرف',cSym(dCur())+' · الدولار هو الأساس')}${Tl('ntf',MI.ntf,'#fb7185','تنبيهات الأقساط',('Notification' in window&&Notification.permission==='granted')?'مفعلة':'اضغط للتفعيل')}${Tl('stalego',MI.stalego,'#fb923c','الشقة الراكدة','بعد '+((S.settings.staleMonths||6))+' شهر من غير بيع')}${Tl('xlsx',MI.xlsx,'#10b981','تنزيل Excel','جدول كامل')}${Tl('jsonb',MI.jsonb,'#38bdf8','نسخة احتياطية مشفرة','آخر نسخة: '+(S.lastBackup?new Date(S.lastBackup).toLocaleDateString('en-GB'):'ما اتعملتش'))}${Tl('restore',MI.restore,'#34d399','استرجاع / استيراد','نسخة مشفرة أو عادية','w2')}</div>
+  <div class="mgr">${Tl('apmore',MI.apmore,'#10b981','أملاكي','إيجارات ومصروفات أملاكي')}${Tl('flatsmore',MI.flatsmore,'#38bdf8','الميزانية','الشقق المشتراة')}${Tl('instgo',MI.instgo,'#fbbf24','الأقساط',(()=>{const l=S.flats.filter(f=>!f.fromHist&&f.plan&&f.plan.length);return l.length?l.length+' شقة · متبقي '+fmt(l.reduce((a,f)=>a+instInfo(f).rem,0)):'مفيش أقساط'})())}${Tl('catsopen',MI.catsopen,'#34d399','الأقسام','الدخل والمصروف')}${Tl('setopen',MI.setopen,'#f59e0b','الرصيد الافتتاحي','الكاش ورأس المال')}${Tl('curo',MI.curo,'#38bdf8','العملة والصرف',cSym(dCur())+' · الدولار هو الأساس')}${Tl('ntf',MI.ntf,'#fb7185','تنبيهات الأقساط',('Notification' in window&&Notification.permission==='granted')?'مفعلة':'اضغط للتفعيل')}${Tl('stalego',MI.stalego,'#fb923c','الشقة الراكدة','بعد '+((S.settings.staleMonths||6))+' شهر من غير بيع')}${Tl('xlsx',MI.xlsx,'#10b981','تنزيل Excel','جدول كامل')}${Tl('jsonb',MI.jsonb,'#38bdf8','نسخة احتياطية مشفرة','آخر نسخة: '+(S.lastBackup?new Date(S.lastBackup).toLocaleDateString('en-GB'):'ما اتعملتش'))}${Tl('gdrv',MI.jsonb,'#fbbf24','نسخة جوجل درايف',(()=>{const g=gbCfg();return !GCID?'لسه مش مفعّلة':!g?'اضغط للربط':g.last?'آخر نسخة: '+new Date(g.last).toLocaleDateString('en-GB')+' · تلقائي كل '+GB_DAYS+' أيام':'اعمل أول نسخة'})(),'w2')}${Tl('restore',MI.restore,'#34d399','استرجاع / استيراد','نسخة مشفرة أو عادية','w2')}</div>
   ${(localStorage.getItem(LS+'_pre')||localStorage.getItem(LS+'_undo')||localStorage.getItem(LS+'_migbak'))?`<div class="ml">${localStorage.getItem(LS+'_pre')?R('unimp',MI.restore,'rgba(251,191,36,.15)','تراجع عن آخر استيراد','رجّع بياناتك اللي كانت قبل الاستيراد'):''}${localStorage.getItem(LS+'_undo')?R('undo',MI.restore,'rgba(251,191,36,.15)','تراجع عن آخر تغيير مهم',undoLabel()):''}${localStorage.getItem(LS+'_migbak')?R('unmig',MI.restore,'rgba(251,191,36,.15)','تراجع عن تحديث ربط الشركاء','رجّع البيانات اللي كانت قبل تحديث v26'):''}</div>`:''}
   <div class="ml">${R('chpw',MI.chpw,'rgba(56,189,248,.16)','تغيير الرقم السري','')}${T('bio',MI.bio,'rgba(192,132,252,.16)','فتح بالبصمة',bioOn())}${T('night',MI.night,'rgba(148,163,184,.16)','الوضع الداكن المعماري',localStorage.getItem('aw_night')==='1')}
   <div class="mr"><span class="mi" style="background:rgba(148,163,184,.16)">${MI.chpw}</span><div class="mt">القفل التلقائي<small>يقفل بعد المدة دي من عدم الاستخدام</small></div><div style="display:flex;gap:6px">${[1,5,10].map(m=>`<button class="s" data-lt="${m}" style="width:auto;padding:5px 12px;${((+S.settings.lockTimeout)||5)===m?'border-color:var(--em2);color:var(--em2)':''}">${m} د</button>`).join('')}</div></div></div>
@@ -1009,6 +1009,7 @@ function bindMain(){
   if(g('instgo'))g('instgo').onclick=instSheet;
   if(g('jsonb'))g('jsonb').onclick=exportJson;
   if(g('restore')){g('restore').onclick=()=>g('file').click();g('file').onchange=importJson}
+  if(g('gdrv'))g('gdrv').onclick=gbSheet;
   if(g('undo'))g('undo').onclick=async()=>{try{const u=JSON.parse(localStorage.getItem(LS+'_undo')||'null');if(!u||!u.state){toast('مفيش نسخة للتراجع');return}
     if(!await askDel({title:'التراجع عن آخر تغيير مهم',msg:'ترجع بياناتك لحالتها قبل «'+u.label+'» ('+new Date(u.ts).toLocaleString('en-GB')+')؟ البيانات الحالية هتتحفظ كنسخة تقدر ترجع لها.',ok:'رجّع',imp:true,nosnap:true}))return;
     const ps=JSON.parse(u.state);if(!ps||ps.v!==1){toast('النسخة مش صالحة');return}
@@ -1907,6 +1908,45 @@ const b64c=b=>{let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=8192
 const ub64c=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const encKey=async(pin,salt)=>{const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:120000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])};
 const stateJson=()=>JSON.stringify(S,(k,v)=>k==='photos'&&Array.isArray(v)?v.map(u=>phSrc(u)||u):v);
+/* ---------- Google Drive backup (drive.file, encrypted, auto every 7 days on open) ---------- */
+let GCID='15862103281-l6bnfjqcfg6k63hk7j8a07dsrr5tmell.apps.googleusercontent.com';
+const GB_SCOPE='https://www.googleapis.com/auth/drive.file',GB_DAYS=7,GB_NAME='sharaka-backup.awenc.json';
+let gTok=null,gTokExp=0,gBusy=false;
+const gbCfg=()=>(S.settings&&S.settings.gb)||null;
+const gLoad=()=>new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=()=>res();sc.onerror=()=>rej(new Error('load'));document.head.appendChild(sc);setTimeout(()=>rej(new Error('timeout')),15000)});
+const gToken=async(interactive)=>{if(gTok&&Date.now()<gTokExp-60000)return gTok;if(!GCID)throw new Error('noid');await gLoad();
+  return new Promise((res,rej)=>{let done=false;const to=setTimeout(()=>{if(!done){done=true;rej(new Error('timeout'))}},interactive?120000:12000);
+    const c=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:GB_SCOPE,callback:r=>{if(done)return;done=true;clearTimeout(to);if(r&&r.access_token){gTok=r.access_token;gTokExp=Date.now()+(((+r.expires_in)||3600)*1000);res(gTok)}else rej(new Error((r&&r.error)||'denied'))},error_callback:er=>{if(done)return;done=true;clearTimeout(to);rej(new Error((er&&er.type)||'popup'))}});
+    c.requestAccessToken({prompt:interactive?'consent':''})})};
+const gbEncrypt=async()=>{const g=gbCfg();const key=await crypto.subtle.importKey('jwk',g.key,{name:'AES-GCM'},false,['encrypt']);const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(stateJson()));return JSON.stringify({magic:'AWENC1',salt:g.salt,iv:b64c(iv),data:b64c(ct)})};
+async function gbUpload(interactive){if(gBusy)return false;gBusy=true;try{const g=gbCfg();if(!g)throw new Error('nocfg');const tok=await gToken(interactive);const body=await gbEncrypt();const H={Authorization:'Bearer '+tok};let r=null;
+    if(g.fileId){r=await fetch('https://www.googleapis.com/upload/drive/v3/files/'+encodeURIComponent(g.fileId)+'?uploadType=media',{method:'PATCH',headers:{...H,'Content-Type':'application/json'},body});if(r.status===401){gTok=null}}
+    if(!r||r.status===404){const bd='awb'+Date.now();const mp='--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name:GB_NAME,mimeType:'application/json'})+'\r\n--'+bd+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+bd+'--';
+      r=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{...H,'Content-Type':'multipart/related; boundary='+bd},body:mp})}
+    if(!r.ok)throw new Error('http'+r.status);const j=await r.json().catch(()=>({}));
+    if(j&&j.id)g.fileId=j.id;g.last=Date.now();g.err=null;S.lastBackup=Date.now();save();return true}
+  catch(e){const g=gbCfg();if(g){g.err=String(e.message||e).slice(0,40);try{save()}catch(x){}}return false}finally{gBusy=false}}
+const gbDue=()=>{const g=gbCfg();return !!(g&&g.on&&g.last&&Date.now()-g.last>GB_DAYS*864e5)};
+let gAutoTried=false;
+async function gbAuto(){if(gAutoTried||!unlocked||!gbDue())return;gAutoTried=true;
+  const ok=await gbUpload(false);if(ok){toast('اتحدّثت نسخة جوجل درايف')}else{toast('نسخة جوجل درايف متأخرة: افتح المزيد > نسخة جوجل درايف واضغط احفظ')}}
+function gbSheet(){
+  const g=gbCfg();const dt=g&&g.last?new Date(g.last).toLocaleString('en-GB'):'لسه ما اتعملتش';
+  let h;
+  if(!GCID)h='<div class="n" style="line-height:1.9">نسخة جوجل درايف لسه ما اتفعّلتش على النسخة دي.</div><button class="s w" id="gb_x" style="margin-top:10px">إغلاق</button>';
+  else if(!g)h=`<div class="n" style="color:var(--m);font-size:12.5px;line-height:1.9;margin-bottom:8px">بتتحفظ نسخة مشفرة على جوجل درايف بتاعك (التطبيق يشوف ملفه هو بس). أول نسخة بتعملها بإيدك، وبعدها بتتحدث لوحدها كل ${GB_DAYS} أيام لما تفتح التطبيق. اختار كلمة سر للنسخة (6 حروف على الأقل) وخليها محفوظة عندك: من غيرها محدش يفتح النسخة.</div><div class="fr"><label>كلمة سر النسخة</label><input type="password" id="gb_p" autocomplete="off"></div><div class="fr"><label>أكدها</label><input type="password" id="gb_p2" autocomplete="off"></div><div class="err" id="gb_er"></div><button class="p w" id="gb_go">ربط جوجل درايف</button><button class="s w" id="gb_x" style="margin-top:6px">إلغاء</button>`;
+  else h=`<div class="pr"><b>${dt}</b><span>آخر نسخة على جوجل درايف</span></div>${g.err?`<div class="n" style="color:#fbbf24;font-size:12.5px;margin-top:6px">آخر محاولة فشلت (${esc(g.err)})، جرب تاني.</div>`:''}<div class="n" style="color:var(--m);font-size:12px;line-height:1.8;margin:8px 0">${g.last?'بتتحدث تلقائي كل '+GB_DAYS+' أيام عند فتح التطبيق.':'اعمل أول نسخة بإيدك، وبعدها التحديث بيبقى تلقائي كل '+GB_DAYS+' أيام.'} الملف: ${GB_NAME}. بتفتحه من "استرجاع / استيراد" بكلمة سر النسخة.</div><button class="p w" id="gb_now">احفظ نسخة دلوقتي</button><button class="s w" id="gb_off" style="margin-top:6px">فصل الربط</button><button class="s w" id="gb_x" style="margin-top:6px">إغلاق</button>`;
+  const sh=sheet('<h2 style="margin-top:0">نسخة جوجل درايف</h2>'+h);
+  const q=i=>sh.querySelector(i);q('#gb_x').onclick=()=>sh.remove();
+  if(q('#gb_go'))q('#gb_go').onclick=async()=>{const p=q('#gb_p').value,p2=q('#gb_p2').value,er=q('#gb_er');if(p.length<6){er.textContent='كلمة السر قصيرة';return}if(p!==p2){er.textContent='الكلمتين مش زي بعض';return}
+    try{const salt=crypto.getRandomValues(new Uint8Array(16));const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);
+      const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:120000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+      const jwk=await crypto.subtle.exportKey('jwk',key);S.settings.gb={on:true,salt:b64c(salt),key:jwk,fileId:null,last:0};save();
+      await gToken(true);sh.remove();toast('اتربط. اعمل أول نسخة دلوقتي');gbSheet()}catch(e){delete S.settings.gb;save();er.textContent='الربط ما تمش ('+String(e.message||e).slice(0,30)+')'}};
+  if(q('#gb_now'))q('#gb_now').onclick=async()=>{const b=q('#gb_now');b.disabled=true;b.textContent='بنرفع...';const ok=await gbUpload(true);sh.remove();if(ok){toast('اتحفظت نسخة على جوجل درايف');render()}else toast('الرفع فشل، جرب تاني')};
+  if(q('#gb_off'))q('#gb_off').onclick=()=>{try{if(gTok&&window.google&&google.accounts)google.accounts.oauth2.revoke(gTok,()=>{})}catch(e){}gTok=null;delete S.settings.gb;save();sh.remove();toast('اتفصل الربط (الملف اللي على درايف فضل موجود)');render()};
+}
 function exportJson(){
   const s=sheet(`<h2 style="margin-top:0">نسخة احتياطية مشفرة</h2><div class="n" style="color:var(--m);font-size:12px;margin-bottom:8px">النسخة بتتشفر برقم سري من اختيارك (ممكن نفس رقم التطبيق). من غيره محدش يقدر يفتح الملف ولا يقرا بياناتك.</div><div class="fr"><label>رقم سري للنسخة (6 حروف على الأقل)</label><input type="password" id="bpw" autocomplete="off"></div><button class="p w" id="bgo">تنزيل النسخة المشفرة</button><div class="err" id="berr"></div>`);
   s.querySelector('#bgo').onclick=async()=>{const pw=s.querySelector('#bpw').value;if(pw.length<6){s.querySelector('#berr').textContent='الرقم السري قصير';return}
