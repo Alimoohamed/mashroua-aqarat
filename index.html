@@ -469,18 +469,20 @@ async function bioUnlock(){
   }catch(e){return false}
 }
 
+const undoLabel=()=>{try{const u=JSON.parse(localStorage.getItem(LS+'_undo')||'null');return u?u.label+' · '+new Date(u.ts).toLocaleString('en-GB'):''}catch(e){return ''}};
 const impTx=t=>!!t&&(t.type==='purchase'||t.type==='sale'||(t.type==='pw'&&t.pw==='credit'));
 const flatCred=t=>!!t&&t.type==='sale'&&t.flatId&&S.tx.some(x=>x.type==='pw'&&x.pw==='credit'&&x.xKey==='f:'+t.flatId);
 function delOpts(t){let m='تحذف العملية دي؟'+(t&&t.amount?' ('+fmt(t.amount)+(t.date?' · '+t.date:'')+')':'');
   if(t&&t.type==='purchase')m+=' ده كمان بيشيل الشقة المرتبطة بالشراء.';
   if(flatCred(t))m+=t.kind==='cash'?' الحذف هيمسح كمان تسوية الشركاء المرتبطة بالبيع ده من محافظهم.':' التسوية اللي اتحسبت للشركاء على الشقة دي هتبقى قديمة بعد الحذف، وهتلاقي زر إعادة الحساب في تفاصيل الشقة.';
   return {title:'حذف العملية',msg:m,imp:impTx(t)}}
+const snapUndo=lb=>{try{localStorage.setItem(LS+'_undo',JSON.stringify({ts:Date.now(),label:lb,state:JSON.stringify(S)}))}catch(e){}};
 function askDel(o){return new Promise(res=>{
   const imp=!!o.imp&&(hasPw()||bioOn());
   const s=document.createElement('div');s.className='sheet';s.style.zIndex=60;s.setAttribute('data-ask','1');
   s.innerHTML='<div><h2 style="margin-top:0">'+esc(o.title||'تأكيد الحذف')+'</h2><div class="n" style="line-height:1.8;margin:6px 0 12px">'+esc(o.msg||'')+'</div>'+(imp?'<div class="n" style="color:var(--m);font-size:12px;margin-bottom:6px">حذف مهم: هنطلب البصمة أو كلمة السر.</div>':(o.imp?'<div class="n" style="color:var(--m);font-size:12px;margin-bottom:6px">فعّل البصمة أو كلمة السر من المزيد عشان الحذف المهم يتأكد بيها.</div>':''))+'<div id="ak_a"></div><button class="d w" id="ak_ok">'+esc(o.ok||'حذف')+'</button><button class="s w" id="ak_no">إلغاء</button></div>';
   document.body.appendChild(s);
-  const done=v=>{s.remove();res(v)};
+  const done=v=>{if(v&&o.imp&&!o.nosnap)snapUndo(o.title||'حذف');s.remove();res(v)};
   s.querySelector('#ak_no').onclick=()=>done(false);
   s.addEventListener('click',e=>{if(e.target===s)done(false)});
   const pinUi=()=>{const a=s.querySelector('#ak_a');a.innerHTML='<input id="ak_pw" type="password" inputmode="numeric" autocomplete="off" placeholder="كلمة السر" style="width:100%;margin-bottom:6px"><div class="n" id="ak_er" style="color:#f87171;min-height:18px"></div><button class="p w" id="ak_go">تأكيد</button>';
@@ -589,7 +591,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v37</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v38</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -949,7 +951,7 @@ function more(){
   <div class="ml">${R('apmore',MI.apmore,'rgba(16,185,129,.16)','أملاكي','إيجارات ومصروفات أملاكي')}${R('flatsmore',MI.flatsmore,'rgba(56,189,248,.16)','الميزانية (الشقق المشتراة)','')}</div>
   <div class="ml">${R('catsopen',MI.catsopen,'rgba(52,211,153,.15)','الأقسام','الدخل والمصروف')}${R('setopen',MI.setopen,'rgba(245,158,11,.15)','الرصيد الافتتاحي','الكاش ورأس المال')}${R('curo',MI.curo,'rgba(56,189,248,.16)','العملة وأسعار الصرف',cSym(dCur())+' · الدولار هو الأساس')}${R('ntf',MI.ntf,'rgba(251,113,133,.16)','تنبيهات الأقساط المتأخرة',('Notification' in window&&Notification.permission==='granted')?'مفعلة':'اضغط للتفعيل')}</div>
   <div class="ml">${R('stalego',MI.stalego,'rgba(251,146,60,.16)','تنبيه الشقة الراكدة','نبهني لو شقة فضلت من غير بيع أكثر من '+((S.settings.staleMonths||6))+' شهر')}</div>
-  <div class="ml">${R('instgo',MI.instgo,'rgba(251,191,36,.15)','الأقساط',(()=>{const l=S.flats.filter(f=>!f.fromHist&&f.plan&&f.plan.length);return l.length?l.length+' شقة · متبقي '+fmt(l.reduce((a,f)=>a+instInfo(f).rem,0)):'مفيش أقساط'})())}${R('xlsx',MI.xlsx,'rgba(16,185,129,.16)','تنزيل Excel','')}${R('jsonb',MI.jsonb,'rgba(56,189,248,.16)','تنزيل نسخة احتياطية مشفرة','آخر نسخة: '+(S.lastBackup?new Date(S.lastBackup).toLocaleString('en-GB'):'ما اتعملتش'))}${R('restore',MI.restore,'rgba(52,211,153,.15)','استرجاع / استيراد نسخة (مشفرة أو عادية)','')}${localStorage.getItem(LS+'_pre')?R('unimp',MI.restore,'rgba(251,191,36,.15)','تراجع عن آخر استيراد','رجّع بياناتك اللي كانت قبل الاستيراد'):''}${localStorage.getItem(LS+'_migbak')?R('unmig',MI.restore,'rgba(251,191,36,.15)','تراجع عن تحديث ربط الشركاء','رجّع البيانات اللي كانت قبل تحديث v26'):''}</div>
+  <div class="ml">${R('instgo',MI.instgo,'rgba(251,191,36,.15)','الأقساط',(()=>{const l=S.flats.filter(f=>!f.fromHist&&f.plan&&f.plan.length);return l.length?l.length+' شقة · متبقي '+fmt(l.reduce((a,f)=>a+instInfo(f).rem,0)):'مفيش أقساط'})())}${R('xlsx',MI.xlsx,'rgba(16,185,129,.16)','تنزيل Excel','')}${R('jsonb',MI.jsonb,'rgba(56,189,248,.16)','تنزيل نسخة احتياطية مشفرة','آخر نسخة: '+(S.lastBackup?new Date(S.lastBackup).toLocaleString('en-GB'):'ما اتعملتش'))}${R('restore',MI.restore,'rgba(52,211,153,.15)','استرجاع / استيراد نسخة (مشفرة أو عادية)','')}${localStorage.getItem(LS+'_pre')?R('unimp',MI.restore,'rgba(251,191,36,.15)','تراجع عن آخر استيراد','رجّع بياناتك اللي كانت قبل الاستيراد'):''}${localStorage.getItem(LS+'_undo')?R('undo',MI.restore,'rgba(251,191,36,.15)','تراجع عن آخر تغيير مهم',undoLabel()):''}${localStorage.getItem(LS+'_migbak')?R('unmig',MI.restore,'rgba(251,191,36,.15)','تراجع عن تحديث ربط الشركاء','رجّع البيانات اللي كانت قبل تحديث v26'):''}</div>
   <div class="ml">${R('chpw',MI.chpw,'rgba(56,189,248,.16)','تغيير الرقم السري','')}${T('bio',MI.bio,'rgba(192,132,252,.16)','فتح بالبصمة',bioOn())}${T('night',MI.night,'rgba(148,163,184,.16)','الوضع الداكن المعماري',localStorage.getItem('aw_night')==='1')}
   <div class="mr"><span class="mi" style="background:rgba(148,163,184,.16)">${MI.chpw}</span><div class="mt">القفل التلقائي<small>يقفل بعد المدة دي من عدم الاستخدام</small></div><div style="display:flex;gap:6px">${[1,5,10].map(m=>`<button class="s" data-lt="${m}" style="width:auto;padding:5px 12px;${((+S.settings.lockTimeout)||5)===m?'border-color:var(--em2);color:var(--em2)':''}">${m} د</button>`).join('')}</div></div></div>
   <div class="n" style="font-size:12px;color:var(--m);margin:6px 4px">البيانات محفوظة على موبايلك بس. البصمة والرقم السري بيقفلوا شاشة التطبيق ومش بيشفّروا البيانات.</div>
@@ -990,6 +992,10 @@ function bindMain(){
   if(g('instgo'))g('instgo').onclick=instSheet;
   if(g('jsonb'))g('jsonb').onclick=exportJson;
   if(g('restore')){g('restore').onclick=()=>g('file').click();g('file').onchange=importJson}
+  if(g('undo'))g('undo').onclick=async()=>{try{const u=JSON.parse(localStorage.getItem(LS+'_undo')||'null');if(!u||!u.state){toast('مفيش نسخة للتراجع');return}
+    if(!await askDel({title:'التراجع عن آخر تغيير مهم',msg:'ترجع بياناتك لحالتها قبل «'+u.label+'» ('+new Date(u.ts).toLocaleString('en-GB')+')؟ البيانات الحالية هتتحفظ كنسخة تقدر ترجع لها.',ok:'رجّع',imp:true,nosnap:true}))return;
+    const ps=JSON.parse(u.state);if(!ps||ps.v!==1){toast('النسخة مش صالحة');return}
+    snapUndo('قبل التراجع');dataBroken=false;S=normS(ps);save();toast('رجّعنا بياناتك');render()}catch(e){toast('حصلت مشكلة في التراجع')}}
   if(g('unimp'))g('unimp').onclick=async()=>{try{const pre=localStorage.getItem(LS+'_pre');if(!pre){toast('مفيش نسخة ما قبل الاستيراد');return}
     if(!await askDel({title:'التراجع عن الاستيراد',msg:'ترجع بياناتك اللي كانت موجودة قبل آخر استيراد؟ البيانات الحالية هتتستبدل.',ok:'رجّع',imp:true}))return;
     const ps=JSON.parse(pre);if(!ps||ps.v!==1){toast('نسخة ما قبل الاستيراد مش صالحة');return}
@@ -1019,7 +1025,7 @@ function bindMain(){
       await setPw(n);s.remove();toast('اتغيرت')};
   };
   if(g('wipe'))g('wipe').onclick=async()=>{if(!(await askDel({title:'مسح كل البيانات',msg:'هتمسح كل البيانات من الموبايل ده: العمليات والشقق والصور وإعدادات القفل. متأكد؟',ok:'كمّل',imp:true})&&await askDel({title:'تأكيد أخير',msg:'اعمل نسخة احتياطية الأول. أمسح كل حاجة؟',ok:'امسح كل شيء'})))return;
-    localStorage.removeItem(LS);localStorage.removeItem(LS+'_bak');localStorage.removeItem(PW);localStorage.removeItem(BIO);localStorage.removeItem(LK);
+    localStorage.removeItem(LS);localStorage.removeItem(LS+'_bak');localStorage.removeItem(LS+'_undo');localStorage.removeItem(PW);localStorage.removeItem(BIO);localStorage.removeItem(LK);
     try{if(dbp){dbp.then(d=>d.close()).catch(()=>{});dbp=null}await new Promise(res=>{const q=indexedDB.deleteDatabase('aw_photos');q.onsuccess=q.onerror=q.onblocked=()=>res()})}catch(e){}
     PH={};S=emptyState();save();render();toast('اتمسحت كل البيانات من الموبايل')};
 }
@@ -1186,7 +1192,7 @@ function addSheet(type,flatId,aptId){
       const fad3=s.querySelector('#f_finadd');if(fad3)fad3.addEventListener('click',()=>setTimeout(upBPM,0))}
     s.querySelector('#f_save').onclick=()=>{
       const v=id=>{const e=s.querySelector('#'+id);return e?e.value.trim():''};
-      const rawAmt=parseFloat(numNorm(v('f_amt')));
+      const rawAmt=numP(v('f_amt'));
       if(!(rawAmt>0)){toast('اكتب مبلغ أكبر من صفر');return}
       const ecur=v('f_cur')||'EGP';
       const toL=x=>ecur==='EGP'?x:Math.round(toEGP(x,ecur)*100)/100;
@@ -1239,7 +1245,7 @@ function flatSaleSheet(fid,forceKind){
   const s=sheet('',null);
   const addM=(d,m)=>{const x=pD(d);if(isNaN(x))return today();const day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+m);const last=new Date(x.getFullYear(),x.getMonth()+1,0).getDate();x.setDate(Math.min(day,last));return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
   let total='',first=addM(today(),1),rows=[];
-  const gen=()=>{const T=parseFloat(String(total).replace(/,/g,''))||0;const each=Math.floor(T/n*100)/100;rows=[];for(let i=0;i<n;i++)rows.push({amount:i===n-1?Math.round((T-each*(n-1))*100)/100:each,due:addM(first,i)})};
+  const gen=()=>{const T=numIn(total);const each=Math.floor(T/n*100)/100;rows=[];for(let i=0;i<n;i++)rows.push({amount:i===n-1?Math.round((T-each*(n-1))*100)/100:each,due:addM(first,i)})};
   const draw=()=>{
     const box=s.firstChild;
     box.innerHTML=`<h2 style="margin-top:0">بيع: ${esc(f.name)}</h2><div class="chips" id="sk"><button data-k="cash" class="${kind==='cash'?'on':''}">كاش</button><button data-k="installment" class="${kind==='installment'?'on':''}">قسط</button></div>
@@ -1255,7 +1261,7 @@ function flatSaleSheet(fid,forceKind){
       box.querySelectorAll('[data-rd]').forEach(i=>i.onchange=()=>{rows[+i.dataset.rd].due=i.value})}
     const sa=box.querySelector('#s_amt');
     if(sa){const upd=()=>{const el=box.querySelector('#s_settle');if(!el)return;const key=f.id?('f:'+f.id):'';
-      const a=parseFloat(String(sa.value).replace(/,/g,''))||0;
+      const a=numIn(sa.value);
       const o=key&&propInfo(key);const fin=o&&(((S.props||{})[key]||{}).fin||[]).filter(p=>p.name&&(+p.amount>0));
       if(!o||!fin.length||!(a>0)){el.innerHTML='';return}
       const saleSum=o.rows.filter(t=>t.type==='sale'||t.type==='h_sale').reduce((x,t)=>x+t.amount,0);
@@ -1265,8 +1271,8 @@ function flatSaleSheet(fid,forceKind){
       sa.addEventListener('input',upd)}
     box.querySelector('#s_no').onclick=()=>s.remove();
     box.querySelector('#s_ok').onclick=()=>{
-      if(f.virtual){if(kind==='cash'){if(!(parseFloat(box.querySelector('#s_amt').value.replace(/,/g,''))>0)){toast('اكتب المبلغ');return}}f=ensureFlat(fid)}
-      if(kind==='cash'){const a=parseFloat(box.querySelector('#s_amt').value.replace(/,/g,''));if(!(a>0)){toast('اكتب المبلغ');return}
+      if(f.virtual){if(kind==='cash'){if(!(numP(box.querySelector('#s_amt').value)>0)){toast('اكتب المبلغ');return}}f=ensureFlat(fid)}
+      if(kind==='cash'){const a=numP(box.querySelector('#s_amt').value);if(!(a>0)){toast('اكتب المبلغ');return}
         const stx={id:uid(),type:'sale',kind:'cash',flatId:f.id,amount:a,date:box.querySelector('#s_date').value||today(),note:'بيع كاش'};S.tx.push(stx);f.status='cash';creditPartners(f.id,stx.date)}
       else{box.querySelectorAll('[data-ra]').forEach(i=>rows[+i.dataset.ra].amount=numIn(i.value));box.querySelectorAll('[data-rd]').forEach(i=>rows[+i.dataset.rd].due=i.value);
         if(!rows.length||rows.some(r=>!(r.amount>0))){toast('اكتب الإجمالي وعدد الأقساط');return}
@@ -1281,7 +1287,7 @@ function paySheet(fid,n){
   const paid0=planPaidSum(f,p),rem0=Math.max(0,(+p.amount||0)-paid0);
   const s=sheet(`<h2 style="margin-top:0">${esc(f.name)} · قسط ${n} من ${f.plan.length}</h2>${paid0>0?`<div class="n" style="color:var(--m);font-size:12px;margin-bottom:6px">اتدفع منه ${fmt(paid0)} · المتبقي ${fmt(rem0)}</div>`:''}<label>المبلغ المستلم (${cSym('EGP')})</label><input class="num" id="p_a" inputmode="decimal" value="${rem0||p.amount}"><label>تاريخ الاستلام</label><input type="date" id="p_d" value="${today()}"><button class="p w" id="p_ok">تم الدفع</button><button class="s w" id="p_no">إلغاء</button>`,null);
   s.querySelector('#p_no').onclick=()=>s.remove();
-  s.querySelector('#p_ok').onclick=()=>{const a=parseFloat(s.querySelector('#p_a').value.replace(/,/g,''));if(!(a>0)){toast('اكتب المبلغ');return}
+  s.querySelector('#p_ok').onclick=()=>{const a=numP(s.querySelector('#p_a').value);if(!(a>0)){toast('اكتب المبلغ');return}
     const t={id:uid(),type:'sale',kind:'installment',flatId:fid,amount:a,date:s.querySelector('#p_d').value||today(),note:'قسط '+n+' من '+f.plan.length};
     S.tx.push(t);if(p.txId||p.txIds){p.txIds=p.txIds||[];p.txIds.push(t.id)}else p.txId=t.id;
     if(instInfo(f).done){f.status='sold';creditPartners(fid,t.date)}save();s.remove();render();toast('اتسجل القسط')};
@@ -1341,7 +1347,7 @@ function editSheet(id){
     };
     s.querySelector('#e_ok').onclick=()=>{
       let xr=null;if(cur==='withdraw'||cur==='personal'){xr=xRead(s);if(!xr)return}
-      const a=parseFloat(numNorm(s.querySelector('#e_amt').value));
+      const a=numP(s.querySelector('#e_amt').value);
       if(!(a>0)){toast('اكتب مبلغ أكبر من صفر');return}
       delete t._tmp;
       const ec2=(s.querySelector('#e_cur')||{}).value||'EGP';
@@ -1427,7 +1433,7 @@ function holdSheet(t){
   <button class="p w" id="hd_ok">حفظ</button><button class="s w" id="hd_x">إلغاء</button><button class="d w" id="hd_del">حذف</button>`);
   const cl=()=>{const open=document.querySelector('.sheet[data-dk]');const dk=open&&open.dataset.dk;if(open)open.remove();s.remove();render();if(dk)detailSheet(dk)};
   s.querySelector('#hd_x').onclick=()=>s.remove();
-  s.querySelector('#hd_ok').onclick=()=>{const a=+String(s.querySelector('#hd_a').value).replace(/[^\d.]/g,'');if(!(a>0)){toast('اكتب المبلغ');return}t.amount=a;t.date=s.querySelector('#hd_d').value||t.date;t.note=s.querySelector('#hd_n').value;save();cl();toast('اتحفظ')};
+  s.querySelector('#hd_ok').onclick=()=>{const a=numP(s.querySelector('#hd_a').value);if(!(a>0)){toast('اكتب المبلغ');return}t.amount=a;t.date=s.querySelector('#hd_d').value||t.date;t.note=s.querySelector('#hd_n').value;save();cl();toast('اتحفظ')};
   s.querySelector('#hd_del').onclick=async()=>{if(!await askDel({title:'حذف التأمين',msg:'تحذف التأمين ده؟'}))return;S.tx=S.tx.filter(x=>x!==t);save();cl();toast('اتحذف')};
 }
 const shareRow=p=>{const v=(p.share>0&&p.share<=1)?p.share:null;const isC=v!=null&&![0.25,1/3,0.5,1].some(x=>Math.abs(x-v)<0.001);
@@ -1435,11 +1441,15 @@ return `<div style="margin:-2px 0 6px;display:flex;gap:6px;align-items:center"><
 const frowHtml=(p,nc,ac,dc,w)=>`<div class="frow" data-pid="${esc(p.id||'')}"><div style="display:flex;gap:6px;margin-bottom:6px"><input class="${nc}" placeholder="اسم الشريك" value="${esc(p.name||'')}" style="flex:2"><input class="num ${ac}" placeholder="المبلغ" inputmode="decimal" value="${p.amount||''}" style="flex:1"><button class="s ${dc}" type="button" aria-label="حذف الشريك" style="width:auto">✕</button></div>${shareRow(p)}${w?`<div style="margin:-2px 0 6px"><label style="display:flex;gap:5px;align-items:center;font-size:12px;color:var(--m)"><input type="checkbox" class="ffw" style="width:auto" ${p.w?'checked':''}> من محفظة الشريك (رصيده عندك)</label></div>`:''}</div>`;
 const rShare=r=>{const sv=(r.querySelector('.ffs')||{}).value;if(sv==='c'){const pc=numIn((r.querySelector('.ffc')||{}).value);return pc>0&&pc<=100?pc/100:null}return sv?+sv:null};
 document.addEventListener('change',e=>{const el=e.target;if(el&&el.classList&&el.classList.contains('ffs')){const inp=el.parentElement.querySelector('.ffc');if(inp)inp.style.display=el.value==='c'?'':'none'}});
-const numNorm=v=>{let s=String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(/٬/g,'');
+const numNorm=v=>{let s=String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(/٬/g,'').replace(/[\s\u00a0\u202f]/g,'');
+  if(/^-?\d{1,3}(\.\d{3}){2,}(,\d{1,2})?$/.test(s)||/^-?\d{1,3}(\.\d{3})+,\d{1,2}$/.test(s))return s.replace(/\./g,'').replace(',','.');
   if(!s.includes('.')&&(s.match(/,/g)||[]).length===1){const m=s.match(/^(-?\d*),(\d{1,2})$/);if(m)return m[1]+'.'+m[2]}
   return s.replace(/,/g,'')};
-const numIn=v=>parseFloat(numNorm(v))||0;
+let _badT=0;const badNum=t=>{if(Date.now()-_badT<1500)return;_badT=Date.now();toast('الرقم مش مفهوم: '+String(t).slice(0,16))};
+const numP=v=>{const t=numNorm(v);if(t===''||!/^-?(\d+\.?\d*|\.\d+)$/.test(t))return NaN;return parseFloat(t)};
+const numIn=v=>{if(String(v).trim()==='')return 0;const n=numP(v);if(isNaN(n)){badNum(v);return 0}return n};
 document.addEventListener('input',e=>{const el=e.target;if(!el||!el.classList||!el.classList.contains('num'))return;
+  if(/[^\d٠-٩.,٫٬،\s\u00a0\u202f\-]/.test(el.value))badNum(el.value);
   const raw=numNorm(el.value).replace(/[^\d.]/g,'');
   const dot=raw.indexOf('.');let int=dot<0?raw:raw.slice(0,dot);const dec=dot<0?'':'.'+raw.slice(dot+1).replace(/\./g,'').slice(0,2);
   int=int.replace(/^0+(?=\d)/,'');
@@ -1562,7 +1572,7 @@ function propSheet(key){
       const a=s.querySelector('#pa');if(a)pr.addr=a.value.trim();
       const m=s.querySelector('#pm');if(m)pr.area=m.value.trim();
       const mp=s.querySelector('#pmap');if(mp)pr.map=mp.value.trim();
-      const fe=s.querySelector('#pfee');if(fe){const v=parseFloat(numNorm(fe.value));pr.fees=v>0?v:0}
+      const fe=s.querySelector('#pfee');if(fe){const v=numP(fe.value);if(isNaN(v)&&fe.value.trim()!==''){badNum(fe.value);return}pr.fees=v>0?v:0}
       const fpb2=s.querySelector('#pfee_pb');if(fpb2){const vv=fpb2.value.trim();if(vv)pr.feesPaidBy=vv;else delete pr.feesPaidBy}
       const mn=s.querySelector('#pmnt');if(mn){const v2=numIn(mn.value);pr.maint=v2>0?v2:0}
       const mpb3=s.querySelector('#pmnt_pb');if(mpb3){const vv=mpb3.value.trim();if(vv)pr.maintPaidBy=vv;else delete pr.maintPaidBy}
@@ -1570,14 +1580,14 @@ function propSheet(key){
       const pf2=s.querySelector('#pfin');if(pf2)pr.fin=[...pf2.querySelectorAll('.frow')].map(r=>{const sh4=rShare(r);return{id:r.dataset.pid||uid(),name:r.querySelector('.pfn').value.trim(),amount:numIn(r.querySelector('.pfa').value),...(sh4?{share:sh4}:{})}}).filter(x=>x.name);
       if(pr.feesPaidBy){const e=(pr.fin||[]).find(p=>p.name===pr.feesPaidBy);if(e)pr.feesPaidById=e.id;else delete pr.feesPaidById}
       if(pr.maintPaidBy){const e=(pr.fin||[]).find(p=>p.name===pr.maintPaidBy);if(e)pr.maintPaidById=e.id;else delete pr.maintPaidById}
-      const f=s.querySelector('#pf');if(f){const v=parseFloat(numNorm(f.value));pr.full=v>0?v:0;o.full=pr.full}
+      const f=s.querySelector('#pf');if(f){const v=numP(f.value);if(isNaN(v)&&f.value.trim()!==''){badNum(f.value);return}pr.full=v>0?v:0;o.full=pr.full}
       save();toast('اتحفظ');s.querySelector('#pb').innerHTML=body();bind()};
     const px2=s.querySelector('#pexit');if(px2)px2.onclick=()=>exitSheet(key);
     const sr=s.querySelector('#stl_re');if(sr)sr.onclick=async()=>{if(await settleRecalc(key.slice(2))){toast('اتحدّثت التسوية');s.querySelector('#pb').innerHTML=body();bind()}};
     s.querySelectorAll('[data-shr]').forEach(b=>b.onclick=()=>partnerSheet(key,b.dataset.shr));
     _bindExtra()};
   const _bindExtra=()=>{
-    const pa4=s.querySelector('#paddf');if(pa4){const rebindDel2=()=>s.querySelectorAll('.pfdel').forEach(b=>b.onclick=async()=>{const r=b.closest('.frow');const nm=((r.querySelector('input')||{}).value||'').trim();if(nm&&!await askDel({title:'شيل شريك',msg:'تشيل '+nm+' من الشركاء؟ ما هيتحفظش غير لما تضغط حفظ.',ok:'شيل',imp:true}))return;r.remove()});pa4.onclick=()=>{s.querySelector('#pfin').insertAdjacentHTML('beforeend',frowHtml({},'pfn','pfa','pfdel'));rebindDel2()};rebindDel2()}
+    const pa4=s.querySelector('#paddf');if(pa4){const rebindDel2=()=>s.querySelectorAll('.pfdel').forEach(b=>b.onclick=async()=>{const r=b.closest('.frow');const nm=((r.querySelector('input')||{}).value||'').trim();if(nm&&!await askDel({title:'شيل شريك',msg:'تشيل '+nm+' من الشركاء؟ ما هيتحفظش غير لما تضغط حفظ.',ok:'شيل',imp:true,nosnap:true}))return;r.remove()});pa4.onclick=()=>{s.querySelector('#pfin').insertAdjacentHTML('beforeend',frowHtml({},'pfn','pfa','pfdel'));rebindDel2()};rebindDel2()}
     const mo=s.querySelector('#pmapo');if(mo)mo.onclick=()=>{const v=((S.props[key]||{}).map||'').trim();if(!v)return;const u=/^https?:\/\//i.test(v)?v:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v);window.open(u,'_blank')};
     const pa2=s.querySelector('#padd');if(pa2){pa2.onclick=()=>s.querySelector('#pfile').click();const pf=s.querySelector('#pfile');pf.onchange=e=>{const files=[...e.target.files];if(!files.length)return;let done=0;const pr3=S.props[key]=S.props[key]||{};pr3.photos=pr3.photos||[];files.forEach(fl=>readImg(fl,u=>{const pid='p'+uid();phPut(pid,u);pr3.photos.push(pid);if(++done===files.length){if(pr3.photos.length>6){pr3.photos=pr3.photos.slice(-6);toast('بحد أقصى 6 صور للعقار')}save();s.querySelector('#pb').innerHTML=body();bind()}}))}};
     s.querySelectorAll('[data-ph]').forEach(im=>im.onclick=()=>photoView(key,+im.dataset.ph));
