@@ -364,6 +364,23 @@ main>.stat:first-child{margin-top:0}
 }
 .alb{position:absolute;top:0;left:0;background:#ef4444;color:#fff;font-size:10px;font-weight:800;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px;pointer-events:none}
 .pc.cled>*:not(h3){display:none}
+
+.hi{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);flex:none}
+.hi svg{width:18px;height:18px}
+.ht{display:flex;align-items:center;gap:10px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{position:relative;background:linear-gradient(180deg,rgba(22,34,28,.92),rgba(14,22,18,.96));border:1px solid var(--border);border-radius:20px;padding:14px 14px 13px;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.3);overflow:hidden}
+.tile::after{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:var(--c);opacity:.75}
+.tile .hi{width:38px;height:38px;border-radius:13px;margin-bottom:10px}
+.tile .hi svg{width:22px;height:22px}
+.tile small{display:block;color:var(--m);font-size:12.5px}
+.tile b{display:block;margin-top:4px;font-size:22px;font-weight:800;direction:ltr;text-align:right;font-variant-numeric:tabular-nums;color:#fff}
+.tile.wide{grid-column:1/-1;background:linear-gradient(135deg,#065f46,#064e3b);border-color:var(--border-strong)}
+.tile.wide small{color:#a7f3d0}.tile.wide b{font-size:30px}
+.tile:active{transform:scale(.98)}
+body:not(.dark) .tile{background:#fff}body:not(.dark) .tile b{color:var(--t)}
+body:not(.dark) .tile.wide{background:linear-gradient(135deg,#d1fae5,#a7f3d0)}body:not(.dark) .tile.wide small{color:#065f46}
+.pc h3[data-colh],.pc h2[data-colh]{min-height:34px}
 [data-colh]{cursor:pointer;display:flex;justify-content:space-between;align-items:center}
 [data-colh] .chev{font-size:12px;color:var(--m);transition:transform .2s;display:inline-block}
 [data-colh].clh .chev{transform:rotate(90deg)}
@@ -558,7 +575,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v33</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v34</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -646,8 +663,22 @@ function alertSheet(){
   s.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{const [i,n]=b.dataset.pay.split(':');s.remove();paySheet(i,+n)});
   s.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{s.remove();propSheet(b.dataset.pk)});
 }
-const colH=(k,t)=>`<h3 data-colh="${k}">${t}<span class="chev">▾</span></h3>`;
-const colH2=(k,t)=>`<h2 data-colh="${k}">${t}<span class="chev">▾</span></h2>`;
+const HI={
+ cmd:['#fbbf24','M3 13h2v8H3zm4-5h2v13H7zm4-4h2v17h-2zm4 7h2v10h-2zm4-3h2v13h-2z'],
+ stat:['#34d399','M12 3a9 9 0 1 0 9 9h-9zm2 0v7h7a7 7 0 0 0-7-7z'],
+ prio:['#f59e0b','m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.5 5.8 21l1.4-7L2 9.3l7-.8z'],
+ week:['#38bdf8','M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zM5 9h14v11H5z'],
+ exp:['#fb7185','M12 21 4 12h5V3h6v9h5z'],
+ inc:['#34d399','M12 3l8 9h-5v9H9v-9H4z'],
+ month:['#a78bfa','M3 17l5-6 4 4 5-8 4 5v8H3z'],
+ status:['#38bdf8','M4 21V6l6-3v18H4zm8-15 8 3v12h-8z'],
+ wtype:['#fb7185','M3 6h18v3H3zm0 5h18v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm12 3v2h3v-2z'],
+ summary:['#34d399','M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 4v2h10V7zm0 4v2h10v-2zm0 4v2h6v-2z'],
+ recent:['#94a3b8','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm1 4v5.4l3.5 2.1-1 1.7L11 13V7z']
+};
+const hiSvg=(k,sz)=>{const h=HI[k];return h?`<span class="hi" style="--c:${h[0]}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="${h[1]}"/></svg></span>`:''};
+const colH=(k,t)=>`<h3 data-colh="${k}"><span class="ht">${hiSvg(k)}<span>${t}</span></span><span class="chev">▾</span></h3>`;
+const colH2=(k,t)=>`<h2 data-colh="${k}"><span class="ht">${hiSvg(k)}<span>${t}</span></span><span class="chev">▾</span></h2>`;
 function dashAlertHtml(C){
   const D=instDue(),al=alerts(),A=allStats();
   return `<div class="pc">${colH('cmd','غرفة القيادة المالية')}<div class="grid">
@@ -656,6 +687,12 @@ function dashAlertHtml(C){
    <div class="kpi dk"><small>أرباح الصفقات</small><b style="color:#34d399">${fmt(perProfit(C))}</b></div>
    <div class="kpi dk"><small>إجمالي المصروفات</small><b style="color:#fb7185">${fmt(A.expT)}</b></div>
   </div><div class="pr" data-inst style="cursor:pointer;border-top:1px solid var(--border);margin-top:10px"><b style="color:${D.late?'#fb7185':'#38bdf8'}">${fmt(D.due)}</b><span style="color:var(--m)">الأقساط المستحقة (٧ أيام)${D.lateN?` · منها متأخر ${fmt(D.late)} · ${D.lateN} قسط`:''}</span></div></div>`}
+const homeTiles=C=>{const D=instDue();const T=(c,p,l,v,go)=>`<div class="tile" style="--c:${c}" ${go}><span class="hi" style="--c:${c}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="${p}"/></svg></span><small>${l}</small><b>${v}</b></div>`;
+  return `<div class="tiles"><div class="tile wide" style="--c:#34d399" data-go="wallets"><span class="hi" style="--c:#34d399;background:rgba(255,255,255,.14);color:#fff"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7a2 2 0 0 1 2-2h13v3H5v1h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm14 6v2h3v-2z"/></svg></span><small>السيولة · الرصيد النهائي</small><b>${fmt(C.cash)}</b></div>
+  ${T('#34d399','M3 17l5-6 4 4 5-8 4 5v8H3z','أرباح الصفقات',fmt(perProfit(C)),'data-go="profit"')}
+  ${T('#fbbf24','M12 3C7 3 3 4.8 3 7s4 4 9 4 9-1.8 9-4-4-4-9-4zM3 10v3c0 2.2 4 4 9 4s9-1.8 9-4v-3c-2 1.8-5.500 3-9 3s-7-1.200-9-3zm0 6v2c0 2.200 4 4 9 4s9-1.800 9-4v-2c-2 1.800-5.500 3-9 3s-7-1.200-9-3z','رأس المال المستثمر',fmt(C.capital),'data-go="flats"')}
+  ${T('#38bdf8','M4 21V6l6-3v18H4zm8-15 8 3v12h-8z','شقق مشتراة / مباعة',C.bought+' / '+C.sold,'data-go="flats"')}
+  ${T(D.lateN?'#fb7185':'#a78bfa','M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zM5 9h14v11H5z',D.lateN?'أقساط متأخرة':'أقساط مستحقة (٧ أيام)',fmt(D.lateN?D.late:D.due),'data-inst')}</div>`};
 function home(C){
   const A=allStats(),stale=!S.lastBackup||(Date.now()-S.lastBackup>7*864e5);
   const isExp=statMode==='exp';
@@ -672,6 +709,7 @@ function home(C){
   const list=(cs,s)=>cs.map(c=>`<div class="pr" data-d="cat:${c[0]}" style="cursor:pointer"><b class="${s==='exp'?'red':'grn'}">${fmt((s==='exp'?A.exp:A.inc)[c[0]])}</b><span>${c[1]}<i class="face" style="background:${c[2]}"></i></span></div>`).join('');
   return `${stale?'<div class="warn" data-go="more" style="cursor:pointer">آخر نسخة احتياطية مش من أسبوع. روح المزيد واعمل نسخة Excel/JSON.</div>':''}
   ${perBtn()}
+  ${homeTiles(C)}
   ${dashAlertHtml(C)}
   ${colH2('stat','الرصيد النهائي · '+fmt(C.cash))}<div data-colb="stat"><div class="stat">
    <div class="stl"><div class="lb">الرصيد النهائي</div><div class="fin">${fmt(C.cash)}</div>
