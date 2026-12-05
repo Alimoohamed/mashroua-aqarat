@@ -351,6 +351,13 @@ main>.stat:first-child{margin-top:0}
 .ir2{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid var(--border);font-size:13px}
 .tb{display:flex;gap:8px;margin:10px 0}.tb input{flex:1}.tb button{padding:8px 14px;font-size:17px}
 
+.rdoc{background:#fff;color:#000;border-radius:14px;padding:18px;margin:12px;direction:rtl;font-size:14px;line-height:1.7}
+.rdoc h1{font-size:20px;margin:0 0 2px;text-align:center}.rdoc .rs{text-align:center;color:#555;font-size:12px;margin-bottom:12px}
+.rdoc h2{font-size:15px;margin:14px 0 6px;border-bottom:2px solid #000;padding-bottom:3px}
+.rdoc table{width:100%;border-collapse:collapse;margin-bottom:6px}.rdoc td,.rdoc th{border-bottom:1px solid #bbb;padding:5px 4px;text-align:right;font-size:13px}
+.rdoc th{border-bottom:2px solid #000;font-weight:700}.rdoc td.n,.rdoc th.n{direction:ltr;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rdoc tr{break-inside:avoid}.rdoc .ft{margin-top:16px;color:#555;font-size:11px;text-align:center}
+.rdoc, .rdoc *{color:#000}.rdoc .rs,.rdoc .ft{color:#555}
 @page{size:A4;margin:12mm}
 @media print{html,body{background:#fff!important;background-image:none!important;color:#000!important}
 body>*:not(.printrep){display:none!important}
@@ -582,7 +589,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v36</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v37</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -636,7 +643,7 @@ let wkInc=false,mInc=false;
 const pD=d=>new Date((d||'')+'T12:00:00');
 const addD=(d,n)=>{const x=pD(d);x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const dOld=d=>d?Math.max(0,Math.round((pD(today())-pD(d))/864e5)):0;
-const INST_GRACE=10;
+const INST_GRACE=10,RENT_DAY=10;
 function instDue(){let soon=0,soonN=0,late=0,lateN=0;const td=today(),lim=addD(td,7);
   S.flats.forEach(f=>{(f.plan||[]).forEach(p=>{if(planPaid(f,p)||!p.due)return;const a=+p.amount||0;
     if(p.due<addD(td,-INST_GRACE)){late+=a;lateN++}else if(p.due<=lim){soon+=a;soonN++}})});
@@ -647,7 +654,7 @@ function alerts(){const out=[],td=today(),cm=td.slice(0,7),lim=addD(td,7);
   S.flats.filter(f=>!f.fromHist&&f.plan).forEach(f=>(f.plan||[]).forEach(p=>{if(planPaid(f,p)||!p.due)return;
     if(p.due<addD(td,-INST_GRACE)){const dl=dOld(p.due);out.push({k:'inst',sev:2,f:f.id,n:p.n,dk:'inst:'+f.id+':'+p.n+':late',txt:'قسط متأخر '+dl+' يوم · '+fmt(p.amount)+' · كان ميعاده '+arD(p.due)+' · '+f.name})}
     else if(p.due>=td&&p.due<=lim)out.push({k:'inst',sev:1,f:f.id,n:p.n,dk:'inst:'+f.id+':'+p.n+':up',txt:'قسط قرب ميعاده · '+fmt(p.amount)+' · '+arD(p.due)+' · '+f.name})}));
-  S.apts.filter(a=>a.rent>0).forEach(a=>{const dd=+a.dueDay||3,day=+td.slice(8,10);
+  S.apts.filter(a=>a.rent>0).forEach(a=>{const dd=+a.dueDay||RENT_DAY,day=+td.slice(8,10);
   if(day>=dd&&!rentPaidIn(a,cm)){const late=day-dd;out.push({k:'rent',id:a.id,sev:late>=5?2:1,dk:'rent:'+a.id+':'+cm,txt:'إيجار ('+fmt(a.rent)+'/شهر) مش متسجل الشهر ده'+(a.dueDay?' · ميعاد القبض يوم '+dd:'')+' · '+a.name+(a.tenant?' ('+a.tenant+')':'')})}});
   const staleD=((S.settings.staleMonths||6)*30),staleTip=' — اقتراح: خفّض السعر أو أجّرها';
   calc().unsoldHist.forEach(t=>{const d=dOld(t.date);if(d>staleD)out.push({k:'prop',id:(flatKeyOf(t.note)||{}).key||'h:'+t.id,sev:0,dk:'prop:'+((flatKeyOf(t.note)||{}).key||'h:'+t.id),txt:histLabel(t)+' من غير بيع من '+d+' يوم'+staleTip})});
@@ -920,7 +927,7 @@ const lastMonths=n=>{const out=[],d=new Date();for(let i=n-1;i>=0;i--){const x=n
 const rentPaidIn=(a,m)=>S.tx.some(t=>t.aptId===a.id&&(t.type==='rent'||t.type==='h_rent')&&(t.date||'').startsWith(m));
 const notifLate=()=>{try{if(!('Notification' in window)||Notification.permission!=='granted')return;
   const D=instDue(),td=today(),cm=td.slice(0,7),day=+td.slice(8,10);
-  const dueR=S.apts.filter(a=>a.rent>0&&day>=(+a.dueDay||3)&&!rentPaidIn(a,cm));
+  const dueR=S.apts.filter(a=>a.rent>0&&day>=(+a.dueDay||RENT_DAY)&&!rentPaidIn(a,cm));
   if(!D.lateN&&!dueR.length)return;const k='aw_ntf_'+today();if(localStorage.getItem(k))return;localStorage.setItem(k,'1');
   const parts=[];if(D.lateN)parts.push(D.lateN+' قسط متأخر بإجمالي '+fmt(D.late)+' '+cSym(dCur()));if(dueR.length)parts.push('إيجار مستحق القبض: '+dueR.map(a=>a.name).join('، '));
   new Notification('شراكة عقارية',{body:parts.join(' · ')});}catch(e){}};
@@ -1544,7 +1551,7 @@ function propSheet(key){
      ${(pr.fin||[]).some(p=>p.name&&(+p.amount>0))?`<button class="s w" id="pexit" type="button" style="margin-top:6px">تسجيل خروج شريك</button>`:''}
      ${key.startsWith('f:')||key.startsWith('a:')?'':`<div class="fr"><label>السعر الكامل للشقة</label><input class="num" id="pf" inputmode="decimal" value="${pr.full||''}"></div>`}
      <button class="p w" id="psave">حفظ</button>`}`};
-  const s=sheet(`<h2 style="margin-top:0">${o.seq?`<span class="tag">#${o.seq}</span> `:''}${esc(o.name)} ${stTag(o.st)}</h2><div id="pb">${body()}</div><button class="s w" id="pstmt">كشف حساب الشقة (Excel)</button><button class="s w" id="pclose">إغلاق</button>`);
+  const s=sheet(`<h2 style="margin-top:0">${o.seq?`<span class="tag">#${o.seq}</span> `:''}${esc(o.name)} ${stTag(o.st)}</h2><div id="pb">${body()}</div><button class="s w" id="pstmt">كشف حساب الشقة (Excel)</button><button class="s w" id="prp1">تقرير الشقة PDF</button>${o.fin?`<button class="s w" id="prp2">تسوية الشركاء PDF</button>`:''}${(key.startsWith('f:')&&((S.flats.find(x=>x.id===key.slice(2))||{}).plan||[]).length)?`<button class="s w" id="prp3">جدول الأقساط PDF</button>`:''}<button class="s w" id="pclose">إغلاق</button>`);
   s.dataset.dk='prop:'+key;
   const bind=()=>{
     s.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{tab=b.dataset.pt;s.querySelector('#pb').innerHTML=body();bind()});
@@ -1577,6 +1584,9 @@ function propSheet(key){
   };
   bind();_bindExtra();
   s.querySelector('#pstmt').onclick=()=>stmtXlsx(key);
+  s.querySelector('#prp1').onclick=()=>flatReport(key);
+  const q2=s.querySelector('#prp2');if(q2)q2.onclick=()=>settleReport(key);
+  const q3=s.querySelector('#prp3');if(q3)q3.onclick=()=>instReport(key);
   s.querySelector('#pclose').onclick=()=>s.remove();
 }
 const pwNames=()=>{const u=new Set(S.wallets||[]);Object.values(S.props||{}).forEach(p=>(p.fin||[]).forEach(x=>x.name&&u.add(x.name)));S.tx.forEach(t=>{if(t.type==='pw'&&t.partner)u.add(t.partner)});return[...u].sort()};
@@ -1667,6 +1677,37 @@ function exitSheet(key){
   };
   draw();
 }
+
+function reportDoc(title,sub,html){
+  const pg=document.createElement('div');pg.className='pg printrep';
+  pg.innerHTML=`<div class="ph"><button class="bk" id="rdb" aria-label="رجوع">→</button><b>${esc(title)}</b><button class="s" id="rdp" style="width:auto;padding:6px 14px">طباعة / PDF</button></div><div class="rdoc"><h1>${esc(title)}</h1><div class="rs">${esc(sub)} · ${arD(today())}</div>${html}<div class="ft">شراكة عقارية</div></div>`;
+  document.body.appendChild(pg);
+  pg.querySelector('#rdb').onclick=()=>pg.remove();
+  pg.querySelector('#rdp').onclick=()=>window.print();
+  return pg}
+const rT=(head,rows,tot)=>`<table><thead><tr>${head.map((h,i)=>`<th class="${i?'n':''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i?'n':''}">${c}</td>`).join('')}</tr>`).join('')}${tot?`<tr>${tot.map((c,i)=>`<td class="${i?'n':''}" style="font-weight:700;border-top:2px solid #000">${c}</td>`).join('')}</tr>`:''}</tbody></table>`;
+const rKV=rows=>`<table><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join('')}</tbody></table>`;
+function flatReport(key){
+  const o=propInfo(key);if(!o)return;const fid=key.startsWith('f:')?key.slice(2):null;
+  const sales=S.tx.filter(t=>(t.type==='sale'||t.type==='h_sale')&&fid&&t.flatId===fid).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const kv=[['تاريخ الشراء',esc(o.first||'غير مسجل')],['الشراء',o.purchase?fmt(o.purchase):'غير مسجل']];
+  if(o.exp>0)kv.push(['مصروفات الشقة',fmt(o.exp)]);if(o.xexp>0)kv.push(['مصروفات مسحوبة للشقة',fmt(o.xexp)]);
+  kv.push(['إجمالي التكلفة',fmt(o.totalCost)],['آخر بيع',esc(o.last||'لسه')],['صافي الربح',fmt(o.netProfit)]);if(o.roi!=null)kv.push(['العائد على التكلفة',o.roi+'%']);
+  let h='<h2>الملخص</h2>'+rKV(kv);
+  if(sales.length)h+='<h2>عمليات البيع</h2>'+rT(['التاريخ','النوع','المبلغ'],sales.map(t=>[esc(t.date||''),t.kind==='installment'?'قسط':'كاش',fmt(t.amount)]),['الإجمالي','',fmt(sales.reduce((a,t)=>a+t.amount,0))]);
+  if(o.inst)h+='<h2>الأقساط</h2>'+rKV([['مدفوع ('+o.inst.cnt+' من '+o.inst.n+')',fmt(o.inst.paid)],['المتبقي',fmt(o.inst.rem)]]);
+  if(o.fin)h+='<h2>الشركاء</h2>'+rT(['الشريك','رأس المال','المستحق'],o.fin.rows.map(r=>[esc(r.name),fmt(r.contrib),fmt(r.payout)]));
+  reportDoc('كشف '+o.name,'كشف حساب الشقة',h)}
+function settleReport(key){
+  const o=propInfo(key);if(!o||!o.fin)return;const R=o.fin.rows;const sm=f=>R.reduce((a,r)=>a+(+r[f]||0),0);
+  let h='<h2>'+esc(o.name)+'</h2>'+rKV([['صافي الربح',fmt(o.netProfit)],['تاريخ الشراء',esc(o.first||'غير مسجل')],['آخر بيع',esc(o.last||'لسه')]]);
+  h+='<h2>تسوية الشركاء</h2>'+rT(['الشريك','رأس المال','نصيب الربح','حصة التاجر','المسحوبات','المستحق'],R.map(r=>[esc(r.name),fmt(r.contrib),fmt(r.gross),r.cut?'-'+fmt(r.cut):'0',fmt(r.draws),fmt(r.payout)]),['الإجمالي',fmt(sm('contrib')),fmt(sm('gross')),'',fmt(sm('draws')),fmt(sm('payout'))]);
+  reportDoc('تسوية الشركاء','كشف تسوية '+o.name,h)}
+function instReport(key){
+  const fid=key.startsWith('f:')?key.slice(2):null;const f=fid&&S.flats.find(x=>x.id===fid);if(!f||!(f.plan||[]).length)return;const i=instInfo(f),td=today();
+  const rows=f.plan.map(p=>{const ps=planPaidSum(f,p),pd=planPaid(f,p);const st=pd?'تم الدفع':(p.due&&p.due<addD(td,-INST_GRACE)?'متأخر':ps>0?'جزئي':'مستحق');return[String(p.n),esc(p.due||''),fmt(p.amount),fmt(Math.min(ps,+p.amount||0)),st]});
+  const h=rKV([['إجمالي الأقساط',fmt(i.tot)],['مدفوع',fmt(i.paid)],['المتبقي',fmt(i.rem)]])+'<h2>الجدول</h2>'+rT(['#','الاستحقاق','القسط','المدفوع','الحالة'],rows,['','الإجمالي',fmt(i.tot),fmt(i.paid),'']);
+  reportDoc('جدول أقساط '+f.name,'جدول الأقساط',h)}
 function partnerSheet(key,pid){
   const o=propInfo(key);if(!o||!o.fin)return;
   const r=o.fin.rows.find(x=>(x.id&&x.id===pid)||x.name===pid);if(!r)return;
