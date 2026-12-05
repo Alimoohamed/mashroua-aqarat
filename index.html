@@ -582,7 +582,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v35</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v36</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -636,16 +636,17 @@ let wkInc=false,mInc=false;
 const pD=d=>new Date((d||'')+'T12:00:00');
 const addD=(d,n)=>{const x=pD(d);x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const dOld=d=>d?Math.max(0,Math.round((pD(today())-pD(d))/864e5)):0;
+const INST_GRACE=10;
 function instDue(){let soon=0,soonN=0,late=0,lateN=0;const td=today(),lim=addD(td,7);
   S.flats.forEach(f=>{(f.plan||[]).forEach(p=>{if(planPaid(f,p)||!p.due)return;const a=+p.amount||0;
-    if(p.due<td){late+=a;lateN++}else if(p.due<=lim){soon+=a;soonN++}})});
+    if(p.due<addD(td,-INST_GRACE)){late+=a;lateN++}else if(p.due<=lim){soon+=a;soonN++}})});
   return{soon,soonN,late,lateN,due:soon+late}}
 const arD=d=>{if(!d)return '';const x=pD(d);return isNaN(x)?String(d):x.getDate()+' '+MN[x.getMonth()]+' '+x.getFullYear()};
 const bi=x=>'<bdi>'+esc(x)+'</bdi>';
 function alerts(){const out=[],td=today(),cm=td.slice(0,7),lim=addD(td,7);
   S.flats.filter(f=>!f.fromHist&&f.plan).forEach(f=>(f.plan||[]).forEach(p=>{if(planPaid(f,p)||!p.due)return;
-    if(p.due<td){const dl=dOld(p.due);out.push({k:'inst',sev:dl>=4?2:1,f:f.id,n:p.n,dk:'inst:'+f.id+':'+p.n+':late',txt:'قسط متأخر '+(dl>1?dl+' يوم':'يوم')+' · '+fmt(p.amount)+' · كان ميعاده '+arD(p.due)+' · '+f.name})}
-    else if(p.due<=lim)out.push({k:'inst',sev:1,f:f.id,n:p.n,dk:'inst:'+f.id+':'+p.n+':up',txt:'قسط قرب ميعاده · '+fmt(p.amount)+' · '+arD(p.due)+' · '+f.name})}));
+    if(p.due<addD(td,-INST_GRACE)){const dl=dOld(p.due);out.push({k:'inst',sev:2,f:f.id,n:p.n,dk:'inst:'+f.id+':'+p.n+':late',txt:'قسط متأخر '+dl+' يوم · '+fmt(p.amount)+' · كان ميعاده '+arD(p.due)+' · '+f.name})}
+    else if(p.due>=td&&p.due<=lim)out.push({k:'inst',sev:1,f:f.id,n:p.n,dk:'inst:'+f.id+':'+p.n+':up',txt:'قسط قرب ميعاده · '+fmt(p.amount)+' · '+arD(p.due)+' · '+f.name})}));
   S.apts.filter(a=>a.rent>0).forEach(a=>{const dd=+a.dueDay||3,day=+td.slice(8,10);
   if(day>=dd&&!rentPaidIn(a,cm)){const late=day-dd;out.push({k:'rent',id:a.id,sev:late>=5?2:1,dk:'rent:'+a.id+':'+cm,txt:'إيجار ('+fmt(a.rent)+'/شهر) مش متسجل الشهر ده'+(a.dueDay?' · ميعاد القبض يوم '+dd:'')+' · '+a.name+(a.tenant?' ('+a.tenant+')':'')})}});
   const staleD=((S.settings.staleMonths||6)*30),staleTip=' — اقتراح: خفّض السعر أو أجّرها';
@@ -828,7 +829,7 @@ function flats(C){
   const appF=S.flats.filter(f=>inPer(f.date)&&fmatch(f.name+' '+(f.seq||'')+' '+f.cost,f.status==='owned'?'av':f.status==='installment'?'inst':'sold'));
   const appFlats=appF.map(f=>{const i=C.flatInfo[f.id];
     const plan=f.plan||[];const unp=plan.filter(p=>!planPaid(f,p));const rem=unp.reduce((a,p)=>a+Math.max(0,(+p.amount||0)-planPaidSum(f,p)),0);
-    const prow=plan.map(p=>{const ps=planPaidSum(f,p),pd=planPaid(f,p),late=!pd&&p.due<today(),part=!pd&&ps>0;return `<div class="ir2"><b>${p.n}</b><span class="n">${arD(p.due)}</span><span class="n ${pd?'pos':late?'neg':''}">${fmt(p.amount)}</span>${part?`<span class="tag" style="background:#fbbf2422;color:#fbbf24;border:1px solid #fbbf2455">متبقي ${fmt(p.amount-ps)}</span>`:''}${pd?'<span class="tag">مدفوع</span>':`<button class="s" style="padding:4px 10px" data-pay="${f.id}:${p.n}">${late?'متأخر · ':''}${part?'استكمال':'تم الدفع'}</button>`}</div>`}).join('');
+    const prow=plan.map(p=>{const ps=planPaidSum(f,p),pd=planPaid(f,p),late=!pd&&p.due<addD(today(),-INST_GRACE),part=!pd&&ps>0;return `<div class="ir2"><b>${p.n}</b><span class="n">${arD(p.due)}</span><span class="n ${pd?'pos':late?'neg':''}">${fmt(p.amount)}</span>${part?`<span class="tag" style="background:#fbbf2422;color:#fbbf24;border:1px solid #fbbf2455">متبقي ${fmt(p.amount-ps)}</span>`:''}${pd?'<span class="tag">مدفوع</span>':`<button class="s" style="padding:4px 10px" data-pay="${f.id}:${p.n}">${late?'متأخر · ':''}${part?'استكمال':'تم الدفع'}</button>`}</div>`}).join('');
     const ptx=S.tx.find(t=>t.flatId===f.id&&t.type==='purchase');return `<div class="card"${ptx?` data-e="${ptx.id}" style="cursor:pointer"`:''}><b>${f.seq?`<span class="tag">#${f.seq}</span> `:''}${bi(f.name)}</b>${stTag(f.status==='owned'?'owned':f.status==='installment'?'inst':'sold')}
     <div class="n" style="color:var(--m);font-size:12px;margin-top:4px">اشتريت ${arD(f.date)} بسعر ${fmt(f.cost)}</div>
     <div class="grid" style="margin-top:10px"><div class="kpi"><small>الشراء</small><b class="neg">${fmt(f.cost)}</b></div><div class="kpi"><small>رأس مال راجع / الربح</small><b>${fmt(i.recovered)} / <span class="${i.profit<0?'neg':'pos'}">${fmt(i.profit)}</span></b></div></div>
@@ -1398,7 +1399,7 @@ function xApply(t,r){if(r.cat)t.cat=r.cat;else delete t.cat;if(r.partner)t.partn
 function instInfo(f){const plan=f.plan||[];if(!plan.length)return null;
   const tot=plan.reduce((a,p)=>a+(+p.amount||0),0),paidL=plan.filter(p=>planPaid(f,p)),paid=plan.reduce((a,p)=>a+Math.min(planPaidSum(f,p),+p.amount||0),0);
   const unp=plan.filter(p=>!planPaid(f,p)).sort((a,b)=>String(a.due).localeCompare(String(b.due)));
-  const next=unp[0]||null;return{tot,paid,rem:tot-paid,cnt:paidL.length,n:plan.length,pct:tot?Math.round(paid/tot*100):0,next,late:!!(next&&next.due<today()),done:!unp.length}}
+  const next=unp[0]||null;return{tot,paid,rem:tot-paid,cnt:paidL.length,n:plan.length,pct:tot?Math.round(paid/tot*100):0,next,late:!!(next&&next.due<addD(today(),-INST_GRACE)),done:!unp.length}}
 function instSheet(){
   const list=S.flats.filter(f=>!f.fromHist&&f.plan&&f.plan.length).map(f=>({f,i:instInfo(f)})).sort((a,b)=>(a.i.done-b.i.done)||String(a.i.next?a.i.next.due:'9').localeCompare(String(b.i.next?b.i.next.due:'9')));
   const rem=list.reduce((a,x)=>a+x.i.rem,0),late=list.filter(x=>x.i.late).length;
