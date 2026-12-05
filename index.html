@@ -613,7 +613,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v46</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v47</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -779,7 +779,8 @@ function home(C){
   <div class="pc">${colH('summary','ملخص الشقق')}
    <div class="pr"><b class="grn">${fmt(perProfit(C))}</b><span>أرباح الصفقات</span></div>
    <div class="pr"><b>${S.tx.filter(t=>(t.type==='h_sale'||t.type==='sale')&&inPer(t.date)).length}</b><span>عدد عمليات البيع</span></div>
-   <div class="pr"><b>${C.bought} / ${C.sold}</b><span>شقق مشتراة / مباعة</span></div></div>
+   <div class="pr"><b>${C.bought} / ${C.sold}</b><span>شقق مشتراة / مباعة</span></div>
+   ${(()=>{const R=portRet();if(R.pct==null)return '';return `<div class="pr"><b class="${R.pct<0?'red':'grn'}">${R.pct.toFixed(1)}%</b><span>نسبة الربح على كل الشقق المباعة</span></div><div class="n" style="color:var(--m);font-size:11px;margin:2px 4px 6px">ربح ${fmt(R.pf)} من تكلفة ${fmt(R.cs)} · ${R.n} شقة مباعة</div>`})()}</div>
   ${colH2('recent','آخر العمليات')}<div data-colb="recent"><div class="card">${txList(recent(8),true)}</div>
   <div class="card" style="font-size:13px;color:var(--m)">الرصيد النهائي (السيولة) = ${fmt(C.cash)} ${cSym(dCur())}</div></div>`;
 }
@@ -1871,6 +1872,12 @@ function receiptCanvas(t,aptName,tenant,period,cb){
   x.fillStyle='#666';x.font='22px Tahoma';x.fillText('التوقيع',850,560);
   x.strokeStyle='#999';x.lineWidth=2;x.beginPath();x.moveTo(500,565);x.lineTo(720,565);x.stroke();
   c.toBlob(cb,'image/png');
+}
+function portRet(){
+  let pf=0,cs=0,n=0;const conv=new Set(S.flats.map(f=>f.fromHist).filter(Boolean));
+  S.flats.forEach(f=>{const o=propInfo('f:'+f.id);if(o&&o.st==='sold'&&o.hasSale&&o.totalCost>0){pf+=o.netProfit;cs+=o.totalCost;n++}});
+  flatGroups().arr.forEach(x=>{if(!(x.s>0))return;const hp=S.tx.filter(t=>t.type==='h_purchase'&&(flatKeyOf(t.note)||{}).key===x.key);if(hp.some(t=>conv.has(t.id)))return;const o=propInfo(x.key);if(o&&o.hasSale&&o.totalCost>0){pf+=o.netProfit;cs+=o.totalCost;n++}});
+  return{pf,cs,n,pct:cs>0?pf/cs*100:null};
 }
 function repText(m){
   const inM=t=>(t.date||'').slice(0,7)===m,L=[];
