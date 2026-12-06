@@ -613,7 +613,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v47</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v48</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -1484,6 +1484,7 @@ let _badT=0;const badNum=(t,k)=>{if(Date.now()-_badT<1500)return;_badT=Date.now(
 const numKind=v=>/[^\d.,٫٬٠-٩\s\u00a0\u202f\-]/.test(String(v))?1:2;
 const numP=(v,lax)=>{const t=numNorm(v);if(t===''||!/^-?(\d+\.?\d*|\.\d+)$/.test(t))return NaN;if(!lax&&/^-?\d{1,3}\.\d{3}$/.test(t))return NaN;return parseFloat(t)};
 const numIn=(v,lax)=>{if(String(v).trim()==='')return 0;const n=numP(v,lax);if(isNaN(n)){badNum(v,numKind(v));return 0}return n};
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const el=e.target;if(!el||el.tagName!=='INPUT'||!/^(f_amt|e_amt)$/.test(el.id))return;const sh=el.closest('.sheet,.pg')||document;const b=sh.querySelector('#f_save,#e_ok');if(b){e.preventDefault();b.click()}});
 document.addEventListener('paste',e=>{const el=e.target;if(el&&el.classList&&el.classList.contains('num')){try{el._pt=(e.clipboardData||window.clipboardData).getData('text')}catch(x){el._pt=null}}},true);
 document.addEventListener('input',e=>{const el=e.target;if(!el||!el.classList||!el.classList.contains('num'))return;
   const lax=!!el.dataset.dec,dec=+el.dataset.dec||2;
@@ -1890,9 +1891,9 @@ function repText(m){
   return 'تقرير شهر '+m.slice(5)+'/'+m.slice(0,4)+'\n'+(L.join('\n')||'لا توجد إيجارات أو مصاريف أملاك')+'\nإجمالي الإيجار '+fmt(TR)+' | المصاريف '+fmt(TE)+' | الصافي '+(TR-TE<0?'-':'')+fmt(Math.abs(TR-TE))+'\nأرباح الصفقات '+fmt(sp)+'\n--- صافي الشركاء ---\n'+(P.map(x=>x[0]+' | حركة الشهر '+(x[1]<0?'-':'')+fmt(Math.abs(x[1]))+' | الرصيد '+(x[2]<0?'-':'')+fmt(Math.abs(x[2]))).join('\n')||'لا يوجد شركاء مسجلين');
 }
 function dealCalc(){
-  const s=sheet(`<h2 style="margin-top:0">حاسبة صفقة</h2><div class="n" style="color:var(--m);margin-bottom:8px">للحساب فقط، مش بتتسجل في البيانات.</div><div class="fr"><label>سعر الشراء</label><input id="dc_p" inputmode="decimal" data-dec="2" placeholder="0"></div><div class="fr"><label>المصاريف</label><input id="dc_e" inputmode="decimal" data-dec="2" placeholder="0"></div><div class="fr"><label>سعر البيع المتوقع</label><input id="dc_s" inputmode="decimal" data-dec="2" placeholder="0"></div><div id="dc_r" class="card" style="margin:10px 0"></div><button class="s w" id="dc_x">إغلاق</button>`);
-  const v=id=>{const x=parseFloat(String(s.querySelector(id).value).replace(/,/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)));return isNaN(x)?0:x};
-  const up=()=>{const p=v('#dc_p'),e=v('#dc_e'),sl=v('#dc_s'),cost=p+e,pr=sl-cost,pc=cost>0?pr/cost*100:0;
+  const s=sheet(`<h2 style="margin-top:0">حاسبة صفقة</h2><div class="n" style="color:var(--m);margin-bottom:8px">للحساب فقط، مش بتتسجل في البيانات.</div><div class="fr"><label>سعر الشراء</label><input class="num" id="dc_p" inputmode="decimal" data-dec="2" placeholder="0"></div><div class="fr"><label>المصاريف</label><input class="num" id="dc_e" inputmode="decimal" data-dec="2" placeholder="0"></div><div class="fr"><label>سعر البيع المتوقع</label><input class="num" id="dc_s" inputmode="decimal" data-dec="2" placeholder="0"></div><div id="dc_r" class="card" style="margin:10px 0"></div><button class="s w" id="dc_x">إغلاق</button>`);
+  const v=id=>{const t=String(s.querySelector(id).value).trim();if(t==='')return 0;return numP(t,true)};
+  const up=()=>{const p=v('#dc_p'),e=v('#dc_e'),sl=v('#dc_s');if(isNaN(p)||isNaN(e)||isNaN(sl)){s.querySelector('#dc_r').innerHTML='<div class="n" style="color:#f87171;text-align:center">صحّح الرقم الأحمر الأول، مفيش نتيجة لحد كده</div>';return}const cost=p+e,pr=sl-cost,pc=cost>0?pr/cost*100:0;
     s.querySelector('#dc_r').innerHTML=`<div class="pr"><b>${cost.toLocaleString('en-US')}</b><span>إجمالي التكلفة</span></div><div class="pr"><b class="${pr<0?'red':'grn'}">${pr<0?'-':''}${Math.abs(pr).toLocaleString('en-US',{maximumFractionDigits:2})}</b><span>الربح</span></div><div class="pr"><b class="${pr<0?'red':'grn'}">${pc.toFixed(1)}%</b><span>النسبة من التكلفة</span></div>`};
   ['#dc_p','#dc_e','#dc_s'].forEach(i=>s.querySelector(i).addEventListener('input',up));up();
   s.querySelector('#dc_x').onclick=()=>s.remove();
@@ -1901,9 +1902,13 @@ function monthRep(){
   const ms=[...new Set(S.tx.map(t=>(t.date||'').slice(0,7)).filter(x=>/^\d{4}-\d\d$/.test(x)))].sort().reverse();
   const cur=today().slice(0,7);if(!ms.includes(cur))ms.unshift(cur);
   let m=ms[0];
-  const s=sheet(`<h2 style="margin-top:0">تقرير شهري</h2><div class="fr"><select id="rm">${ms.map(x=>`<option value="${x}">${x.slice(5)}/${x.slice(0,4)}</option>`).join('')}</select></div><pre id="rt" style="white-space:pre-wrap;direction:rtl;font-family:inherit;font-size:13px;line-height:1.9"></pre><div style="display:flex;gap:8px"><button class="p" id="rcp" style="flex:1">نسخ النص</button><button class="s" id="rtx" style="flex:1">ملف نصي</button></div><button class="s w" id="rcl">إغلاق</button>`);
+  const s=sheet(`<h2 style="margin-top:0">تقرير شهري</h2><div class="fr" style="display:flex;gap:6px;align-items:center"><button class="s" id="rprev" aria-label="الشهر اللي فات" style="width:auto;padding:8px 14px">›</button><select id="rm" style="flex:1">${ms.map(x=>`<option value="${x}">${x.slice(5)}/${x.slice(0,4)}</option>`).join('')}</select><button class="s" id="rnext" aria-label="الشهر الجاي" style="width:auto;padding:8px 14px">‹</button></div><pre id="rt" style="white-space:pre-wrap;direction:rtl;font-family:inherit;font-size:13px;line-height:1.9"></pre><div style="display:flex;gap:8px"><button class="p" id="rcp" style="flex:1">نسخ النص</button><button class="s" id="rtx" style="flex:1">ملف نصي</button></div><button class="s w" id="rcl">إغلاق</button>`);
   const up=()=>{s.querySelector('#rt').textContent=repText(m)};up();
-  s.querySelector('#rm').onchange=e=>{m=e.target.value;up()};
+  const sel=s.querySelector('#rm');
+  const setM=x=>{if(![...sel.options].some(o=>o.value===x)){const o=document.createElement('option');o.value=x;o.textContent=x.slice(5)+'/'+x.slice(0,4);const L=[...sel.options];const at=L.find(q=>q.value<x);sel.insertBefore(o,at||null)}sel.value=x;m=x;up()};
+  const shift=n=>{let y=+m.slice(0,4),mo=+m.slice(5,7)+n;while(mo<1){mo+=12;y--}while(mo>12){mo-=12;y++}setM(y+'-'+String(mo).padStart(2,'0'))};
+  s.querySelector('#rprev').onclick=()=>shift(-1);s.querySelector('#rnext').onclick=()=>shift(1);
+  sel.onchange=e=>{m=e.target.value;up()};
   s.querySelector('#rcp').onclick=async()=>{try{await navigator.clipboard.writeText(repText(m));toast('اتنسخ')}catch(e){toast('النسخ مش متاح، استخدم الملف')}};
   s.querySelector('#rtx').onclick=()=>download('report-'+m+'.txt',new Blob(['\ufeff'+repText(m)],{type:'text/plain;charset=utf-8'}));
   s.querySelector('#rcl').onclick=()=>s.remove();
