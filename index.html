@@ -533,7 +533,7 @@ function calc(){
   let cash=+o.openingCash||0, profit=0, deposits=0, withdraws=0, purchases=0, salesC=0, rentC=0, aexpC=0, pwNet=0;
   const flatInfo={};
   S.flats.forEach(f=>flatInfo[f.id]={f,recovered:0,paid:0,profit:0});
-  const pays=S.tx.filter(t=>t.type==='sale').sort((a,b)=>(a.date+a.id).localeCompare(b.date+b.id));
+  const pays=S.tx.filter(t=>t.type==='sale').sort((a,b)=>(a.date+(a.time||'')+a.id).localeCompare(b.date+(b.time||'')+b.id));
   pays.forEach(t=>{
     const fi=flatInfo[t.flatId]; if(!fi){t._cap=0;t._pro=t.amount;return}
     const rem=Math.max(0,fi.f.cost-fi.recovered);
@@ -613,7 +613,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v48</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">شراكة عقارية <span style="font-size:11px;opacity:.75">v49</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -733,12 +733,12 @@ const homeTiles=C=>{const D=instDue();const T=(c,p,l,v,go)=>`<div class="tile" s
   ${T('#38bdf8','M4 21V6l6-3v18H4zm8-15 8 3v12h-8z','شقق مشتراة / مباعة',C.bought+' / '+C.sold,'data-go="flats"')}
   ${T(D.lateN?'#fb7185':'#a78bfa','M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zM5 9h14v11H5z',D.lateN?'أقساط متأخرة':'أقساط مستحقة (٧ أيام)',fmt(D.lateN?D.late:D.due),'data-inst')}</div>`};
 function home(C){
-  const A=allStats(),stale=!S.lastBackup||(Date.now()-S.lastBackup>7*864e5);
+  const A=allStats(),stale=!S.lastBackup||(Date.now()-S.lastBackup>GB_DAYS*864e5);
   const isExp=statMode==='exp';
   const catList=isExp?CATS.exp:CATS.inc,src=isExp?A.exp:A.inc,tot=isExp?A.expT:A.incT;
   const opening=flPer==='all'?(+S.settings.openingCash||0):A.incT-A.expT;
   const td=today(),days=perDays(A.first,td),months=Math.max(1,Math.floor(days/30.44));
-  const now=new Date(td),sun=new Date(now);sun.setDate(now.getDate()-now.getDay());
+  const now=pD(td),sun=new Date(now);sun.setDate(now.getDate()-now.getDay());
   const wk=[],wkKeys=[];for(let i=0;i<7;i++){const d=new Date(sun);d.setDate(sun.getDate()+i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const v=A.byDay[k]||{exp:0,inc:0};wk.push(v);wkKeys.push(k)}
   const wkE=wk.reduce((a,v)=>a+v.exp,0),wkI=wk.reduce((a,v)=>a+v.inc,0);
   const ms=[];if(A.first){let y=+A.first.slice(0,4),m=+A.first.slice(5,7);const ey=now.getFullYear(),em=now.getMonth()+1;while(y<ey||(y===ey&&m<=em)){ms.push(y+'-'+String(m).padStart(2,'0'));m++;if(m>12){m=1;y++}}}
@@ -772,7 +772,7 @@ function home(C){
    ${lineChart(mv,ml,mInc?'#10b981':'#f87171',ms.map(k=>'month:'+(mInc?'inc':'exp')+':'+k))}
    <div class="wk" style="justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:10px;margin-top:10px"><div style="text-align:left"><b class="grn">${fmt(A.incT/days)}</b><b class="red">-${fmt(A.expT/days)}</b></div><h4 style="margin:0;color:var(--m);font-size:13px;font-weight:600">المعدل اليومي</h4></div>
    <div class="wk" style="justify-content:space-between;align-items:center"><div style="text-align:left"><b class="grn">${fmt(A.incT/months)}</b><b class="red">-${fmt(A.expT/months)}</b></div><h4 style="margin:0;color:var(--m);font-size:13px;font-weight:600">المعدل الشهري</h4></div></div>
-  <div class="pc">${colH('status','حالة الشقق')}<div class="pr" data-inst style="cursor:pointer;color:var(--em2)"><b>${S.flats.filter(f=>!f.fromHist&&f.plan&&f.plan.length).length}</b><span>الأقساط ›</span></div>${(()=>{const c=statusCounts();return Object.keys(STC).map(k=>`<div class="pr"><b>${c[k]}</b><span>${STC[k][0]}<i class="face" style="background:${STC[k][1]}"></i></span></div>`).join('')})()}</div>
+  <div class="pc">${colH('status','حالة الشقق')}<div class="pr" data-inst style="cursor:pointer;color:var(--em2)"><b>${S.flats.filter(f=>!f.fromHist&&f.plan&&f.plan.length).length}</b><span>شقق بنظام تقسيط ›</span></div>${(()=>{const c=statusCounts();return Object.keys(STC).map(k=>`<div class="pr"><b>${c[k]}</b><span>${STC[k][0]}<i class="face" style="background:${STC[k][1]}"></i></span></div>`).join('')})()}</div>
   ${(()=>{const b={personal:0,partner:0,flatexp:0,other:0,none:0},pn={};S.tx.filter(t=>inPer(t.date)).forEach(t=>{if(t.type==='aexp'||t.type==='h_aexp'){b.flatexp+=t.amount;return}if(!/^(h_)?(withdraw)$|^personal$/.test(t.type))return;const c=t.cat||'none';b[c]+=t.amount;if(c==='partner'){const n=t.partner||'بدون اسم';pn[n]=(pn[n]||0)+t.amount}});
     const L=[['personal','مسحوبات شخصية'],['partner','نصيب شركاء'],['flatexp','مصروفات الشقق'],['other','أخرى'],['none','بدون تصنيف']];
     return `<div class="pc">${colH('wtype','المسحوبات والمصاريف حسب النوع')}${L.map(x=>`<div class="pr"><b>${fmt(b[x[0]])}</b><span>${x[1]}</span></div>${x[0]==='partner'?Object.keys(pn).map(n=>`<div class="pr" style="opacity:.8"><b>${fmt(pn[n])}</b><span>↳ ${esc(n)}</span></div>`).join(''):''}`).join('')}</div>`})()}
