@@ -613,7 +613,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">مشروعي <span style="font-size:11px;opacity:.75">v54</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">مشروعي <span style="font-size:11px;opacity:.75">v55</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -721,11 +721,9 @@ const colH2=(k,t)=>`<h2 data-colh="${k}"><span class="ht">${hiSvg(k)}<span>${t}<
 function dashAlertHtml(C){
   const D=instDue(),al=alerts(),A=allStats();
   return `<div class="pc">${colH('cmd','غرفة القيادة المالية')}<div class="grid">
-   <div class="kpi dk" data-d="capital" style="cursor:pointer"><small>رأس المال المستثمر</small><b style="color:#fbbf24">${fmt(C.capital)}</b></div>
    <div class="kpi dk"><small>عدد العمليات</small><b style="color:#38bdf8">${S.tx.filter(t=>inPer(t.date)).length}</b></div>
-   <div class="kpi dk" data-d="profit" style="cursor:pointer"><small>أرباح الصفقات</small><b style="color:#34d399">${fmt(perProfit(C))}</b></div>
    <div class="kpi dk" data-d="side:exp" style="cursor:pointer"><small>إجمالي المصروفات</small><b style="color:#fb7185">${fmt(A.expT)}</b></div>
-  </div><div class="pr" data-inst style="cursor:pointer;border-top:1px solid var(--border);margin-top:10px"><b style="color:${D.late?'#fb7185':'#38bdf8'}">${fmt(D.due)}</b><span style="color:var(--m)">الأقساط المستحقة (٧ أيام)${D.lateN?` · منها متأخر ${fmt(D.late)} · ${D.lateN} قسط`:''}</span></div></div>`}
+  </div></div>`}
 const homeTiles=C=>{const D=instDue();const T=(c,p,l,v,go)=>`<div class="tile" style="--c:${c}" ${go}><span class="hi" style="--c:${c}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="${p}"/></svg></span><small>${l}</small><b>${v}</b></div>`;
   return `<div class="tiles"><div class="tile wide" style="--c:#34d399" data-go="wallets"><span class="hi" style="--c:#34d399;background:rgba(255,255,255,.14);color:#fff"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7a2 2 0 0 1 2-2h13v3H5v1h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm14 6v2h3v-2z"/></svg></span><small>السيولة · الرصيد النهائي</small><b>${fmt(C.cash)}</b></div>
   ${T('#34d399','M3 17l5-6 4 4 5-8 4 5v8H3z','أرباح الصفقات',fmt(perProfit(C)),'data-go="profit"')}
