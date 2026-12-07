@@ -613,7 +613,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">مشروعي <span style="font-size:11px;opacity:.75">v51</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">مشروعي <span style="font-size:11px;opacity:.75">v52</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -1895,10 +1895,10 @@ function dealCalc(){
   ['#dc_p','#dc_e','#dc_s'].forEach(i=>s.querySelector(i).addEventListener('input',up));up();
   s.querySelector('#dc_x').onclick=()=>s.remove();
 }
-const MONTH_TIERS={silver:5000,gold:11000};/* دخل الشهر: أقل من silver = ضعيف، من silver = فضي، من gold = ذهبي */
-const mIncome=m=>S.tx.reduce((a,t)=>(SIDE[t.type]==='inc'&&(t.date||'').slice(0,7)===m)?a+t.amount:a,0);
-const mTier=m=>{const v=mIncome(m);const has=S.tx.some(t=>(t.date||'').slice(0,7)===m),dk=document.body.classList.contains('dark');
-  if(v<=0)return {c:'#94a3b8',bg:'rgba(148,163,184,.10)',n:has?'مفيش دخل':'شهر فاضي',v,dim:1};
+const MONTH_TIERS={silver:5000,gold:11000};/* ربح الشهر (أرباح الصفقات): أقل من silver = ضعيف، من silver = فضي، من gold = ذهبي */
+const mProfit=m=>{calc();return S.tx.reduce((a,t)=>{if((t.date||'').slice(0,7)!==m)return a;if(t.type==='h_sale')return a+t.amount;if(t.type==='sale'&&t._pro!=null)return a+t._pro;return a},0)};
+const mTier=m=>{const v=mProfit(m);const has=S.tx.some(t=>(t.date||'').slice(0,7)===m),dk=document.body.classList.contains('dark');
+  if(v<=0)return {c:'#94a3b8',bg:'rgba(148,163,184,.10)',n:has?(v<0?'خسارة':'مفيش ربح'):'شهر فاضي',v,dim:1};
   if(v>=MONTH_TIERS.gold)return {c:dk?'#fcd34d':'#b45309',bg:'rgba(251,191,36,.18)',n:'ذهبي',v};
   if(v>=MONTH_TIERS.silver)return {c:dk?'#e2e8f0':'#475569',bg:'rgba(226,232,240,.16)',n:'فضي',v};
   return {c:dk?'#fb923c':'#c2410c',bg:'rgba(251,146,60,.16)',n:'ضعيف',v}};
@@ -1908,7 +1908,7 @@ function monthRep(){
   let m=ms[0];
   const s=sheet(`<h2 style="margin-top:0">تقرير شهري</h2><div class="fr" style="display:flex;gap:6px;align-items:center"><button class="s" id="rprev" aria-label="الشهر اللي فات" style="width:auto;padding:8px 14px">›</button><select id="rm" style="flex:1">${ms.map(x=>{const q=mTier(x);return `<option value="${x}" style="color:${q.c}${document.body.classList.contains('dark')?';background:#0f1f19':''}">● ${x.slice(5)}/${x.slice(0,4)}</option>`}).join('')}</select><button class="s" id="rnext" aria-label="الشهر الجاي" style="width:auto;padding:8px 14px">‹</button></div><div id="rtier" style="text-align:center;font-size:13px;font-weight:700;border-radius:10px;padding:6px 10px;margin:-2px 0 8px"></div><pre id="rt" style="white-space:pre-wrap;direction:rtl;font-family:inherit;font-size:13px;line-height:1.9"></pre><div style="display:flex;gap:8px"><button class="p" id="rcp" style="flex:1">نسخ النص</button><button class="s" id="rtx" style="flex:1">ملف نصي</button></div><button class="s w" id="rcl">إغلاق</button>`);
   const sel=s.querySelector('#rm');
-  const up=()=>{s.querySelector('#rt').textContent=repText(m);const q=mTier(m),b=s.querySelector('#rtier');b.style.color=q.c;b.style.background=q.bg;b.style.border='1px solid '+q.c;b.style.opacity=q.dim?.7:1;b.textContent='● '+q.n+(q.v>0?' · دخل الشهر '+fmt(q.v):'');sel.style.color=q.c;sel.style.borderColor=q.c;sel.style.opacity=q.dim?.7:1};up();
+  const up=()=>{s.querySelector('#rt').textContent=repText(m);const q=mTier(m),b=s.querySelector('#rtier');b.style.color=q.c;b.style.background=q.bg;b.style.border='1px solid '+q.c;b.style.opacity=q.dim?.7:1;b.textContent='● '+q.n+(q.v>0?' · ربح الشهر '+fmt(q.v):q.v<0?' · '+fmt(Math.abs(q.v))+'-':'');sel.style.color=q.c;sel.style.borderColor=q.c;sel.style.opacity=q.dim?.7:1};up();
   const setM=x=>{if(![...sel.options].some(o=>o.value===x)){const o=document.createElement('option');o.value=x;o.textContent='● '+x.slice(5)+'/'+x.slice(0,4);o.style.color=mTier(x).c;if(document.body.classList.contains('dark'))o.style.background='#0f1f19';const L=[...sel.options];const at=L.find(q=>q.value<x);sel.insertBefore(o,at||null)}sel.value=x;m=x;up()};
   const shift=n=>{let y=+m.slice(0,4),mo=+m.slice(5,7)+n;while(mo<1){mo+=12;y--}while(mo>12){mo-=12;y++}setM(y+'-'+String(mo).padStart(2,'0'))};
   s.querySelector('#rprev').onclick=()=>shift(-1);s.querySelector('#rnext').onclick=()=>shift(1);
