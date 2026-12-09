@@ -613,7 +613,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">مشروعي <span style="font-size:11px;opacity:.75">v56</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">مشروعي <span style="font-size:11px;opacity:.75">v57</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -1621,7 +1621,7 @@ document.addEventListener('input',e=>{const el=e.target;if(!el||!el.classList||!
   int=int.replace(/^0+(?=\d)/,'');
   const digitsBefore=el.value.slice(0,el.selectionStart).replace(/[^\d٠-٩]/g,'').length;
   const out=(int?Number(int).toLocaleString('en-US'):(dot<0?'':'0'))+decs;
-  if(el.value!==out){el.value=out;let c=0,i=0;while(i<out.length&&c<digitsBefore){if(/\d/.test(out[i]))c++;i++}el.setSelectionRange(i,i)}});
+  if(el.value!==out){el.value=out;let c=0,i=0;while(i<out.length&&c<digitsBefore){if(/\d/.test(out[i]))c++;i++}el.setSelectionRange(i,i)}},true);/* capture: التنسيق يتم قبل أي حساب مباشر على الحقل */
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button');if(!b)return;
   if(!(b.classList.contains('p')||/_ok$/.test(b.id)||b.id==='so'||b.id==='saveopen'))return;
   const box=b.closest('.sheet,.pg')||document;const bad=box.querySelector('.num.bad');
