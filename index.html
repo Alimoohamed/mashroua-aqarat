@@ -613,7 +613,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">مشروعي <span style="font-size:11px;opacity:.75">v58</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">مشروعي <span style="font-size:11px;opacity:.75">v59</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -821,7 +821,7 @@ function flatKeyOf(note){
   return {key:N+'|'+loc,label:'شقة '+N+(loc?(loc==='البحر'?' بلوك البحر':' / '+loc):'')};
 }
 
-const STC={finishing:['تشطيب','#38bdf8'],owned:['متملكة','#60a5fa'],inst:['بيع بالتقسيط','#fbbf24'],sold:['مباعة','#34d399'],rent:['مؤجرة','#c084fc'],held:['أملاكي','#94a3b8']};
+const STC={finishing:['تشطيب','#38bdf8'],owned:['تمليك','#60a5fa'],inst:['بيع بالتقسيط','#fbbf24'],sold:['مباعة','#34d399'],rent:['مؤجرة','#c084fc'],held:['أملاكي','#94a3b8']};
 const stTag=k=>`<span class="tag" style="background:${STC[k][1]}22;color:${STC[k][1]};border:1px solid ${STC[k][1]}55">${STC[k][0]}</span>`;
 function statusCounts(){const g=flatGroups(),un=new Set(calc().unsoldHist.map(t=>t.id));
   const c={finishing:0,owned:calc().unsoldHist.length,inst:0,sold:g.arr.filter(x=>x.s>0).length,rent:0,held:0};
@@ -879,7 +879,7 @@ function flats(C){
    ${perBtn()}
    <div class="n" style="font-size:12px;color:var(--m);margin-top:8px">الشقق متجمعة من رقم الشقة المكتوب في ملاحظة كل عملية. اضغط على أي شقة تشوف عملياتها.</div></div>
   ${flBar()}
-  ${uns.length?`<h2>شقق لسه ما اتباعتش</h2>${uns.map(t=>`<div class="card sc sc-o" data-e="${t.id}" style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center"><b>${t.seq?`<span class="tag">#${t.seq}</span> `:''}${bi(histLabel(t))}</b> ${stTag('owned')}<b class="neg">${fmt(t.amount)}</b></div><div class="n" style="color:var(--m);font-size:12px;margin-top:4px">اشتريت ${arD(t.date)}</div><div style="display:flex;gap:8px;margin-top:8px"><button class="s" style="flex:1" data-d="prop:${esc((flatKeyOf(t.note)||{}).key||'h:'+t.id)}">تفاصيل الشقة</button><button class="p" style="flex:1" data-sell="h:${t.id}">بيع (كاش / قسط)</button></div></div>`).join('')}`:''}
+  ${uns.length?`<h2>معروض للبيع</h2>${uns.map(t=>`<div class="card sc sc-o" data-e="${t.id}" style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center"><b>${t.seq?`<span class="tag">#${t.seq}</span> `:''}${bi(histLabel(t))}</b> ${stTag('owned')}<b class="neg">${fmt(t.amount)}</b></div><div class="n" style="color:var(--m);font-size:12px;margin-top:4px">اشتريت ${arD(t.date)}</div><div style="display:flex;gap:8px;margin-top:8px"><button class="s" style="flex:1" data-d="prop:${esc((flatKeyOf(t.note)||{}).key||'h:'+t.id)}">تفاصيل الشقة</button><button class="p" style="flex:1" data-sell="h:${t.id}">بيع (كاش / قسط)</button></div></div>`).join('')}`:''}
   ${heldCards?`<h2>أملاكي</h2>${heldCards}`:''}
   ${appFlats?`<h2>شقق مسجلة بالتطبيق</h2>${appFlats}`:''}
   ${arrF.length||showNone?`<h2>الشقق المشتراة والمباعة</h2>${arrF.map(card).join('')}${showNone?card(none):''}`:''}${nShown?'':'<div class="empty">مفيش نتايج مطابقة للبحث أو الفلتر</div>'}`;
@@ -1746,7 +1746,7 @@ function propSheet(key){
      <div class="fr"><label>بند الصيانة</label><input class="num" id="pmnt" inputmode="decimal" value="${pr.maint||''}"></div>
      ${false&&(pr.fin||[]).some(p=>p.name)?`<div class="fr"><label>الصيانة اتدفعت من مين؟</label><select id="pmnt_pb"><option value="">أنا (المالك)</option>${(pr.fin||[]).filter(p=>p.name).map(p=>`<option value="${esc(p.name)}" ${pr.maintPaidBy===p.name?'selected':''}>${esc(p.name)} (شريك)</option>`).join('')}</select></div>`:''}
      <div class="fr" style="display:none"><label>تحميل التاجر من الخسارة (يدوي، اختياري)</label><input class="num" id="plt" inputmode="decimal" value="${pr.lossTrader||''}"><div class="n" style="color:var(--m);font-size:12px;margin-top:4px">لو الشقة اتباعت بخسارة: الخسارة بتتوزع على رأس المال كله بنسبة المساهمة، والتاجر بيخسر مجهوده بس. لو حابب تتحمل جزء من خسارة الشركاء (خطأ تاجر)، اكتبه هنا.</div></div>`:''}
-     ${key.startsWith('f:')&&(o.st==='owned'||o.st==='finishing')?`<div class="fr"><label>حالة الوحدة</label><div class="chips" id="pst">${[['owned','متملكة'],['finishing','تشطيب']].map(x=>`<button data-v="${x[0]}" class="${o.st===x[0]?'on':''}">${x[1]}</button>`).join('')}</div></div>`:''}
+     ${key.startsWith('f:')&&(o.st==='owned'||o.st==='finishing')?`<div class="fr"><label>حالة الوحدة</label><div class="chips" id="pst">${[['owned','تمليك'],['finishing','تشطيب']].map(x=>`<button data-v="${x[0]}" class="${o.st===x[0]?'on':''}">${x[1]}</button>`).join('')}</div></div>`:''}
      <div class="fr" style="display:none"><label>شركاء التمويل (الاسم + المبلغ المدفوع)</label><div id="pfin">${(pr.fin||[]).map(p=>frowHtml(p,'pfn','pfa','pfdel')).join('')}</div><button class="s w" id="paddf" type="button" style="margin-top:6px">+ إضافة شريك تمويل</button><div class="n" style="color:var(--m);font-size:12px;margin-top:4px">اللي اتسجلوا وقت الشراء أو اتضافوا هنا. عند البيع الربح بيتقسم على قد المبالغ، ومن نصيب كل شريك حصة ليك كتاجر (الافتراضي تلت وتقدر تغيرها لكل شريك).</div></div>
      ${false&&(pr.fin||[]).some(p=>p.name&&(+p.amount>0))?`<button class="s w" id="pexit" type="button" style="margin-top:6px">تسجيل خروج شريك</button>`:''}
      ${key.startsWith('f:')||key.startsWith('a:')?'':`<div class="fr"><label>السعر الكامل للشقة</label><input class="num" id="pf" inputmode="decimal" value="${pr.full||''}"></div>`}
@@ -2089,7 +2089,7 @@ function detailSheet(key){
   if(kind==='flat'){const n=flatGroups();const x=a==='__none'?n.none:n.arr.find(z=>z.key===a+(b!==undefined?':'+b:'')||z.key===key.slice(5));title=x?x.l:'شقة';list=S.tx.filter(t=>{if(t.type!=='h_sale'&&t.type!=='h_purchase')return false;const k=flatKeyOf(t.note);return key.slice(5)==='__none'?!k:(k&&k.key===key.slice(5))})}
   else if(kind==='capital'){return capSheet()}
   else if(kind==='profit'){title='أرباح الصفقات';list=S.tx.filter(t=>(t.type==='sale'||t.type==='h_sale')&&inPer(t.date));profitMode=true}
-  else if(kind==='unsold'){title='شقق لسه ما اتباعتش';list=calc().unsoldHist}
+  else if(kind==='unsold'){title='معروض للبيع';list=calc().unsoldHist}
   else if(kind==='cat'){title=NAMES[a]||a;list=S.tx.filter(t=>SIDE[t.type]&&baseType(t.type)===a&&inPer(t.date))}
   else if(kind==='prio'){title='الأولويات: '+(PL[a]||a);list=S.tx.filter(t=>SIDE[t.type]==='exp'&&prioOf(t)===a&&inPer(t.date))}
   else if(kind==='side'){title=a==='exp'?'كل المصاريف':'كل الدخل';list=S.tx.filter(t=>side(t)===a&&inPer(t.date))}
@@ -2256,14 +2256,14 @@ function exportXlsx(){
   const opening=+S.settings.openingCash||0;
   const flatRows=[];
   flatGroups().arr.forEach(g=>{const pr=(S.props||{})[g.key]||{},full=+pr.full||0,sold=g.s>0;
-    flatRows.push([g.l,sold?'مباعة':'متملكة',g.p>0?g.p:(sold?NQ:''),g.s||'',sold?g.s:'',full||'',sold&&full?+(g.s/full*100).toFixed(1):NA,g.last||'',pr.note||'']);});
+    flatRows.push([g.l,sold?'مباعة':'تمليك',g.p>0?g.p:(sold?NQ:''),g.s||'',sold?g.s:'',full||'',sold&&full?+(g.s/full*100).toFixed(1):NA,g.last||'',pr.note||'']);});
   S.flats.filter(f=>!f.fromHist).forEach(f=>{const fi=C.flatInfo[f.id]||{paid:0,profit:0},full=+((S.props||{})['f:'+f.id]||{}).full||0;
-    flatRows.push(['#'+(f.seq||'')+' '+f.name,f.status==='owned'?'متملكة':f.status==='installment'?'بيع بالتقسيط':'مباعة',f.cost||'',fi.paid||'',fi.profit||'',full||'',NA,f.date||'','']);});
+    flatRows.push(['#'+(f.seq||'')+' '+f.name,f.status==='owned'?'تمليك':f.status==='installment'?'بيع بالتقسيط':'مباعة',f.cost||'',fi.paid||'',fi.profit||'',full||'',NA,f.date||'','']);});
   S.apts.forEach(a=>{const rows=S.tx.filter(t=>t.aptId===a.id),r=rows.filter(t=>/rent$/.test(t.type)).reduce((s,t)=>s+t.amount,0),e=rows.filter(t=>/aexp$/.test(t.type)).reduce((s,t)=>s+t.amount,0),h=rows.filter(t=>t.type==='h_hold').reduce((s,t)=>s+t.amount,0);
     flatRows.push([a.name,a.rent?'مؤجرة':'أملاكي',a.price||NQ,'',r-e,a.price||'',a.price?+((r-e)/a.price*100).toFixed(1):NA,'','إيجار '+r+' · مصروفات '+e+(h?' · تأمين (مسترد) '+h+' خارج الأرباح':'')]);});
   const cashFx=t=>t.hist?'لا':['deposit','withdraw','purchase','sale'].includes(t.type)||((t.type==='rent'||t.type==='aexp')&&t.cash)?'نعم':'لا';
   const sheets=[
-   ['ملخص',[['البند','القيمة'],['الرصيد النهائي',C.cash],['الرصيد الابتدائي',opening],['إجمالي الدخل',A.incT],['المصاريف',A.expT],['أرباح الصفقات',C.profit],['رأس المال في شقق لسه ما اتباعتش',C.capital],['شقق متملكة',sc.owned],['شقق بيع بالتقسيط',sc.inst],['شقق مباعة',sc.sold],['شقق مؤجرة',sc.rent],['أملاكي',sc.held],['تأمين مسترد (خارج الأرباح)',byType(['h_hold']).reduce((s,t)=>s+t.amount,0)],['تاريخ التصدير',today()]],[40,20]],
+   ['ملخص',[['البند','القيمة'],['الرصيد النهائي',C.cash],['الرصيد الابتدائي',opening],['إجمالي الدخل',A.incT],['المصاريف',A.expT],['أرباح الصفقات',C.profit],['رأس المال في معروض للبيع',C.capital],['شقق تمليك',sc.owned],['شقق بيع بالتقسيط',sc.inst],['شقق مباعة',sc.sold],['شقق مؤجرة',sc.rent],['أملاكي',sc.held],['تأمين مسترد (خارج الأرباح)',byType(['h_hold']).reduce((s,t)=>s+t.amount,0)],['تاريخ التصدير',today()]],[40,20]],
    ['الشقق',[['الشقة','الحالة','سعر الدخول / الشراء','إجمالي البيع','الربح','السعر الكامل','العائد %','آخر بيع','ملاحظة'],...flatRows],[34,16,18,16,14,16,12,14,50]],
    ['المبيعات والأقساط',[['التاريخ','الشقة','النوع','المبلغ','رأس مال','ربح','ملاحظة'],...byType(['sale','h_sale']).map(t=>[t.date,lab(t),t.type==='h_sale'?'بيع':t.kind==='cash'?'كاش':'قسط',t.amount,t._cap!=null?t._cap:'',t.type==='h_sale'?t.amount:t._pro,t.note||''])],[14,28,12,14,14,14,60]],
    ['المشتريات',[['التاريخ','الشقة','المبلغ','ملاحظة'],...byType(['purchase','h_purchase']).map(t=>[t.date,lab(t),t.amount,t.note||''])],[14,28,14,60]],
