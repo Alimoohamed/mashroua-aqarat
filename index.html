@@ -613,7 +613,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">مشروعي <span style="font-size:11px;opacity:.75">v63</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">مشروعي <span style="font-size:11px;opacity:.75">v64</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -783,11 +783,22 @@ function home(C){
   ${colH2('recent','آخر العمليات')}<div data-colb="recent"><div class="card">${txList(recent(8),true)}</div>
   <div class="card" style="font-size:13px;color:var(--m)">الرصيد النهائي (السيولة) = ${fmt(C.cash)} ${cSym(dCur())}</div></div>`;
 }
+const profitPeriodLine=()=>{
+  if(flPer==='all'){const Rp=portRet();if(Rp.pct==null)return null;const ds=S.tx.map(t=>t.date).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).sort();const yrs=ds.length?(pD(today())-pD(ds[0]))/864e5/365.25:0;
+    return{pct:Rp.pct,pf:Rp.pf,cs:Rp.cs,n:Rp.n,perY:yrs>0.04?Rp.pct/yrs:null,span:yrs<1?Math.round(yrs*12)+' شهر':yrs.toFixed(1)+' سنة',all:1}}
+  const inf=S.tx.filter(t=>inPer(t.date));let pf=0,cs=0,n=0;
+  inf.filter(t=>t.type==='sale').forEach(t=>{pf+=t._pro!=null?t._pro:0;cs+=t._cap||0});
+  n+=new Set(inf.filter(t=>t.type==='sale'&&t.flatId).map(t=>t.flatId)).size;
+  const hs={};inf.filter(t=>t.type==='h_sale').forEach(t=>{const k=flatKeyOf(t.note);hs[k?k.key:'__none']=(hs[k?k.key:'__none']||0)+t.amount});
+  const FG=flatGroups();Object.keys(hs).forEach(key=>{const x=key==='__none'?FG.none:FG.arr.find(g=>g.key===key);if(!x||!(x.p>0))return;pf+=hs[key]-x.p;cs+=x.p;n++});
+  if(!(cs>0))return null;
+  const y=+flPer.slice(0,4),yrs=flPer.length===4?1:new Date(y,+flPer.slice(5,7),0).getDate()/365.25,pct=pf/cs*100;
+  return{pct,pf,cs,n,perY:pct/yrs,span:null,all:0}};
 function profitTab(C){
   const list=S.tx.filter(t=>(t.type==='sale'||t.type==='h_sale')&&inPer(t.date)).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id));
   const rows=list.slice(0,150).map(t=>{const fl=S.flats.find(f=>f.id===t.flatId),nm=fl?fl.name:(t.note||TYPES[t.type]);
     return `<div class="row" data-e="${t.id}" style="cursor:pointer"><div><b>${bi(nm)}</b><div class="n">${arD(t.date)}${t.kind==='installment'?' · قسط':t.kind==='cash'?' · كاش':''} · بيع ${fmt(t.amount)}${t._cap!=null?' · رأس مال '+fmt(t._cap):''}${t.type==='sale'&&t._cap>0&&t._pro!=null?' · ربح '+(t._pro<0?'-':'')+Math.abs(t._pro/t._cap*100).toFixed(1)+'%':''}</div></div><div class="a pos" style="font-size:18px">${t._pro!=null?'+'+fmt(t._pro):fmt(t.amount)}</div></div>`}).join('');
-  return `<div class="card" style="text-align:center;padding:22px 14px"><div class="lb">أرباح الصفقات (قبل مصاريف التشغيل)</div><div class="fin" style="color:var(--em2);font-size:38px">${fmt(perProfit(C))}</div><div class="n" style="color:var(--m);font-size:12px;margin-top:4px">${list.length} عملية بيع في الفترة دي · الربح = البيع − رأس المال. مصاريف التشغيل والإيجارات بتظهر في المحافظ وأملاكي.</div>${(()=>{const Rp=portRet();if(Rp.pct==null)return '';const ds=S.tx.map(t=>t.date).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).sort();const yrs=ds.length?(pD(today())-pD(ds[0]))/864e5/365.25:0;const perY=yrs>0.04?Rp.pct/yrs:null;return `<div class="n" style="color:var(--m);font-size:12px;margin-top:8px;line-height:1.8">نسبة الربح على رأس المال كله: <b style="color:${Rp.pct<0?'#f87171':'#34d399'}">${Rp.pct.toFixed(1)}%</b> (ربح ${fmt(Rp.pf)} من رأس مال ${fmt(Rp.cs)} · ${Rp.n} صفقة مباعة)${perY!=null?`<br>يعني حوالي <b style="color:var(--em2)">${perY.toFixed(1)}%</b> في السنة، على مدار ${yrs<1?Math.round(yrs*12)+' شهر':yrs.toFixed(1)+' سنة'} من أول صفقة لحد النهارده (حساب بسيط بدون فوائد مركبة)`:''}</div>`})()}</div>
+  return `<div class="card" style="text-align:center;padding:22px 14px"><div class="lb">أرباح الصفقات (قبل مصاريف التشغيل)</div><div class="fin" style="color:var(--em2);font-size:38px">${fmt(perProfit(C))}</div><div class="n" style="color:var(--m);font-size:12px;margin-top:4px">${list.length} عملية بيع في الفترة دي · الربح = البيع − رأس المال. مصاريف التشغيل والإيجارات بتظهر في المحافظ وأملاكي.</div>${(()=>{const L=profitPeriodLine();if(!L)return '';return `<div class="n" style="color:var(--m);font-size:12px;margin-top:8px;line-height:1.8">نسبة الربح على رأس المال${L.all?' كله':' في '+perLabel()}: <b style="color:${L.pct<0?'#f87171':'#34d399'}">${L.pct.toFixed(1)}%</b> (ربح ${fmt(L.pf)} من رأس مال ${fmt(L.cs)} · ${L.n} صفقة مباعة)${L.perY!=null?`<br>يعني حوالي <b style="color:var(--em2)">${L.perY.toFixed(1)}%</b> في السنة${L.all?'، على مدار '+L.span+' من أول صفقة لحد النهارده':' لو نفس المعدل استمر سنة كاملة'} (حساب بسيط بدون فوائد مركبة)`:''}</div>`})()}</div>
   ${perBtn()}
   <div class="card">${rows||'<div class="empty">مفيش مبيعات في الفترة دي</div>'}${list.length>150?`<div class="empty">ظاهر 150 من ${list.length}.</div>`:''}</div>`;
 }
