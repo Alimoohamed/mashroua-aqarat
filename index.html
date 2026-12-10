@@ -613,7 +613,7 @@ function render(){
   const top=['home','ops','profit'].includes(tab);
   const navOn=top?'home':tab;
   const subs={flats:'الميزانية · الشقق',wallets:'المحافظ',apts:'المحافظ',more:'المزيد'};
-  app.innerHTML=`<header><div class="bar"><div class="ttl">مشروعي <span style="font-size:11px;opacity:.75">v73</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
+  app.innerHTML=`<header><div class="bar"><div class="ttl">مشروعي <span style="font-size:11px;opacity:.75">v75</span></div><div class="ics"><button id="albtn" aria-label="التنبيهات" style="position:relative">${MI.ntf}<span class="alb" id="alb" hidden></span></button><button id="lockbtn" aria-label="قفل">${NI.lock}</button><button id="bk" aria-label="نسخة احتياطية">${NI.save}</button><button id="st" aria-label="إعدادات">${NI.gear}</button></div></div>
   ${top?`<div class="tabs">${[['home','الإحصائيات'],['ops','المعاملات'],['profit','الأرباح']].map(x=>`<button data-tt="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:`<div class="sub">${subs[tab]}</div>`}</header><main>${body}</main>
   <nav>${[['home',NI.home,'الرئيسية'],['flats',NI.budget,'الميزانية']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}<div class="pl"><button id="fab" aria-label="إضافة">+</button></div>${[['wallets',NI.wallet,'المحافظ'],['more',NI.more,'المزيد']].map(x=>`<button data-t="${x[0]}" class="${navOn===x[0]?'on':''}">${x[1]}<span>${x[2]}</span></button>`).join('')}</nav>`;
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
@@ -1576,11 +1576,33 @@ function obPage(){
         <div class="fr" style="margin-top:8px"><label>الحد الشهري (${cSym(dCur())})</label><input class="num" id="bl" inputmode="decimal" placeholder="0" value="${lim>0?fromBase(lim):''}"></div>
         <div class="n" style="color:var(--m);font-size:12px;line-height:1.7">الصرف = السحب والمصروف الشخصي بس، من غير شراء الشقق ومصاريف أملاكي.</div>
         ${ms.length?`<div style="margin-top:8px">${ms.map(m=>`<div class="pr"><span>${m[1]}</span><b class="${lim>0&&m[2]>lim?'neg':''}">${fmt(m[2])}</b></div>`).join('')}</div>`:''}</div>
-      <div class="card" style="margin:12px"><b>هدف رأس مال التجارة</b>
-        ${gt>0?`${obBar(gp,'#38bdf8')}<div style="display:flex;justify-content:space-between;font-size:13px"><span>${esc((B.goal&&B.goal.name)||'الهدف')} · ${gp}%</span><b>${cur>=gt?'وصلت للهدف':'فاضل '+fmt(gt-cur)}</b></div>`:`<div class="n" style="color:var(--m);font-size:13px;margin:6px 0">حدد رأس المال اللي عايز توصله</div>`}
-        <div class="n" style="color:var(--m);font-size:13px;margin:4px 0">دلوقتي: رأس المال ${fmt(C.capital)} + الرصيد ${fmt(C.cash)} = <b>${fmt(cur)}</b></div>
-        <div class="fr"><label>اسم الهدف</label><input id="gn" placeholder="مثلا: رأس مال 5 مليون" value="${esc((B.goal&&B.goal.name)||'')}"></div>
-        <div class="fr"><label>المبلغ المستهدف (${cSym(dCur())})</label><input class="num" id="gt" inputmode="decimal" placeholder="0" value="${gt>0?fromBase(gt):''}"></div></div>
+      <div class="card" style="margin:12px;text-align:center"><b>هدف رأس مال التجارة</b>
+        ${gt>0?(()=>{const pct=Math.min(100,gp),circ=2*Math.PI*52,rem=Math.max(0,gt-cur),gdate=(B.goal&&B.goal.date)||'';let cdH='',paceH='';
+          if(gdate){const a=pD(today()),b=pD(gdate);
+            if(b>a){let m=(b.getFullYear()-a.getFullYear())*12+(b.getMonth()-a.getMonth());let an=new Date(a);an.setMonth(an.getMonth()+m);if(an>b){m--;an=new Date(a);an.setMonth(an.getMonth()+m)}
+              const dd=Math.round((b-an)/864e5),totD=Math.max(1,Math.ceil((b-a)/864e5));
+              cdH=`<div style="margin-top:12px"><span class="tag" style="font-size:13px;padding:6px 14px">التارجت: ${arD(gdate)}</span><div style="color:var(--em2);font-weight:700;font-size:17px;margin-top:6px">فاضل ${m>0?m+' شهر':''}${m>0&&dd>0?' و ':''}${dd>0||m===0?dd+' يوم':''}</div></div>`;
+              if(rem>0){const dly=rem/totD;paceH=`<div class="n" style="color:var(--m);font-size:12px;margin-top:12px">عشان توصل في المعاد ده، المطلوب توفيره:</div><div style="display:flex;justify-content:space-around;margin-top:4px"><div><div class="lb">يومي</div><b>${fmt(Math.round(dly))}</b></div><div><div class="lb">أسبوعي</div><b>${fmt(Math.round(dly*7))}</b></div><div><div class="lb">شهري</div><b>${fmt(Math.round(dly*30.4375))}</b></div></div>`}}
+            else cdH=`<div class="n" style="color:#f87171;font-size:13px;margin-top:12px">تاريخ التارجت فات — حدد تاريخ جديد</div>`}
+          return `
+        <div style="position:relative;width:180px;margin:12px auto 4px">
+          <svg viewBox="0 0 120 120" style="width:100%;display:block;transform:rotate(-90deg)"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(148,163,184,.18)" stroke-width="9"/><circle cx="60" cy="60" r="52" fill="none" stroke="#34d399" stroke-width="9" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${(circ*(1-pct/100)).toFixed(1)}"/></svg>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div class="lb" style="font-size:13px">${esc((B.goal&&B.goal.name)||'الهدف')}</div></div>
+          <div style="position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);background:#34d399;color:#06281c;font-weight:800;font-size:14px;border-radius:999px;padding:3px 14px;white-space:nowrap">${gp}%</div>
+        </div>
+        <div class="lb" style="margin-top:18px">المجموع الحالي</div>
+        <div class="fin" style="color:var(--em2);font-size:36px">${fmt(cur)}</div>
+        <div class="n" style="color:var(--m);font-size:11px;margin-top:2px">رأس المال ${fmt(C.capital)} + الرصيد ${fmt(C.cash)}</div>
+        <div style="display:flex;justify-content:space-around;margin-top:12px">
+          <div><div class="lb">المتبقي</div><b class="${rem>0?'neg':'pos'}" style="font-size:18px">${rem>0?fmt(rem):'وصلت للهدف 🎉'}</b></div>
+          <div><div class="lb">الهدف</div><b style="font-size:18px">${fmt(gt)}</b></div>
+        </div>
+        ${(B.goal&&B.goal.note)?`<div style="margin-top:12px;border:1px solid var(--border);border-radius:12px;padding:10px;color:var(--em2);font-size:15px">${esc(B.goal.note)}</div>`:''}
+        ${cdH}${paceH}`})():`<div class="n" style="color:var(--m);font-size:13px;margin:6px 0">حدد رأس المال اللي عايز توصله</div>`}
+        <div class="fr" style="text-align:right;margin-top:12px"><label>كلمة تحفزك (اختياري)</label><input id="gnt" placeholder="مثلا: بسم الله توكلنا على الله" value="${esc((B.goal&&B.goal.note)||'')}"></div>
+        <div class="fr" style="text-align:right"><label>اسم الهدف</label><input id="gn" placeholder="مثلا: رأس مال 5 مليون" value="${esc((B.goal&&B.goal.name)||'')}"></div>
+        <div class="fr" style="text-align:right"><label>المبلغ المستهدف (${cSym(dCur())})</label><input class="num" id="gt" inputmode="decimal" placeholder="0" value="${gt>0?fromBase(gt):''}"></div>
+        <div class="fr" style="text-align:right"><label>تاريخ الوصول المستهدف (اختياري)</label><input type="date" id="gdt" value="${esc((B.goal&&B.goal.date)||'')}"></div></div>
       <div style="margin:0 12px"><button class="p w" id="bsave">حفظ</button></div>`;
     }
     s.innerHTML=`<div class="ph"><button class="bk" id="obk">→</button><b>الالتزامات</b></div><div class="tabs2">${[['up','القادمة'],['debt','الديون والأقساط'],['bud','الميزانية']].map(x=>`<button data-ot="${x[0]}" class="${obTab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>${body}<div style="height:40px"></div>`;
@@ -1592,7 +1614,7 @@ function obPage(){
     const bs=s.querySelector('#bsave');if(bs)bs.onclick=()=>{
       const l=numIn(s.querySelector('#bl').value),g=numIn(s.querySelector('#gt').value);
       if(isNaN(l)||isNaN(g)||l<0||g<0){toast('اكتب أرقام صحيحة');return}
-      S.budget={limit:l>0?toBase(l):0,goal:{name:s.querySelector('#gn').value.trim(),target:g>0?toBase(g):0}};
+      S.budget={limit:l>0?toBase(l):0,goal:{name:s.querySelector('#gn').value.trim(),target:g>0?toBase(g):0,note:s.querySelector('#gnt').value.trim(),date:s.querySelector('#gdt').value||''}};
       save();toast('اتحفظ');draw()};
   };
   draw();
@@ -1739,7 +1761,7 @@ function migrateV73(){
   const findEnt=re=>{const a=S.apts.find(x=>re.test(nm(x.name)));if(a)return{aptId:a.id};const f=S.flats.find(x=>re.test(nm(x.name)));return f?{flatId:f.id}:null};
   const link=(amt,nre,ere)=>{let c=0;S.tx.forEach(t=>{if((t.type==='aexp'||t.type==='h_aexp')&&!t.aptId&&!t.flatId&&+t.amount===amt&&(t.date||'')==='2026-11-20'&&nre.test(nm(t.note))){const e=findEnt(ere);if(e){Object.assign(t,e);c++}}});return c};
   const n=[link(5923,/سمسر|فتوح/,/روف|roof/),link(5000,/عارف/,/59/)].reduce((a,b)=>a+b,0);
-  if(n){save();setTimeout(()=>toast(n===1?'اتربط مصروف قديم بشقته تلقائيًا':'اتربط '+n+' مصاريف قديمة بشققهم تلقائيًا'),400)}
+  if(n)setTimeout(()=>{save();toast(n===1?'اتربط مصروف قديم بشقته تلقائيًا':'اتربط '+n+' مصاريف قديمة بشققهم تلقائيًا')},400)
 }
 function migrateV26(){
   if(localStorage.getItem(LS+'_migskip'))return;
